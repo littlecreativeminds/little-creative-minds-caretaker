@@ -1,4 +1,4 @@
-name: AI Site Editor (opens PR)
+name: AI Site Editor (safe SEO auto-publish)
 on:
   schedule:
     - cron: "0 13 * * *"   # daily, one page per run
@@ -26,6 +26,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
           TARGET_PAGE: ${{ inputs.page }}
           SITE_URL: ${{ vars.SITE_URL || 'https://littlecreativemindsfl.com' }}
         run: python -m hub.site_editor
