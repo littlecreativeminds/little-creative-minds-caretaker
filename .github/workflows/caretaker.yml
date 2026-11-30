@@ -2,6 +2,8 @@
 name: Little Creative Minds Website Caretaker
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "*/15 * * * *"
     - cron: "17 13 * * 1"
