@@ -1,7 +1,7 @@
 """Free AI site editor. Works on ONE page per run (free-tier size limits) using small find/replace edits.
 
 Also builds sitemap.xml and robots.txt with plain code (no AI) if they're missing.
-Nothing is deployed from here: a human merges the PR, then deploy.yml uploads to One.com.
+The workflow validates SEO-only changes before controlled auto-merge and One.com deployment.
 """
 import logging
 import os
@@ -90,7 +90,7 @@ def html_files():
 
 def pick_page(files):
     target = os.getenv("TARGET_PAGE", "").strip()
-    protected = {"pricing", "register", "registration", "privacy", "terms", "safety", "contact", "class", "classes"}
+    protected = {"pricing", "register", "registration", "privacy", "terms", "safety", "contact", "class", "classes", "payment", "checkout", "policy", "policies"}
     eligible = [
         p for p in files
         if p.stat().st_size <= MAX_PAGE_CHARS
@@ -101,6 +101,8 @@ def pick_page(files):
         for p in eligible:
             if p.as_posix() == target or p.name == target:
                 return p
+        # A requested protected or unknown page must never silently select another page.
+        return None
     if not eligible:
         return None
     return eligible[date.today().timetuple().tm_yday % len(eligible)]  # rotate daily
@@ -113,9 +115,17 @@ def build_sitemap_and_robots(files) -> list:
         urls = []
         for p in files:
             rel = p.relative_to(SITE_DIR).as_posix()
+            if rel.lower() == "404.html":
+                continue
+            source = p.read_text(encoding="utf-8", errors="replace")
+            if re.search(r'<meta\\s+name=["\\']robots["\\']\\s+content=["\\'][^"\\']*(?:noindex|none)', source, re.I):
+                continue
             if rel.lower() in {"index.html", "index.htm"}:
                 rel = ""
-            urls.append(f"  <url><loc>{SITE_URL}/{rel}</loc></url>")
+            from urllib.parse import quote
+            from xml.sax.saxutils import escape
+            loc = escape(SITE_URL + "/" + quote(rel, safe="/"))
+            urls.append(f"  <url><loc>{loc}</loc></url>")
         sm.write_text('<?xml version="1.0" encoding="UTF-8"?>\n'
                       '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n",
                       encoding="utf-8")
