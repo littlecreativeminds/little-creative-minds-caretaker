@@ -1,27 +1,29 @@
-"""Fetch current public class/program information from the official website.
+"""Fetch verified public website pages and live published class records.
 
-Only the configured business domain is queried. Customer-provided URLs are never
-used. A failed fetch returns an empty context so the model must fall back to the
-verified business knowledge or ask a staff member.
+The classes page is populated client-side from Supabase. Reading its static HTML
+alone can mistake its temporary "no classes" placeholder for the real state.
 """
+from datetime import datetime
 from html.parser import HTMLParser
 import logging
 import re
 from urllib.parse import urljoin, urlparse, urldefrag
+from zoneinfo import ZoneInfo
 
 import requests
 
 log = logging.getLogger("hub.website_context")
 BASE_URL = "https://littlecreativemindsfl.com/"
 ALLOWED_HOSTS = {"littlecreativemindsfl.com", "www.littlecreativemindsfl.com"}
-PAGE_LIMIT = 4
+SUPABASE_HOST_SUFFIX = ".supabase.co"
 TIMEOUT = (4, 8)
 MAX_PAGE_CHARS = 4200
-RELEVANT_PATH = re.compile(
-    r"class|program|workshop|event|calendar|schedule|enrich|art.?kit|subscription|homeschool|activity",
-    re.IGNORECASE,
-)
+MAX_CONTEXT_CHARS = 14000
 SKIP_TAGS = {"script", "style", "noscript", "svg", "nav", "footer", "form"}
+CONFIG_URL = urljoin(BASE_URL, "assets/config.js")
+CLASS_FIELDS = (
+    "slug,title,description,category,date,start_time,end_time,age_range,venue,price,payment_url"
+)
 
 
 class _PageParser(HTMLParser):
@@ -64,7 +66,7 @@ class _PageParser(HTMLParser):
 
     def result(self):
         title = " ".join(self.title_parts).strip()
-        text = re.sub(r"\s+", " ", " ".join(self.parts)).strip()
+        text = re.sub(r"\\s+", " ", " ".join(self.parts)).strip()
         return title, text[:MAX_PAGE_CHARS], self.links
 
 
@@ -90,40 +92,117 @@ def _fetch_page(url):
     parser = _PageParser()
     parser.feed(response.text[:500_000])
     title, text, links = parser.result()
-    heading = f"PAGE: {title or url}\nURL: {url}\n"
+    heading = f"PAGE: {title or url}\\nURL: {url}\\n"
     return heading + text, links
 
 
-def fetch_public_website_context():
-    """Return a compact, bounded snapshot of public class/program pages."""
-    try:
-        home_text, links = _fetch_page(BASE_URL)
-    except requests.RequestException as exc:
-        log.warning("Official website context unavailable (%s)", type(exc).__name__)
-        return ""
+def _config_value(config_text, name):
+    match = re.search(
+        r"""\\b""" + re.escape(name) + r"""\\s*:\\s*["']([^"']+)["']""",
+        config_text,
+    )
+    return match.group(1).strip() if match else ""
 
-    selected = []
-    seen = {BASE_URL}
-    for href in links:
-        url = _safe_url(href, BASE_URL)
-        if not url or url in seen:
+
+def _fetch_live_classes():
+    """Read only published, current/future class rows via the site's public key."""
+    config_response = requests.get(CONFIG_URL, timeout=TIMEOUT)
+    config_response.raise_for_status()
+    supabase_url = _config_value(config_response.text, "supabaseUrl").rstrip("/")
+    public_key = _config_value(config_response.text, "supabaseAnonKey")
+    parsed = urlparse(supabase_url)
+    if (
+        parsed.scheme != "https"
+        or not parsed.hostname
+        or not parsed.hostname.endswith(SUPABASE_HOST_SUFFIX)
+        or not public_key
+    ):
+        raise ValueError("Official website Supabase public configuration is missing or invalid")
+
+    today = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    response = requests.get(
+        supabase_url + "/rest/v1/classes",
+        params={
+            "select": CLASS_FIELDS,
+            "published": "eq.true",
+            "date": "gte." + today,
+            "order": "date.asc",
+        },
+        headers={
+            "apikey": public_key,
+            "Authorization": "Bearer " + public_key,
+        },
+        timeout=TIMEOUT,
+    )
+    response.raise_for_status()
+    rows = response.json()
+    if not isinstance(rows, list):
+        raise ValueError("Live class service returned an unexpected response")
+    return rows
+
+
+def _format_live_classes(rows):
+    if not rows:
+        return (
+            "LIVE PUBLISHED CLASS DATABASE (successfully checked): "
+            "There are currently no published classes dated today or later. "
+            "Do not say this if the live database could not be reached."
+        )
+    lines = [
+        "LIVE PUBLISHED CLASS DATABASE (successfully checked; these records are the source of truth):"
+    ]
+    for item in rows[:30]:
+        slug = str(item.get("slug") or "").strip()
+        title = str(item.get("title") or "").strip()
+        if not slug or not title:
             continue
-        seen.add(url)
-        if RELEVANT_PATH.search(urlparse(url).path):
-            selected.append(url)
-        if len(selected) >= PAGE_LIMIT - 1:
-            break
+        details_url = BASE_URL + "class.html?slug=" + requests.utils.quote(slug, safe="")
+        registration_url = BASE_URL + "register.html?slug=" + requests.utils.quote(slug, safe="")
+        fields = [
+            f"Class: {title}",
+            f"Date: {item.get('date') or 'not specified'}",
+            f"Time: {item.get('start_time') or 'not specified'}–{item.get('end_time') or 'not specified'}",
+        ]
+        for label, key in (
+            ("Category", "category"), ("Age range", "age_range"),
+            ("Venue", "venue"), ("Price per child", "price"),
+        ):
+            value = item.get(key)
+            if value not in (None, ""):
+                fields.append(f"{label}: {value}")
+        if item.get("description"):
+            fields.append("Description: " + str(item["description"])[:1000])
+        fields.extend([f"Class details: {details_url}", f"Direct registration form: {registration_url}"])
+        if item.get("payment_url"):
+            fields.append("Payment link: " + str(item["payment_url"]))
+        lines.append(" | ".join(fields))
+    return "\\n".join(lines)
 
-    pages = [home_text] if home_text else []
-    for url in selected:
+
+def fetch_public_website_context():
+    """Return a compact snapshot of public pages plus live published class rows."""
+    pages = []
+    # Fetch these pages directly: the class page is populated by JavaScript,
+    # and the pricing page contains the canonical public prices and policies.
+    for path in ("", "classes.html", "pricing.html"):
+        url = urljoin(BASE_URL, path)
         try:
             text, _ = _fetch_page(url)
             if text:
                 pages.append(text)
         except requests.RequestException as exc:
-            log.warning("Could not read official website page %s (%s)", url, type(exc).__name__)
+            log.warning("Official website page %s unavailable (%s)", path or "/", type(exc).__name__)
 
-    snapshot = "\n\n".join(pages)
-    if not snapshot:
-        return ""
-    return snapshot[:12_000]
+    try:
+        rows = _fetch_live_classes()
+        pages.append(_format_live_classes(rows))
+    except (requests.RequestException, ValueError, TypeError) as exc:
+        log.warning("Live published class data unavailable (%s)", type(exc).__name__)
+        pages.append(
+            "LIVE PUBLISHED CLASS DATABASE: UNAVAILABLE. "
+            "The static page placeholder is NOT proof that there are no classes. "
+            "Do not claim there are no classes; escalate class-specific questions."
+        )
+
+    snapshot = "\\n\\n".join(pages)
+    return snapshot[:MAX_CONTEXT_CHARS] if snapshot else ""
