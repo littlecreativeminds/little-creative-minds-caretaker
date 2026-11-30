@@ -3,7 +3,7 @@ from email.message import EmailMessage
 
 from hub.email_agent import body_text, build_reply, should_skip
 from hub.llm import parse_json
-from hub.site_editor import apply_edits, structure_signature
+from hub.site_editor import apply_edits, structure_signature, _safe_seo_edit
 
 
 class EmailSafetyTests(unittest.TestCase):
@@ -80,6 +80,20 @@ class SiteEditorSafetyTests(unittest.TestCase):
         before = structure_signature("<script>safe()</script>")
         after = structure_signature("<script>changed()</script>")
         self.assertNotEqual(before, after)
+
+    def test_allows_only_existing_description_metadata_changes(self):
+        old = '<meta name="description" content="Old description">'
+        new = '<meta name="description" content="A clearer description">'
+        self.assertTrue(_safe_seo_edit(old, new))
+
+    def test_rejects_visible_copy_and_registration_changes(self):
+        self.assertFalse(_safe_seo_edit("<p>Welcome</p>", "<p>New sales copy</p>"))
+        self.assertFalse(_safe_seo_edit('<meta name="robots" content="index">', '<meta name="robots" content="noindex">'))
+
+    def test_rejects_image_source_or_other_attribute_changes(self):
+        old = '<img src="photo.webp" alt="Old">'
+        changed_src = '<img src="different.webp" alt="New">'
+        self.assertFalse(_safe_seo_edit(old, changed_src))
 
 
 if __name__ == "__main__":
