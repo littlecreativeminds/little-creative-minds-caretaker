@@ -74,7 +74,7 @@ Rules:
 - Sign off as: The Little Creative Minds Team
 
 Reply with JSON only:
-{{"category": "hours|tours|location|general_info|enrollment|billing|complaint|health_safety|spam|other",
+{{"category": "hours|tours|location|general_info|classes|programs|pricing|enrollment|billing|complaint|health_safety|spam|other",
   "escalate": true/false, "escalate_reason": "...", "reply": "full reply body text"}}"""
 
 
