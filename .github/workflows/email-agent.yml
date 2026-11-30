@@ -34,6 +34,6 @@ jobs:
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           AUTO_SEND: ${{ vars.AUTO_SEND || 'true' }}
-          AUTO_SEND_CATEGORIES: ${{ vars.AUTO_SEND_CATEGORIES || 'hours,tours,location,general_info' }}
+          AUTO_SEND_CATEGORIES: ${{ vars.AUTO_SEND_CATEGORIES || 'hours,tours,location,general_info,classes,programs,pricing' }}
           DRAFTS_FOLDER: ${{ vars.DRAFTS_FOLDER || 'Drafts' }}
         run: python -m hub.email_agent
