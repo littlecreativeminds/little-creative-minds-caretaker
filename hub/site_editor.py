@@ -1,7 +1,8 @@
-"""Free AI site editor. Works on ONE page per run (free-tier size limits) using small find/replace edits.
+"""Conservative AI site editor for one page per daily run.
 
-Also builds sitemap.xml and robots.txt with plain code (no AI) if they're missing.
-The workflow validates SEO-only changes before controlled auto-merge and One.com deployment.
+Only existing title, meta-description, and image-alt values can change.
+The workflow runs the full test suite, auto-merges only its own validated SEO PR,
+then explicitly dispatches the protected One.com deployment workflow.
 """
 import logging
 import os
@@ -42,9 +43,10 @@ def structure_signature(html: str):
 
 def _safe_seo_edit(find: str, replace: str) -> bool:
     """Allow only isolated title, description metadata, or image-alt value edits."""
-    title = re.compile(r"(?is)^<title(?:\s[^>]*)?>[^<]*</title>$")
-    if title.fullmatch(find.strip()) and title.fullmatch(replace.strip()):
-        return True
+    title = re.compile(r"(?is)^(<title(?:\s[^>]*)?>)([^<]*)(</title>)$")
+    old_title, new_title = title.fullmatch(find.strip()), title.fullmatch(replace.strip())
+    if old_title and new_title:
+        return old_title.group(1) == new_title.group(1) and old_title.group(3) == new_title.group(3) and 0 < len(new_title.group(2).strip()) <= 60
 
     def attrs(tag: str):
         pairs = re.findall(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", tag)
@@ -56,12 +58,23 @@ def _safe_seo_edit(find: str, replace: str) -> bool:
         key = before.get("name", "").lower()
         if key != "description":
             return False
-        return before.get("content") != after.get("content") and {k: v for k, v in before.items() if k != "content"} == {k: v for k, v in after.items() if k != "content"}
+        description = after.get("content", "").strip()
+        return (
+            before.get("content") != after.get("content")
+            and 0 < len(description) <= 160
+            and {k: v for k, v in before.items() if k != "content"} == {k: v for k, v in after.items() if k != "content"}
+        )
 
     image = re.compile(r"(?is)^<img\b[^>]*>$")
     if image.fullmatch(find.strip()) and image.fullmatch(replace.strip()):
         before, after = attrs(find), attrs(replace)
-        return "alt" in after and before.get("src") == after.get("src") and {k: v for k, v in before.items() if k != "alt"} == {k: v for k, v in after.items() if k != "alt"}
+        alt = after.get("alt", "")
+        return (
+            "alt" in after
+            and len(alt) <= 125
+            and before.get("src") == after.get("src")
+            and {k: v for k, v in before.items() if k != "alt"} == {k: v for k, v in after.items() if k != "alt"}
+        )
     return False
 
 
@@ -90,13 +103,23 @@ def html_files():
 
 def pick_page(files):
     target = os.getenv("TARGET_PAGE", "").strip()
-    protected = {"pricing", "register", "registration", "privacy", "terms", "safety", "contact", "class", "classes", "payment", "checkout", "policy", "policies"}
-    eligible = [
-        p for p in files
-        if p.stat().st_size <= MAX_PAGE_CHARS
-        and p.stem.lower() not in protected
-        and not any(part.lower() in protected for part in p.relative_to(SITE_DIR).parts[:-1])
-    ]
+    protected = {
+        "price", "pricing", "register", "registration", "checkout", "payment",
+        "privacy", "terms", "legal", "safety", "contact", "class", "classes",
+        "booking", "book", "enroll", "enrollment", "policy", "policies",
+    }
+    def is_protected(path):
+        parts = [path.stem.lower(), *(part.lower() for part in path.relative_to(SITE_DIR).parts[:-1])]
+        tokens = {token for part in parts for token in re.split(r"[-_ .]+", part)}
+        return bool(tokens & protected)
+    eligible = []
+    for p in files:
+        if p.stat().st_size > MAX_PAGE_CHARS or is_protected(p) or p.name.lower() == "404.html":
+            continue
+        source = p.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"<meta\s+name=['\"]robots['\"]\s+content=['\"][^'\"]*(?:noindex|none)", source, re.I):
+            continue
+        eligible.append(p)
     if target:
         for p in eligible:
             if p.as_posix() == target or p.name == target:
