@@ -42,15 +42,15 @@ def structure_signature(html: str):
 
 def _safe_seo_edit(find: str, replace: str) -> bool:
     """Allow only isolated title, description metadata, or image-alt value edits."""
-    title = re.compile(r"(?is)^<title(?:\\s[^>]*)?>[^<]*</title>$")
+    title = re.compile(r"(?is)^<title(?:\s[^>]*)?>[^<]*</title>$")
     if title.fullmatch(find.strip()) and title.fullmatch(replace.strip()):
         return True
 
     def attrs(tag: str):
-        pairs = re.findall(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))""", tag)
+        pairs = re.findall(r"""([a-zA-Z_:][-a-zA-Z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", tag)
         return {key.lower(): next((v for v in (double, single, bare) if v != ""), "") for key, double, single, bare in pairs}
 
-    meta = re.compile(r"(?is)^<meta\\b[^>]*>$")
+    meta = re.compile(r"(?is)^<meta\b[^>]*>$")
     if meta.fullmatch(find.strip()) and meta.fullmatch(replace.strip()):
         before, after = attrs(find), attrs(replace)
         key = before.get("name", "").lower()
@@ -58,7 +58,7 @@ def _safe_seo_edit(find: str, replace: str) -> bool:
             return False
         return before.get("content") != after.get("content") and {k: v for k, v in before.items() if k != "content"} == {k: v for k, v in after.items() if k != "content"}
 
-    image = re.compile(r"(?is)^<img\\b[^>]*>$")
+    image = re.compile(r"(?is)^<img\b[^>]*>$")
     if image.fullmatch(find.strip()) and image.fullmatch(replace.strip()):
         before, after = attrs(find), attrs(replace)
         return "alt" in after and before.get("src") == after.get("src") and {k: v for k, v in before.items() if k != "alt"} == {k: v for k, v in after.items() if k != "alt"}
@@ -90,10 +90,6 @@ def html_files():
 
 def pick_page(files):
     target = os.getenv("TARGET_PAGE", "").strip()
-    if target:
-        for p in files:
-            if p.as_posix() == target or p.name == target:
-                return p
     protected = {"pricing", "register", "registration", "privacy", "terms", "safety", "contact", "class", "classes"}
     eligible = [
         p for p in files
@@ -101,6 +97,10 @@ def pick_page(files):
         and p.stem.lower() not in protected
         and not any(part.lower() in protected for part in p.relative_to(SITE_DIR).parts[:-1])
     ]
+    if target:
+        for p in eligible:
+            if p.as_posix() == target or p.name == target:
+                return p
     if not eligible:
         return None
     return eligible[date.today().timetuple().tm_yday % len(eligible)]  # rotate daily
