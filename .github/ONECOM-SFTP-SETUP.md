@@ -8,8 +8,12 @@ The deployment workflow uses SFTP because this One.com web space exposes SSH/SFT
 2. Click **Send** in the SSH/SFTP section. Use the email One.com sends to create a new SSH/SFTP password. This is separate from an FTP password.
 3. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
 4. Under **Repository secrets**, create a secret named `SFTP_PASSWORD` and paste the new SSH/SFTP password. Never put the password in a workflow file or chat.
-5. In the One.com Control Panel, open **Subdomains**. Find the row for the main domain and copy the exact value shown under **Folder**. One.com's current-server guide shows a folder path beginning with `/webroots/`.
-6. In GitHub **Settings → Secrets and variables → Actions → Variables**, create a repository variable named `SFTP_REMOTE_DIR` and paste that exact folder path.
+5. In the GitHub repository, open **Settings → Secrets and variables → Actions → Variables**.
+6. Create a repository variable named `SFTP_REMOTE_DIR` with this exact One.com website folder:
+
+   `/customers/6/7/2/cdix206me/webroots/c9c0399e/`
+
+   One.com's Technical details page lists this same folder for the domain, its server hostname, and its www hostname.
 
 The workflow already contains the SFTP host, username, and port shown in this account:
 - Host: `ssh.cdix206me.service.one`
@@ -19,7 +23,7 @@ The workflow already contains the SFTP host, username, and port shown in this ac
 ## Safety behavior
 
 - Every deployment runs the Python safety tests first.
-- Manual runs default to dry-run mode and do not upload files.
+- Manual runs default to dry-run mode and do not upload files or test the SFTP connection.
 - A normal push to `main` that changes `site/**` uploads the site files.
 - The SFTP action is configured not to delete remote files.
-- The remote folder must already exist; the workflow uses SFTP-only mode and does not create folders.
+- The workflow validates that the destination remains inside this account's One.com webroots directory.
