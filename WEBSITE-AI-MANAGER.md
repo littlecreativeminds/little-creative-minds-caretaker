@@ -16,7 +16,7 @@
 ## Schedule
 - Live technical checks: existing caretaker schedule.
 - SEO audit: daily at 12:30 UTC.
-- AI suggestions: existing daily pull-request workflow.
+- AI SEO editing: daily, plus after changes to its workflow, editor logic, Gemini client, or approved business facts. Website content changes from the editor do not retrigger it.
 - Live deployment: after a validated SEO-only auto-merge or an authorized human merge to main.
 
 ## Intentional indexing exclusions
