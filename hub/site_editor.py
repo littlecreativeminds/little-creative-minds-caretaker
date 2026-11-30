@@ -168,7 +168,7 @@ def main() -> int:
             log.warning("AI step skipped: %s", exc)
             body.append(f"AI step skipped today ({exc}). Will retry on the next run.")
 
-    body += ["", "Review the diff. Merging this PR deploys to One.com automatically."]
+    body += ["", "Only prevalidated SEO metadata and image-alt edits are eligible for automatic merge. The full safety suite runs before publishing; merging triggers the existing tested One.com deployment workflow. No page layout, visible copy, registration, pricing, legal, policy, or brand changes are allowed."]
     Path("/tmp/pr_body.md").write_text("\n".join(body), encoding="utf-8")
     return 0
 
