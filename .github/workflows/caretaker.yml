@@ -60,7 +60,7 @@ jobs:
               !issue.pull_request && issue.title === title
             );
             const body = [
-              "The scheduled website monitor detected one or more page or asset errors.",
+              "The website monitor detected one or more page or asset errors.",
               "",
               `Latest run: ${runUrl}`,
               `Run number: ${context.runNumber}`,
@@ -68,7 +68,7 @@ jobs:
               "",
               "Open the workflow run and download its caretaker-report artifact for the exact URLs and errors.",
               "This incident stays open until a later monitor run succeeds."
-            ].join("\\n");
+            ].join("\n");
             if (existing) {
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, body
