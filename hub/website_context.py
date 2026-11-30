@@ -66,7 +66,7 @@ class _PageParser(HTMLParser):
 
     def result(self):
         title = " ".join(self.title_parts).strip()
-        text = re.sub(r"\\s+", " ", " ".join(self.parts)).strip()
+        text = re.sub(r"\s+", " ", " ".join(self.parts)).strip()
         return title, text[:MAX_PAGE_CHARS], self.links
 
 
@@ -92,13 +92,13 @@ def _fetch_page(url):
     parser = _PageParser()
     parser.feed(response.text[:500_000])
     title, text, links = parser.result()
-    heading = f"PAGE: {title or url}\\nURL: {url}\\n"
+    heading = f"PAGE: {title or url}\nURL: {url}\n"
     return heading + text, links
 
 
 def _config_value(config_text, name):
     match = re.search(
-        r"""\\b""" + re.escape(name) + r"""\\s*:\\s*["']([^"']+)["']""",
+        r"""\b""" + re.escape(name) + r"""\s*:\s*["']([^"']+)["']""",
         config_text,
     )
     return match.group(1).strip() if match else ""
@@ -176,7 +176,7 @@ def _format_live_classes(rows):
         if item.get("payment_url"):
             fields.append("Payment link: " + str(item["payment_url"]))
         lines.append(" | ".join(fields))
-    return "\\n".join(lines)
+    return "\n".join(lines)
 
 
 def fetch_public_website_context():
@@ -204,5 +204,5 @@ def fetch_public_website_context():
             "Do not claim there are no classes; escalate class-specific questions."
         )
 
-    snapshot = "\\n\\n".join(pages)
+    snapshot = "\n\n".join(pages)
     return snapshot[:MAX_CONTEXT_CHARS] if snapshot else ""
