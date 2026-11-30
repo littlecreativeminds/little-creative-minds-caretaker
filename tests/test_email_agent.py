@@ -47,7 +47,7 @@ class EmailAgentSafetyTests(unittest.TestCase):
         )
         self.assertTrue(escalate)
         self.assertIn("checking", reply.lower())
-        self.assertIn("website information was unavailable", reason.lower())
+        self.assertIn("live published class data was unavailable", reason.lower())
 
     def test_current_class_or_price_reply_can_be_automatic_with_live_website_data(self):
         reply, escalate, reason = email_agent.enforce_current_info_fallback(
@@ -85,6 +85,16 @@ class EmailAgentSafetyTests(unittest.TestCase):
         self.assertEqual(reply["To"], "family@example.com")
         self.assertEqual(reply["Subject"], "Re: Tour question")
         self.assertEqual(reply["In-Reply-To"], "<original@example.com>")
+        plain_part = reply.get_body(preferencelist=("plain",))
+        plain = plain_part.get_content()
+        self.assertIn("hello@littlecreativemindsfl.com", plain)
+        self.assertIn("(386) 287-0662", plain)
+        self.assertIn("classes.html#list", plain)
+        html_part = reply.get_body(preferencelist=("html",))
+        self.assertIsNotNone(html_part)
+        html = html_part.get_content()
+        self.assertIn("assets/logo.webp", html)
+        self.assertIn("View classes &amp; register", html)
 
     def test_missing_reply_recipient_is_rejected(self):
         original = message_from_string("Subject: no sender\n\nHello")
