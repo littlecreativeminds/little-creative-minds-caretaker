@@ -97,7 +97,7 @@ class EmailAgentSafetyTests(unittest.TestCase):
         self.assertIn("View classes &amp; register", html)
         direct_registration = "https://littlecreativemindsfl.com/register.html?slug=christmas-cratfs-3e7t"
         original = message_from_string(
-            "From: Parent <parent@example.com>\\nSubject: Registration\\n\\nHello"
+            "From: Parent <parent@example.com>\nSubject: Registration\n\nHello"
         )
         with patch.object(email_agent, "USER", "hello@littlecreativemindsfl.com"):
             linked_reply = email_agent.build_reply(
