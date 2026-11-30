@@ -31,6 +31,23 @@ class FakeIMAP:
 
 
 class EmailAgentSafetyTests(unittest.TestCase):
+    def test_current_class_or_price_claims_escalate_without_live_website_data(self):
+        reply, escalate, reason = email_agent.enforce_current_info_fallback(
+            "classes", "We have watercolor on Tuesdays.", False, ""
+        )
+        self.assertTrue(escalate)
+        self.assertIn("checking", reply.lower())
+        self.assertIn("website information was unavailable", reason.lower())
+
+    def test_current_class_or_price_reply_can_be_automatic_with_live_website_data(self):
+        reply, escalate, reason = email_agent.enforce_current_info_fallback(
+            "classes", "The website lists a watercolor class.", False,
+            "Current Art Classes: watercolor"
+        )
+        self.assertFalse(escalate)
+        self.assertEqual(reply, "The website lists a watercolor class.")
+        self.assertEqual(reason, "")
+
     def test_should_skip_self_and_automated_messages(self):
         with patch.object(email_agent, "USER", "hello@littlecreativemindsfl.com"):
             self_message = message_from_string(
