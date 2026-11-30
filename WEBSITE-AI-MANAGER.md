@@ -1,7 +1,7 @@
 # Website AI Manager
 
 ## Components
-- Website Caretaker: existing live uptime and asset monitoring on its existing 15-minute and weekly schedule.
+- Website Caretaker: live uptime and asset monitoring every 15 minutes, weekly, and after updates to main. Failures open one GitHub incident and send one owner email per incident when mail credentials are configured; repeated failures update the same incident, and a successful check closes it.
 - SEO Audit: daily, read-only analysis of tracked HTML pages for titles, descriptions, H1 structure, canonical tags, missing image alt attributes, noindex directives, broken local links and JSON-LD opportunities.
 - AI Site Editor: daily one-page SEO maintenance. It can propose only existing page-title, meta-description and image-alt value changes; its workflow runs the full test suite, auto-merges only its own SEO-only pull request, then dispatches the One.com deploy workflow.
 - One.com deployment: existing workflow deploys site changes only after merge to main and successful safety tests.
