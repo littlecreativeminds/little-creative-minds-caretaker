@@ -165,7 +165,7 @@ def build_reply(orig, text: str) -> EmailMessage:
 
     def render_line(line):
         escaped = escape(line)
-        pattern = r"https://littlecreativemindsfl\\.com/(register|class)\\.html\\?slug=([A-Za-z0-9_-]+)"
+        pattern = r"https://littlecreativemindsfl\.com/(register|class)\.html\?slug=([A-Za-z0-9_-]+)"
         def link_label(match):
             page, slug = match.groups()
             href = f"https://littlecreativemindsfl.com/{page}.html?slug={slug}"
@@ -173,7 +173,7 @@ def build_reply(orig, text: str) -> EmailMessage:
             return f'<a href="{href}" style="color:#6b3f83;text-decoration:underline">{label}</a>'
         return re.sub(pattern, link_label, escaped)
 
-    body_html = "<br>\\n".join(render_line(line) for line in text.strip().splitlines())
+    body_html = "<br>\n".join(render_line(line) for line in text.strip().splitlines())
     signature_html = (
         '<div style="margin-top:22px;padding-top:14px;border-top:1px solid #eadfe8;'
         'font-family:Arial,sans-serif;color:#3a2b48;font-size:14px;line-height:1.55">'
