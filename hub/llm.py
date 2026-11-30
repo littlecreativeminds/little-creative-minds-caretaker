@@ -11,10 +11,13 @@ import time
 import requests
 
 API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+TRANSIENT_STATUS_CODES = {408, 429, 500, 502, 503, 504}
+MAX_ATTEMPTS = 4
+RETRY_DELAYS = (4, 10, 20)
 
 
 def ask_gemini(system: str, user: str, max_tokens: int = 1500) -> str:
-    """Generate a response with Gemini and return its text content."""
+    """Generate a response with bounded retries for temporary Gemini outages."""
     token = os.getenv("GEMINI_API_KEY", "").strip()
     if not token:
         raise RuntimeError("GEMINI_API_KEY is not set (add it as a GitHub Actions secret)")
@@ -36,16 +39,22 @@ def ask_gemini(system: str, user: str, max_tokens: int = 1500) -> str:
         "Content-Type": "application/json",
     }
 
-    for attempt in range(3):
+    for attempt in range(MAX_ATTEMPTS):
         try:
             response = requests.post(
                 API_URL.format(model=model),
                 headers=headers,
                 json=payload,
-                timeout=60,
+                timeout=(10, 90),
             )
-            if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
-                time.sleep(5 * (attempt + 1))
+            if response.status_code in TRANSIENT_STATUS_CODES and attempt < MAX_ATTEMPTS - 1:
+                retry_after = response.headers.get("Retry-After", "")
+                try:
+                    delay = min(max(float(retry_after), 0), 30) if retry_after else RETRY_DELAYS[attempt]
+                except (TypeError, ValueError):
+                    delay = RETRY_DELAYS[attempt]
+                log_retry(attempt, response.status_code, delay)
+                time.sleep(delay)
                 continue
             response.raise_for_status()
             data = response.json()
@@ -59,19 +68,30 @@ def ask_gemini(system: str, user: str, max_tokens: int = 1500) -> str:
                 finish = candidates[0].get("finishReason", "unknown")
                 raise RuntimeError(f"Gemini returned empty response (finish reason: {finish})")
             return text
-        except requests.RequestException:
-            if attempt == 2:
+        except requests.RequestException as exc:
+            if attempt == MAX_ATTEMPTS - 1:
                 raise
-            time.sleep(5 * (attempt + 1))
+            delay = RETRY_DELAYS[attempt]
+            log_retry(attempt, type(exc).__name__, delay)
+            time.sleep(delay)
 
     raise RuntimeError("Gemini API remained unavailable after retries")
+
+
+def log_retry(attempt: int, reason, delay: float) -> None:
+    """Log retry metadata without exposing request contents or credentials."""
+    import logging
+    logging.getLogger("hub.llm").warning(
+        "Gemini temporary failure (%s); retry %d/%d in %s seconds",
+        reason, attempt + 1, MAX_ATTEMPTS - 1, delay,
+    )
 
 
 def parse_json(text: str) -> dict:
     """Parse a JSON object, tolerating whitespace and Markdown code fences."""
     cleaned = text.strip()
-    cleaned = re.sub(r"^\s*```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\s*```\s*$", "", cleaned)
+    cleaned = re.sub(r"^\\s*```(?:json)?\\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\\s*```\\s*$", "", cleaned)
     start, end = cleaned.find("{"), cleaned.rfind("}")
     first_array = cleaned.find("[")
     if first_array != -1 and (start == -1 or first_array < start):
