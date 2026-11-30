@@ -1,9 +1,12 @@
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
 from email.message import EmailMessage
 
 from hub.email_agent import body_text, build_reply, should_skip
 from hub.llm import parse_json
-from hub.site_editor import apply_edits, structure_signature, _safe_seo_edit
+from hub.site_editor import apply_edits, structure_signature, _safe_seo_edit, pick_page
 
 
 class EmailSafetyTests(unittest.TestCase):
@@ -94,6 +97,25 @@ class SiteEditorSafetyTests(unittest.TestCase):
         old = '<img src="photo.webp" alt="Old">'
         changed_src = '<img src="different.webp" alt="New">'
         self.assertFalse(_safe_seo_edit(old, changed_src))
+
+    def test_rejects_title_attribute_changes_and_overlong_title(self):
+        self.assertFalse(_safe_seo_edit('<title>Old</title>', '<title data-x="1">New</title>'))
+        self.assertFalse(_safe_seo_edit('<title>Old</title>', '<title>' + ('x' * 61) + '</title>'))
+
+    def test_rejects_overlong_description_and_alt(self):
+        self.assertFalse(_safe_seo_edit('<meta name="description" content="Old">', '<meta name="description" content="' + ('x' * 161) + '">'))
+        self.assertFalse(_safe_seo_edit('<img src="photo.webp" alt="Old">', '<img src="photo.webp" alt="' + ('x' * 126) + '">'))
+
+    def test_protected_pages_cannot_be_selected_even_by_override(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            protected = root / "registration-form.html"
+            safe = root / "about-us.html"
+            protected.write_text("<title>Registration</title>", encoding="utf-8")
+            safe.write_text("<title>About</title>", encoding="utf-8")
+            with patch("hub.site_editor.SITE_DIR", root), patch.dict("os.environ", {"TARGET_PAGE": "registration-form.html"}):
+                self.assertEqual(pick_page([protected, safe]), safe)
 
 
 if __name__ == "__main__":
