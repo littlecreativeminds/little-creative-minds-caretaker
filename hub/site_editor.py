@@ -117,7 +117,7 @@ def pick_page(files):
         if p.stat().st_size > MAX_PAGE_CHARS or is_protected(p) or p.name.lower() == "404.html":
             continue
         source = p.read_text(encoding="utf-8", errors="replace")
-        if re.search(r'<meta\s+name=["\\']robots["\\']\s+content=["\\'][^"\\']*(?:noindex|none)', source, re.I):
+        if re.search(r"<meta\s+name=['\"]robots['\"]\s+content=['\"][^'\"]*(?:noindex|none)", source, re.I):
             continue
         eligible.append(p)
     if target:
