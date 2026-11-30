@@ -1,5 +1,6 @@
 import unittest
 import tempfile
+from pathlib import Path
 from email.message import EmailMessage
 
 from hub.email_agent import body_text, build_reply, should_skip
