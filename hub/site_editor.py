@@ -72,12 +72,12 @@ def apply_edits(html: str, edits: list) -> tuple[str, list, list]:
         if not find or html.count(find) != 1:
             rejected.append((find[:60], "text not found exactly once"))
             continue
-        if not _safe_seo_edit(find, rep):
-            rejected.append((find[:60], "edit is outside the SEO-only allowlist"))
-            continue
         trial = html.replace(find, rep, 1)
         if structure_signature(trial) != structure_signature(html):
             rejected.append((find[:60], "would alter a form or script"))
+            continue
+        if not _safe_seo_edit(find, rep):
+            rejected.append((find[:60], "edit is outside the SEO-only allowlist"))
             continue
         html = trial
         applied.append(e.get("reason", "") or find[:60])
