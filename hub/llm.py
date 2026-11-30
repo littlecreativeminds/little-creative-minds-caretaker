@@ -1,46 +1,81 @@
-"""Free AI via GitHub Models (uses the built-in GITHUB_TOKEN, no extra key or card)."""
+"""Google Gemini API client for the Little Creative Minds email agent.
+
+Requires a Gemini API key attached to a paid Google AI Studio project so
+customer email content is not used to improve Google's products.
+"""
+import json
 import os
+import re
 import time
+
 import requests
 
-API_URL = "https://models.github.ai/inference/chat/completions"
+API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
 
-def ask_claude(system: str, user: str, max_tokens: int = 1500) -> str:
-    """Name kept for compatibility; calls whichever model HUB_MODEL points to."""
-    token = os.getenv("GITHUB_TOKEN", "").strip()
+def ask_gemini(system: str, user: str, max_tokens: int = 1500) -> str:
+    """Generate a response with Gemini and return its text content."""
+    token = os.getenv("GEMINI_API_KEY", "").strip()
     if not token:
-        raise RuntimeError("GITHUB_TOKEN is not set (workflow needs 'models: read' permission)")
+        raise RuntimeError("GEMINI_API_KEY is not set (add it as a GitHub Actions secret)")
+    model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip()
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", model):
+        raise RuntimeError("GEMINI_MODEL contains invalid characters")
+
     payload = {
-        "model": os.getenv("HUB_MODEL", "openai/gpt-4o-mini"),
-        "messages": [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user},
-        ],
-        "temperature": 0.2,
-        "max_tokens": max_tokens,
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": user}]}],
+        "generationConfig": {
+            "temperature": 0.2,
+            "maxOutputTokens": max_tokens,
+            "responseMimeType": "application/json",
+        },
     }
     headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
+        "x-goog-api-key": token,
         "Content-Type": "application/json",
     }
+
     for attempt in range(3):
-        resp = requests.post(API_URL, headers=headers, json=payload, timeout=120)
-        if resp.status_code == 429 and attempt < 2:  # free-tier rate limit: wait and retry
-            time.sleep(20 * (attempt + 1))
-            continue
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"]
-    raise RuntimeError("Rate limited by GitHub Models; will retry next run")
+        try:
+            response = requests.post(
+                API_URL.format(model=model),
+                headers=headers,
+                json=payload,
+                timeout=60,
+            )
+            if response.status_code in (429, 500, 502, 503, 504) and attempt < 2:
+                time.sleep(5 * (attempt + 1))
+                continue
+            response.raise_for_status()
+            data = response.json()
+            candidates = data.get("candidates") or []
+            if not candidates:
+                reason = (data.get("promptFeedback") or {}).get("blockReason", "no candidate returned")
+                raise RuntimeError(f"Gemini returned no usable response: {reason}")
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            text = "".join(part.get("text", "") for part in parts if isinstance(part, dict))
+            if not text.strip():
+                finish = candidates[0].get("finishReason", "unknown")
+                raise RuntimeError(f"Gemini returned empty response (finish reason: {finish})")
+            return text
+        except requests.RequestException:
+            if attempt == 2:
+                raise
+            time.sleep(5 * (attempt + 1))
+
+    raise RuntimeError("Gemini API remained unavailable after retries")
 
 
 def parse_json(text: str) -> dict:
-    """Extract the first JSON object from a model reply."""
-    import json
-    text = text.strip()
-    start, end = text.find("{"), text.rfind("}")
+    """Parse a JSON object, tolerating whitespace and Markdown code fences."""
+    cleaned = text.strip()
+    cleaned = re.sub(r"^\s*```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\s*```\s*$", "", cleaned)
+    start, end = cleaned.find("{"), cleaned.rfind("}")
     if start == -1 or end == -1:
         raise ValueError("No JSON object in model reply")
-    return json.loads(text[start:end + 1])
+    value = json.loads(cleaned[start:end + 1])
+    if not isinstance(value, dict):
+        raise ValueError("Model reply JSON must be an object")
+    return value
