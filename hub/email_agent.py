@@ -82,6 +82,17 @@ def dh(value: str) -> str:
     return str(make_header(decode_header(value or "")))
 
 
+def enforce_current_info_fallback(category: str, reply_text: str, escalate: bool, website_context: str):
+    """Never auto-send current class/program/price claims without live source data."""
+    if category in {"classes", "programs", "pricing"} and not website_context:
+        safe_reply = (
+            "Thanks for reaching out! We'd be happy to help. Our team is checking "
+            "the latest program information and will follow up with the current details."
+        )
+        return safe_reply, True, "Live website information was unavailable; staff must confirm current details."
+    return reply_text, escalate, ""
+
+
 def body_text(msg) -> str:
     if msg.is_multipart():
         for part in msg.walk():
@@ -231,6 +242,9 @@ def main() -> int:
                 reply_text = reply_text.strip()
                 # Fail closed: only a literal JSON false permits auto-send.
                 escalate = result.get("escalate") is not False
+                reply_text, escalate, grounding_reason = enforce_current_info_fallback(
+                    category, reply_text, escalate, website_context
+                )
 
                 if category == "spam" or not reply_text:
                     set_flag(mailbox, message_number, "\\Flagged")
@@ -261,7 +275,7 @@ def main() -> int:
                         raise RuntimeError(f"Could not save reply to IMAP folder {DRAFTS_FOLDER}")
                     set_flag(mailbox, message_number, "\\Flagged")
                     drafted += 1
-                    reason = str(result.get("escalate_reason") or "Draft ready for owner review")
+                    reason = str(grounding_reason or result.get("escalate_reason") or "Draft ready for owner review")
                     notify_owner(
                         f"[AI needs review] {dh(original.get('Subject', ''))}",
                         f"Category: {category}\nReason: {reason}\n"
