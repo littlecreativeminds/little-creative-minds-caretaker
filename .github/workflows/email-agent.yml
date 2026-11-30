@@ -1,0 +1,27 @@
+name: AI Email Agent
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  models: read
+concurrency: email-agent
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests==2.32.3
+      - name: Process inbox (free GitHub Models)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          AUTO_SEND: ${{ vars.AUTO_SEND || 'false' }}
+          DRAFTS_FOLDER: ${{ vars.DRAFTS_FOLDER || 'Drafts' }}
+        run: python -m hub.email_agent
