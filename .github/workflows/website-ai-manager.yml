@@ -1,6 +1,8 @@
 name: Website AI Manager SEO Audit
 
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: "30 12 * * *"
   workflow_dispatch:
