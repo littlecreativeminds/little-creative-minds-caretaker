@@ -112,10 +112,14 @@ def pick_page(files):
         parts = [path.stem.lower(), *(part.lower() for part in path.relative_to(SITE_DIR).parts[:-1])]
         tokens = {token for part in parts for token in re.split(r"[-_ .]+", part)}
         return bool(tokens & protected)
-    eligible = [
-        p for p in files
-        if p.stat().st_size <= MAX_PAGE_CHARS and not is_protected(p)
-    ]
+    eligible = []
+    for p in files:
+        if p.stat().st_size > MAX_PAGE_CHARS or is_protected(p) or p.name.lower() == "404.html":
+            continue
+        source = p.read_text(encoding="utf-8", errors="replace")
+        if re.search(r'<meta\\s+name=["\\']robots["\\']\\s+content=["\\'][^"\\']*(?:noindex|none)', source, re.I):
+            continue
+        eligible.append(p)
     if target:
         for p in eligible:
             if p.as_posix() == target or p.name == target:
