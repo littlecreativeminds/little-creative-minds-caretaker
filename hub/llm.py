@@ -91,7 +91,7 @@ def parse_json(text: str) -> dict:
     """Parse a JSON object, tolerating whitespace and Markdown code fences."""
     cleaned = text.strip()
     cleaned = re.sub(r"^\\s*```(?:json)?\\s*", "", cleaned, flags=re.IGNORECASE)
-    cleaned = re.sub(r"\\s*```\\s*$", "", cleaned)
+    cleaned = re.sub(r"\s*```\\s*$", "", cleaned)
     start, end = cleaned.find("{"), cleaned.rfind("}")
     first_array = cleaned.find("[")
     if first_array != -1 and (start == -1 or first_array < start):
