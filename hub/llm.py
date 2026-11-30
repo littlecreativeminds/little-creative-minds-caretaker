@@ -73,6 +73,9 @@ def parse_json(text: str) -> dict:
     cleaned = re.sub(r"^\s*```(?:json)?\s*", "", cleaned, flags=re.IGNORECASE)
     cleaned = re.sub(r"\s*```\s*$", "", cleaned)
     start, end = cleaned.find("{"), cleaned.rfind("}")
+    first_array = cleaned.find("[")
+    if first_array != -1 and (start == -1 or first_array < start):
+        raise ValueError("Model reply JSON must be an object, not an array")
     if start == -1 or end == -1:
         raise ValueError("No JSON object in model reply")
     value = json.loads(cleaned[start:end + 1])
