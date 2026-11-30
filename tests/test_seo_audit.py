@@ -33,6 +33,16 @@ class SEOAuditTests(unittest.TestCase):
                 codes = {x["code"] for x in audit_page(page)}
             self.assertNotIn("missing_alt", codes)
 
+    def test_nofollow_owner_link_is_not_flagged_as_broken_seo_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            page = root / "index.html"
+            page.write_text('<title>Home</title><meta name="description" content="A useful home page description"><h1>Home</h1><a href="admin.html" rel="nofollow">Owner login</a>', encoding="utf-8")
+            with patch("caretaker.seo_audit.SITE_DIR", root):
+                codes = {x["code"] for x in audit_page(page)}
+            self.assertNotIn("broken_internal_link", codes)
+
     def test_sms_links_are_not_treated_as_local_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "site"
