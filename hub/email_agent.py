@@ -155,14 +155,14 @@ def build_reply(orig, text: str) -> EmailMessage:
         reply["In-Reply-To"] = original_id
         reply["References"] = original_id
     signature_text = (
-        "\\n\\nThe Little Creative Minds Team"
-        f"\\n{BUSINESS_PHONE}"
-        f"\\n{BUSINESS_EMAIL}"
-        f"\\nClasses & registration: {CLASSES_URL}"
+        "\n\nThe Little Creative Minds Team"
+        f"\n{BUSINESS_PHONE}"
+        f"\n{BUSINESS_EMAIL}"
+        f"\nClasses & registration: {CLASSES_URL}"
     )
     reply.set_content(text.rstrip() + signature_text)
 
-    body_html = "<br>\\n".join(escape(line) for line in text.strip().splitlines())
+    body_html = "<br>\n".join(escape(line) for line in text.strip().splitlines())
     signature_html = (
         '<div style="margin-top:22px;padding-top:14px;border-top:1px solid #eadfe8;'
         'font-family:Arial,sans-serif;color:#3a2b48;font-size:14px;line-height:1.55">'
