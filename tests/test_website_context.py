@@ -76,7 +76,6 @@ class WebsiteContextTests(unittest.TestCase):
     def test_fetches_static_pricing_and_live_database_classes(self, fetch_page, fetch_classes):
         fetch_page.side_effect = [
             ("PAGE: Home\\nWelcome", []),
-            ("PAGE: Classes\\nTemporary placeholder: no classes posted", []),
             ("PAGE: Pricing\\nSingle class $20; membership $70", []),
         ]
         fetch_classes.return_value = [{
@@ -91,7 +90,7 @@ class WebsiteContextTests(unittest.TestCase):
         self.assertIn("Rainbow Art Day", result)
         self.assertIn("register.html?slug=rainbow-art-day", result)
         self.assertIn("membership $70", result)
-        self.assertEqual(fetch_page.call_count, 3)
+        self.assertEqual(fetch_page.call_count, 2)
         fetch_classes.assert_called_once()
 
     @patch("hub.website_context._fetch_live_classes", side_effect=requests.Timeout("timeout"))
