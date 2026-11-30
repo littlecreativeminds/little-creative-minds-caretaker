@@ -11,7 +11,6 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  models: read
 jobs:
   edit:
     runs-on: ubuntu-latest
@@ -19,11 +18,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
+        with:
+          python-version: "3.12"
       - run: pip install requests==2.32.3
-      - name: Propose edits (free GitHub Models)
+      - name: Propose edits (Google Gemini paid API)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           TARGET_PAGE: ${{ inputs.page }}
           SITE_URL: ${{ vars.SITE_URL || 'https://littlecreativemindsfl.com' }}
         run: python -m hub.site_editor
