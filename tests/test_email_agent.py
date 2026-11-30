@@ -31,6 +31,16 @@ class FakeIMAP:
 
 
 class EmailAgentSafetyTests(unittest.TestCase):
+    def test_approved_faq_categories_pass_startup_validation(self):
+        self.assertTrue(email_agent.validate_auto_categories({
+            "hours", "tours", "location", "general_info", "classes", "programs", "pricing"
+        }))
+
+    def test_sensitive_categories_are_rejected_from_automatic_sending(self):
+        self.assertFalse(email_agent.validate_auto_categories({"classes", "billing"}))
+        self.assertFalse(email_agent.validate_auto_categories({"complaint"}))
+        self.assertFalse(email_agent.validate_auto_categories({"health_safety"}))
+
     def test_current_class_or_price_claims_escalate_without_live_website_data(self):
         reply, escalate, reason = email_agent.enforce_current_info_fallback(
             "classes", "We have watercolor on Tuesdays.", False, ""

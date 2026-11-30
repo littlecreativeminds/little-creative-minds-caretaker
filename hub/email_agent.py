@@ -48,6 +48,13 @@ VALID_CATEGORIES = {
     "billing", "complaint", "health_safety", "spam", "other",
 }
 
+SAFE_AUTO_SEND_CATEGORIES = {"hours", "tours", "location", "general_info", "classes", "programs", "pricing"}
+
+
+def validate_auto_categories(categories):
+    """Reject any automatic-send category outside the approved low-risk FAQ set."""
+    return set(categories).issubset(SAFE_AUTO_SEND_CATEGORIES)
+
 
 SYSTEM_TMPL = """You write email replies for Little Creative Minds, a childcare / early learning business in Florida.
 
@@ -170,7 +177,7 @@ def main() -> int:
     if not os.getenv("GEMINI_API_KEY", "").strip():
         log.error("GEMINI_API_KEY is not configured; refusing to process inbox")
         return 1
-    if not AUTO_CATEGORIES.issubset({"hours", "tours", "location", "general_info"}):
+    if not validate_auto_categories(AUTO_CATEGORIES):
         log.error("AUTO_SEND_CATEGORIES contains a category outside the approved safe FAQ set")
         return 1
 
