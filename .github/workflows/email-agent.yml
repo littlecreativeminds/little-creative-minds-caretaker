@@ -1,28 +1,35 @@
 name: AI Email Agent
+
 on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
   group: email-agent
   cancel-in-progress: false
+
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install dependency
+      - name: Install dependencies
         run: pip install requests==2.32.3
-      - name: Process inbox (Google Gemini paid API)
+      - name: Run email-agent unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Process One.com inbox
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
