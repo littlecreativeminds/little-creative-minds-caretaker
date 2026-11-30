@@ -90,6 +90,19 @@ class SiteEditorSafetyTests(unittest.TestCase):
         self.assertFalse(_safe_seo_edit("<p>Welcome</p>", "<p>New sales copy</p>"))
         self.assertFalse(_safe_seo_edit('<meta name="robots" content="index">', '<meta name="robots" content="noindex">'))
 
+    def test_protected_manual_target_does_not_fall_back_to_another_page(self):
+        from unittest.mock import patch
+        from hub.site_editor import pick_page
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            safe = root / "index.html"
+            protected = root / "pricing.html"
+            safe.write_text("<title>Home</title>", encoding="utf-8")
+            protected.write_text("<title>Pricing</title>", encoding="utf-8")
+            with patch("hub.site_editor.SITE_DIR", root), patch.dict("os.environ", {"TARGET_PAGE": "pricing.html"}):
+                self.assertIsNone(pick_page([safe, protected]))
+
     def test_rejects_image_source_or_other_attribute_changes(self):
         old = '<img src="photo.webp" alt="Old">'
         changed_src = '<img src="different.webp" alt="New">'
