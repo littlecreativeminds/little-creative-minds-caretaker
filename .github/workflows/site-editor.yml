@@ -9,6 +9,7 @@ on:
         required: false
         type: string
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 jobs:
@@ -46,3 +47,4 @@ jobs:
           PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
         run: |
           gh pr merge "$PR_NUMBER" --squash --delete-branch
+          gh workflow run deploy.yml --ref main -f dry_run=false
