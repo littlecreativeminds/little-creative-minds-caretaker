@@ -1,0 +1,43 @@
+
+name: Little Creative Minds Website Caretaker
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "17 13 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-caretaker
+  cancel-in-progress: true
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+
+    steps:
+      - name: Check out caretaker
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run website monitoring
+        env:
+          SITE_URL: https://littlecreativemindsfl.com
+        run: python caretaker/monitor.py
+
+      - name: Save monitoring report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: caretaker-report-${{ github.run_number }}
+          path: caretaker-report.md
+          if-no-files-found: warn
+          retention-days: 30
