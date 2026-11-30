@@ -130,6 +130,19 @@ class SiteEditorSafetyTests(unittest.TestCase):
             with patch("hub.site_editor.SITE_DIR", root), patch.dict("os.environ", {"TARGET_PAGE": "registration-form.html"}):
                 self.assertIsNone(pick_page([protected, safe]))
 
+    def test_noindex_and_404_pages_are_never_selected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            hidden = root / "what-to-expect.html"
+            missing = root / "404.html"
+            safe = root / "about-us.html"
+            hidden.write_text('<meta name="robots" content="noindex, follow"><title>Hidden</title>', encoding="utf-8")
+            missing.write_text("<title>Not found</title>", encoding="utf-8")
+            safe.write_text("<title>About</title>", encoding="utf-8")
+            with patch("hub.site_editor.SITE_DIR", root), patch.dict("os.environ", {"TARGET_PAGE": "what-to-expect.html"}):
+                self.assertIsNone(pick_page([hidden, missing, safe]))
+
 
 if __name__ == "__main__":
     unittest.main()
