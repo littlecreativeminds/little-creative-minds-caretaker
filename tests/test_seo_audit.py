@@ -33,6 +33,17 @@ class SEOAuditTests(unittest.TestCase):
                 codes = {x["code"] for x in audit_page(page)}
             self.assertNotIn("missing_alt", codes)
 
+    def test_intentionally_draft_pages_keep_noindex_without_audit_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            for name in ("safety.html", "what-to-expect.html"):
+                page = root / name
+                page.write_text('<title>Draft</title><meta name="description" content="Draft page description"><meta name="robots" content="noindex, follow"><h1>Draft</h1>', encoding="utf-8")
+                with patch("caretaker.seo_audit.SITE_DIR", root):
+                    codes = {x["code"] for x in audit_page(page)}
+                self.assertNotIn("noindex", codes)
+
     def test_nofollow_owner_link_is_not_flagged_as_broken_seo_link(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / "site"

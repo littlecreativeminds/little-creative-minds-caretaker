@@ -19,5 +19,9 @@
 - AI suggestions: existing daily pull-request workflow.
 - Live deployment: after a validated SEO-only auto-merge or an authorized human merge to main.
 
+## Intentional indexing exclusions
+
+The 404, registration, Make at Home, safety, and What to Expect pages remain `noindex` while they are error/transactional pages or contain owner-only/draft placeholders. The audit treats these as intentional; remove `noindex` only after the owner confirms the page is ready for public search.
+
 ## Reports and future integrations
 The SEO audit stores Markdown and JSON reports as a 90-day Actions artifact. It does not guarantee Google rankings. Google Search Console and Analytics integration requires separate authorized API credentials. Email alerts require an approved destination and credentials. No new secrets are needed for the read-only audit.
