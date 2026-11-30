@@ -1,0 +1,37 @@
+name: AI Site Editor (opens PR)
+on:
+  schedule:
+    - cron: "0 13 * * *"   # daily, one page per run
+  workflow_dispatch:
+    inputs:
+      page:
+        description: "Optional: page to review, e.g. site/index.html"
+        required: false
+        type: string
+permissions:
+  contents: write
+  pull-requests: write
+  models: read
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install requests==2.32.3
+      - name: Propose edits (free GitHub Models)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_PAGE: ${{ inputs.page }}
+          SITE_URL: ${{ vars.SITE_URL || 'https://littlecreativemindsfl.com' }}
+        run: python -m hub.site_editor
+      - name: Open Pull Request
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: ai-site-editor/${{ github.run_id }}
+          title: "AI Site Editor: proposed website updates"
+          body-path: /tmp/pr_body.md
+          add-paths: site/**
+          commit-message: "chore(ai): proposed website updates"
