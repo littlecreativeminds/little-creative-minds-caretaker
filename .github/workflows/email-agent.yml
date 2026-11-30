@@ -5,8 +5,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  models: read
-concurrency: email-agent
+concurrency:
+  group: email-agent
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -14,14 +15,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: pip install requests==2.32.3
-      - name: Process inbox (free GitHub Models)
+        with:
+          python-version: "3.12"
+      - name: Install dependency
+        run: pip install requests==2.32.3
+      - name: Process inbox (Google Gemini paid API)
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           MAIL_USER: ${{ secrets.MAIL_USER }}
           MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
           OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
           AUTO_SEND: ${{ vars.AUTO_SEND || 'true' }}
+          AUTO_SEND_CATEGORIES: ${{ vars.AUTO_SEND_CATEGORIES || 'hours,tours,location,general_info' }}
           DRAFTS_FOLDER: ${{ vars.DRAFTS_FOLDER || 'Drafts' }}
         run: python -m hub.email_agent
