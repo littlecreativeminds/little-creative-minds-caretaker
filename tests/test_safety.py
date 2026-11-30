@@ -2,6 +2,7 @@ import unittest
 from email.message import EmailMessage
 
 from hub.email_agent import body_text, build_reply, should_skip
+from hub.llm import parse_json
 from hub.site_editor import apply_edits, structure_signature
 
 
@@ -32,6 +33,19 @@ class EmailSafetyTests(unittest.TestCase):
         self.assertEqual(reply["To"], "reply@example.com")
         self.assertEqual(reply["Subject"], "Re: Class question")
         self.assertEqual(reply["In-Reply-To"], "<original@example.com>")
+
+    def test_parses_json_from_model(self):
+        result = parse_json('{"category":"hours","escalate":false,"reply":"We are open."}')
+        self.assertEqual(result["category"], "hours")
+        self.assertFalse(result["escalate"])
+
+    def test_parses_json_inside_markdown_fence(self):
+        result = parse_json('Here is the result:\n```json\n{"category":"hours"}\n```')
+        self.assertEqual(result["category"], "hours")
+
+    def test_rejects_non_object_json(self):
+        with self.assertRaises(ValueError):
+            parse_json('[{"category":"hours"}]')
 
 
 class SiteEditorSafetyTests(unittest.TestCase):

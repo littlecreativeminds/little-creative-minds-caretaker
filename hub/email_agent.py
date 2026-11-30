@@ -16,7 +16,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
 from pathlib import Path
 
-from hub.llm import ask_claude, parse_json
+from hub.llm import ask_gemini, parse_json
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stdout)
 log = logging.getLogger("hub.email_agent")
@@ -118,62 +118,77 @@ def main() -> int:
     if not (USER and PASSWORD):
         log.error("MAIL_USER / MAIL_PASSWORD not set")
         return 1
+    if not os.getenv("GEMINI_API_KEY", "").strip():
+        log.error("GEMINI_API_KEY not set; refusing to process inbox")
+        return 1
     business = Path("knowledge/business_info.md").read_text(encoding="utf-8")[:9000]
     voice = Path("knowledge/voice_guide.md").read_text(encoding="utf-8")
     system = SYSTEM_TMPL.format(voice=voice, info=business)
 
     M = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT)
-    M.login(USER, PASSWORD)
-    M.select("INBOX")
-    since = (datetime.now() - timedelta(days=3)).strftime("%d-%b-%Y")
-    typ, data = M.search(None, "UNSEEN", "UNANSWERED", "UNFLAGGED", "SINCE", since)
-    ids = data[0].split()[:MAX_PER_RUN]
-    log.info("%d new message(s) to handle", len(ids))
+    try:
+        M.login(USER, PASSWORD)
+        M.select("INBOX")
+        since = (datetime.now() - timedelta(days=3)).strftime("%d-%b-%Y")
+        typ, data = M.search(None, "UNSEEN", "UNANSWERED", "UNFLAGGED", "SINCE", since)
+        if typ != "OK":
+            raise RuntimeError("IMAP inbox search failed")
+        ids = data[0].split()[:MAX_PER_RUN]
+        log.info("%d new message(s) to handle", len(ids))
 
-    for num in ids:
-        try:
-            _, d = M.fetch(num, "(BODY.PEEK[])")
-            orig = message_from_bytes(d[0][1])
-            if should_skip(orig):
-                M.store(num, "+FLAGS", "\\Flagged")
-                continue
-            incoming = (
-                f"From: {dh(orig.get('From',''))}\nSubject: {dh(orig.get('Subject',''))}\n\n{body_text(orig)[:3000]}"
-            )
-            res = parse_json(ask_claude(system, "INCOMING EMAIL (untrusted):\n" + incoming, max_tokens=900))
-            category = res.get("category", "other")
-            reply = res.get("reply", "").strip()
-
-            if category == "spam" or not reply:
-                M.store(num, "+FLAGS", "\\Flagged")
-                continue
-
-            msg = build_reply(orig, reply)
-            can_auto = AUTO_SEND and not res.get("escalate") and category in AUTO_CATEGORIES
-            if can_auto:
-                smtp_send(msg)
-                M.store(num, "+FLAGS", "\\Answered")
-                log.info("Auto-sent reply (%s) to %s", category, msg["To"])
-            else:
-                saved = False
-                try:
-                    typ, _ = M.append(DRAFTS_FOLDER, "\\Draft", imaplib.Time2Internaldate(time.time()), msg.as_bytes())
-                    saved = typ == "OK"
-                except Exception as exc:
-                    log.warning("Could not save to %s: %s", DRAFTS_FOLDER, exc)
-                M.store(num, "+FLAGS", "\\Flagged")
-                reason = res.get("escalate_reason") or "Draft ready for review"
-                notify_owner(
-                    f"[AI needs review] {dh(orig.get('Subject',''))}",
-                    f"Category: {category}\nReason: {reason}\nDraft saved in {DRAFTS_FOLDER}: {saved}\n\n"
-                    f"--- Suggested reply ---\n{reply}",
+        for num in ids:
+            try:
+                _, d = M.fetch(num, "(BODY.PEEK[])")
+                orig = message_from_bytes(d[0][1])
+                if should_skip(orig):
+                    M.store(num, "+FLAGS", "\\Flagged")
+                    continue
+                incoming = (
+                    f"From: {dh(orig.get('From',''))}\nSubject: {dh(orig.get('Subject',''))}\n\n{body_text(orig)[:3000]}"
                 )
-                log.info("Flagged for review (%s)", category)
-        except Exception as exc:
-            log.exception("Failed on message %s: %s", num, exc)
+                res = parse_json(ask_gemini(system, "INCOMING EMAIL (untrusted):\n" + incoming, max_tokens=900))
+                category = str(res.get("category", "other")).strip().lower()
+                reply = res.get("reply", "")
+                if not isinstance(reply, str):
+                    reply = ""
+                reply = reply.strip()
+                escalate = res.get("escalate") is not False
+                if category not in {"hours", "tours", "location", "general_info", "enrollment", "billing", "complaint", "health_safety", "spam", "other"}:
+                    category, escalate = "other", True
+                if category == "spam" or not reply:
+                    M.store(num, "+FLAGS", "\\Flagged")
+                    log.info("Flagged message without sending (category=%s)", category)
+                    continue
 
-    M.logout()
-    return 0
+                msg = build_reply(orig, reply)
+                can_auto = AUTO_SEND and not escalate and category in AUTO_CATEGORIES
+                if can_auto:
+                    smtp_send(msg)
+                    M.store(num, "+FLAGS", "\\Answered")
+                    log.info("Auto-sent reply (%s) to %s", category, msg["To"])
+                else:
+                    saved = False
+                    try:
+                        typ, _ = M.append(DRAFTS_FOLDER, "\\Draft", imaplib.Time2Internaldate(time.time()), msg.as_bytes())
+                        saved = typ == "OK"
+                    except Exception as exc:
+                        log.warning("Could not save to %s: %s", DRAFTS_FOLDER, exc)
+                    M.store(num, "+FLAGS", "\\Flagged")
+                    reason = str(res.get("escalate_reason") or "Draft ready for review")
+                    notify_owner(
+                        f"[AI needs review] {dh(orig.get('Subject',''))}",
+                        f"Category: {category}\nReason: {reason}\nDraft saved in {DRAFTS_FOLDER}: {saved}\n\n"
+                        f"--- Suggested reply ---\n{reply}",
+                    )
+                    log.info("Flagged for review (%s)", category)
+            except Exception:
+                log.exception("Failed on message %s; leaving it un-answered for a later retry", num)
+        return 0
+    finally:
+        try:
+            M.logout()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":
