@@ -182,9 +182,9 @@ def _format_live_classes(rows):
 def fetch_public_website_context():
     """Return a compact snapshot of public pages plus live published class rows."""
     pages = []
-    # Fetch these pages directly: the class page is populated by JavaScript,
-    # and the pricing page contains the canonical public prices and policies.
-    for path in ("", "classes.html", "pricing.html"):
+    # Fetch homepage and pricing page. Do not use the static classes-page placeholder:
+    # actual class listings are loaded client-side from the live database below.
+    for path in ("", "pricing.html"):
         url = urljoin(BASE_URL, path)
         try:
             text, _ = _fetch_page(url)
