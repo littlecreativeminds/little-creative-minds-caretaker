@@ -1,7 +1,15 @@
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import patch
 
-from hub.website_context import _PageParser, _safe_url, fetch_public_website_context
+import requests
+
+from hub.website_context import (
+    _PageParser,
+    _config_value,
+    _format_live_classes,
+    _safe_url,
+    fetch_public_website_context,
+)
 
 
 class WebsiteContextTests(unittest.TestCase):
@@ -31,30 +39,73 @@ class WebsiteContextTests(unittest.TestCase):
         self.assertNotIn("Old footer text", text)
         self.assertIn("/classes/", links)
 
-    @patch("hub.website_context.requests.get")
-    def test_fetches_homepage_and_relevant_same_domain_class_page(self, get):
-        home = Mock()
-        home.headers = {"Content-Type": "text/html"}
-        home.text = '<html><body><h1>Little Creative Minds</h1><a href="/classes/">Classes</a><a href="https://example.com/classes">bad</a></body></html>'
-        home.raise_for_status.return_value = None
+    def test_reads_public_supabase_settings_from_site_config(self):
+        source = '''
+        window.LCM_CONFIG = {
+            supabaseUrl: "https://project.supabase.co",
+            supabaseAnonKey: "sb_publishable_example"
+        };
+        '''
+        self.assertEqual(_config_value(source, "supabaseUrl"), "https://project.supabase.co")
+        self.assertEqual(_config_value(source, "supabaseAnonKey"), "sb_publishable_example")
 
-        classes = Mock()
-        classes.headers = {"Content-Type": "text/html"}
-        classes.text = '<html><body><h1>Current Art Classes</h1><p>Watercolor workshop registration.</p></body></html>'
-        classes.raise_for_status.return_value = None
-        get.side_effect = [home, classes]
+    def test_live_class_context_includes_actual_class_and_direct_registration_link(self):
+        result = _format_live_classes([{
+            "slug": "rainbow-art-day",
+            "title": "Rainbow Art Day",
+            "description": "A colorful art class.",
+            "category": "Arts and Crafts",
+            "date": "2026-12-10",
+            "start_time": "10:00:00",
+            "end_time": "11:30:00",
+            "age_range": "4-8",
+            "venue": "Community venue",
+            "price": 20,
+        }])
+        self.assertIn("Rainbow Art Day", result)
+        self.assertIn("2026-12-10", result)
+        self.assertIn("register.html?slug=rainbow-art-day", result)
+        self.assertIn("class.html?slug=rainbow-art-day", result)
 
+    def test_empty_live_database_is_distinguished_from_database_unavailable(self):
+        self.assertIn("successfully checked", _format_live_classes([]))
+        self.assertIn("no published classes", _format_live_classes([]).lower())
+
+    @patch("hub.website_context._fetch_live_classes")
+    @patch("hub.website_context._fetch_page")
+    def test_fetches_static_pricing_and_live_database_classes(self, fetch_page, fetch_classes):
+        fetch_page.side_effect = [
+            ("PAGE: Home\\nWelcome", []),
+            ("PAGE: Classes\\nTemporary placeholder: no classes posted", []),
+            ("PAGE: Pricing\\nSingle class $20; membership $70", []),
+        ]
+        fetch_classes.return_value = [{
+            "slug": "rainbow-art-day",
+            "title": "Rainbow Art Day",
+            "date": "2026-12-10",
+            "start_time": "10:00",
+            "end_time": "11:30",
+            "price": 20,
+        }]
         result = fetch_public_website_context()
-        self.assertIn("Little Creative Minds", result)
-        self.assertIn("Current Art Classes", result)
-        self.assertIn("Watercolor workshop registration", result)
-        self.assertEqual(get.call_count, 2)
+        self.assertIn("Rainbow Art Day", result)
+        self.assertIn("register.html?slug=rainbow-art-day", result)
+        self.assertIn("membership $70", result)
+        self.assertEqual(fetch_page.call_count, 3)
+        fetch_classes.assert_called_once()
 
-    @patch("hub.website_context.requests.get")
-    def test_website_failure_returns_empty_context_without_crashing(self, get):
-        import requests
-        get.side_effect = requests.Timeout("timeout")
-        self.assertEqual(fetch_public_website_context(), "")
+    @patch("hub.website_context._fetch_live_classes", side_effect=requests.Timeout("timeout"))
+    @patch("hub.website_context._fetch_page", return_value=("PAGE: Classes\\nNo classes posted right now", []))
+    def test_database_failure_never_turns_static_placeholder_into_no_classes_claim(self, fetch_page, fetch_classes):
+        result = fetch_public_website_context()
+        self.assertIn("LIVE PUBLISHED CLASS DATABASE: UNAVAILABLE", result)
+        self.assertIn("No classes posted right now", result)
+
+    @patch("hub.website_context._fetch_live_classes", side_effect=requests.Timeout("timeout"))
+    @patch("hub.website_context._fetch_page", side_effect=requests.Timeout("timeout"))
+    def test_total_website_failure_returns_explicit_unavailable_context(self, fetch_page, fetch_classes):
+        result = fetch_public_website_context()
+        self.assertIn("LIVE PUBLISHED CLASS DATABASE: UNAVAILABLE", result)
 
 
 if __name__ == "__main__":
