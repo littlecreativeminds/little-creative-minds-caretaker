@@ -1,4 +1,4 @@
-name: Deploy to One.com
+name: Deploy to One.com (SFTP)
 on:
   push:
     branches: [main]
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Dry run (show what would upload, change nothing)"
+        description: "Dry run (run safety checks but do not upload files)"
         type: boolean
         default: true
 permissions:
@@ -16,24 +16,44 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Install test dependency
         run: pip install requests==2.32.3
       - name: Run safety tests before deployment
         run: python -m unittest discover -s tests -v
-      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      - name: Validate SFTP settings
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+        run: |
+          if [ -z "$SFTP_PASSWORD" ]; then
+            echo "::error::Missing repository secret SFTP_PASSWORD. Add your One.com SSH/SFTP password in GitHub Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          if [ -z "$SFTP_REMOTE_DIR" ]; then
+            echo "::error::Missing repository variable SFTP_REMOTE_DIR. Set it to the exact website folder shown under One.com Control Panel > Subdomains > Folder."
+            exit 1
+          fi
+          case "$SFTP_REMOTE_DIR" in
+            /webroots/*) ;;
+            *) echo "::error::SFTP_REMOTE_DIR must be the One.com website folder beginning with /webroots/."; exit 1 ;;
+          esac
+      - name: Dry run - no files uploaded
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: echo "Dry run complete. Safety tests passed. No connection or file upload was attempted."
+      - name: Upload website over SFTP
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
-          local-dir: ./site/
-          server-dir: ${{ vars.FTP_REMOTE_DIR || '/' }}
-          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
-          exclude: |
-            **/.git*
-            **/.git*/**
-            README.md
+          server: ssh.cdix206me.service.one
+          username: cdix206me_ssh
+          port: 22
+          password: ${{ secrets.SFTP_PASSWORD }}
+          local_path: "./site/*"
+          remote_path: ${{ vars.SFTP_REMOTE_DIR }}
+          sftp_only: true
+          delete_remote_files: false
