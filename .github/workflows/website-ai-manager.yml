@@ -1,0 +1,35 @@
+name: Website AI Manager SEO Audit
+
+on:
+  schedule:
+    - cron: "30 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-ai-manager-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run all safety and SEO tests
+        run: python -m unittest discover -s tests -v
+      - name: Audit all HTML pages
+        run: python -m caretaker.seo_audit
+      - name: Save audit reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-ai-manager-audit-${{ github.run_number }}
+          path: reports/seo-audit.*
+          if-no-files-found: warn
+          retention-days: 90
