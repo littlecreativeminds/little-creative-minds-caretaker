@@ -1,0 +1,46 @@
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+from caretaker.seo_audit import Parser, audit_page, local_target
+
+
+class SEOAuditTests(unittest.TestCase):
+    def test_parser_reads_metadata(self):
+        p = Parser()
+        p.feed('<title>Home</title><meta name="description" content="A useful description"><h1>Welcome</h1>')
+        self.assertEqual(" ".join(p.title), "Home")
+        self.assertEqual(p.description, "A useful description")
+        self.assertEqual(p.h1, 1)
+
+    def test_flags_missing_metadata_alt_and_broken_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            page = root / "index.html"
+            page.write_text('<img src="x.png"><a href="missing.html">broken</a>', encoding="utf-8")
+            with patch("caretaker.seo_audit.SITE_DIR", root):
+                codes = {x["code"] for x in audit_page(page)}
+            self.assertTrue({"missing_title", "missing_description", "missing_h1", "missing_alt", "broken_internal_link"} <= codes)
+
+    def test_empty_alt_is_not_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            page = root / "index.html"
+            page.write_text('<title>Home</title><meta name="description" content="A long enough description for this page"><h1>Home</h1><img src="decorative.svg" alt="">', encoding="utf-8")
+            with patch("caretaker.seo_audit.SITE_DIR", root):
+                codes = {x["code"] for x in audit_page(page)}
+            self.assertNotIn("missing_alt", codes)
+
+    def test_link_cannot_escape_site_root(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "site"
+            root.mkdir()
+            page = root / "index.html"
+            with patch("caretaker.seo_audit.SITE_DIR", root):
+                self.assertIsNone(local_target(page, "../../outside.html"))
+
+
+if __name__ == "__main__":
+    unittest.main()
