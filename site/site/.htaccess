@@ -1,0 +1,54 @@
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# 1) Always use https
+RewriteCond %{HTTPS} !=on
+RewriteRule ^ https://littlecreativemindsfl.com%{REQUEST_URI} [L,R=301]
+
+# 2) One address only: no www
+RewriteCond %{HTTP_HOST} ^www\.littlecreativemindsfl\.com$ [NC]
+RewriteRule ^ https://littlecreativemindsfl.com%{REQUEST_URI} [L,R=301]
+
+# 3) /index.html and / are the same page
+RewriteCond %{THE_REQUEST} \s/index\.html[\s?]
+RewriteRule ^index\.html$ / [L,R=301]
+</IfModule>
+
+# Keep private files private
+RedirectMatch 404 ^/owner-only(/|$)
+<FilesMatch "\.(sql|md|txt|log|bak)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+<FilesMatch "^robots\.txt$">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+</FilesMatch>
+
+# Friendly page not found
+ErrorDocument 404 /404.html
+Options -Indexes
+
+# Basic security headers
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+
+# Faster loading
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json application/ld+json image/svg+xml
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 month"
+ExpiresByType image/jpeg "access plus 1 month"
+ExpiresByType image/png "access plus 1 month"
+ExpiresByType text/css "access plus 1 day"
+ExpiresByType application/javascript "access plus 1 day"
+ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
