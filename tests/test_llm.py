@@ -86,7 +86,9 @@ class GeminiReliabilityTests(unittest.TestCase):
         self.assertIn("gemini-3.5-flash-lite", post.call_args_list[-1].args[0])
 
     def test_parse_json_accepts_markdown_fence(self):
-        parsed = parse_json('\`\`\`json\\n{"category":"hours","escalate":false,"reply":"Hi"}\\n\`\`\`')
+        fence = chr(96) * 3
+        response = fence + 'json\n{"category":"hours","escalate":false,"reply":"Hi"}\n' + fence
+        parsed = parse_json(response)
         self.assertEqual(parsed["category"], "hours")
         self.assertIs(parsed["escalate"], False)
 
