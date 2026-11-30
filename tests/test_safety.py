@@ -1,0 +1,72 @@
+import unittest
+from email.message import EmailMessage
+
+from hub.email_agent import body_text, build_reply, should_skip
+from hub.site_editor import apply_edits, structure_signature
+
+
+class EmailSafetyTests(unittest.TestCase):
+    def test_skips_automated_sender(self):
+        msg = EmailMessage()
+        msg["From"] = "mailer-daemon@example.com"
+        self.assertTrue(should_skip(msg))
+
+    def test_skips_list_mail(self):
+        msg = EmailMessage()
+        msg["From"] = "parent@example.com"
+        msg["List-Id"] = "announcements.example.com"
+        self.assertTrue(should_skip(msg))
+
+    def test_extracts_plain_text_body(self):
+        msg = EmailMessage()
+        msg.set_content("Hello, I have a question.")
+        self.assertIn("Hello, I have a question.", body_text(msg))
+
+    def test_reply_uses_reply_to_and_thread_headers(self):
+        original = EmailMessage()
+        original["From"] = "Parent <parent@example.com>"
+        original["Reply-To"] = "reply@example.com"
+        original["Subject"] = "Class question"
+        original["Message-ID"] = "<original@example.com>"
+        reply = build_reply(original, "Thanks for reaching out.")
+        self.assertEqual(reply["To"], "reply@example.com")
+        self.assertEqual(reply["Subject"], "Re: Class question")
+        self.assertEqual(reply["In-Reply-To"], "<original@example.com>")
+
+
+class SiteEditorSafetyTests(unittest.TestCase):
+    def test_applies_unique_safe_edit(self):
+        source = "<html><head><title>Old</title></head><body>Hello</body></html>"
+        updated, applied, rejected = apply_edits(source, [
+            {"find": "<title>Old</title>", "replace": "<title>New</title>", "reason": "title"}
+        ])
+        self.assertIn("<title>New</title>", updated)
+        self.assertEqual(applied, ["title"])
+        self.assertEqual(rejected, [])
+
+    def test_rejects_non_unique_find(self):
+        source = "<p>Same</p><p>Same</p>"
+        updated, applied, rejected = apply_edits(source, [
+            {"find": "<p>Same</p>", "replace": "<p>Changed</p>", "reason": "duplicate"}
+        ])
+        self.assertEqual(updated, source)
+        self.assertEqual(applied, [])
+        self.assertEqual(rejected[0][1], "text not found exactly once")
+
+    def test_rejects_form_changes(self):
+        source = '<form id="register"><input name="email"></form>'
+        updated, applied, rejected = apply_edits(source, [
+            {"find": '<input name="email">', "replace": '<input name="phone">', "reason": "form"}
+        ])
+        self.assertEqual(updated, source)
+        self.assertEqual(applied, [])
+        self.assertEqual(rejected[0][1], "would alter a form or script")
+
+    def test_structure_signature_tracks_scripts(self):
+        before = structure_signature("<script>safe()</script>")
+        after = structure_signature("<script>changed()</script>")
+        self.assertNotEqual(before, after)
+
+
+if __name__ == "__main__":
+    unittest.main()
