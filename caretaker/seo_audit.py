@@ -41,7 +41,7 @@ class Parser(HTMLParser):
         elif tag == "img":
             self.images.append((a.get("src", ""), a.get("alt")))
         elif tag == "a" and a.get("href"):
-            self.links.append(a["href"].strip())
+            self.links.append((a["href"].strip(), (a.get("rel") or "").lower().split()))
         elif tag == "script" and a.get("type", "").lower() == "application/ld+json":
             self.json_ld += 1
 
@@ -102,7 +102,9 @@ def audit_page(page):
             findings.append(("medium", "missing_alt", f"Image lacks alt attribute: {src or '(no src)'}"))
     if p.noindex and page.name.lower() not in EXPECTED_NOINDEX_PAGES:
         findings.append(("high", "noindex", "Page has a noindex directive; verify this is intentional for this public page."))
-    for href in p.links:
+    for href, rel in p.links:
+        if "nofollow" in rel:
+            continue
         target = local_target(page, href)
         if target and not target.exists():
             findings.append(("medium", "broken_internal_link", f"Missing local target: {href}"))
