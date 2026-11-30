@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 SITE_DIR = Path("site")
+EXPECTED_NOINDEX_PAGES = {"404.html", "register.html", "make-at-home.html"}
 REPORT_DIR = Path("reports")
 
 
@@ -55,7 +56,7 @@ class Parser(HTMLParser):
 
 def local_target(page, href):
     parsed = urlparse(href)
-    if parsed.scheme in ("mailto", "tel", "javascript", "data") or href.startswith("#"):
+    if parsed.scheme in ("mailto", "tel", "sms", "javascript", "data") or href.startswith("#"):
         return None
     if parsed.scheme in ("http", "https") and parsed.netloc not in ("littlecreativemindsfl.com", "www.littlecreativemindsfl.com"):
         return None
@@ -99,8 +100,8 @@ def audit_page(page):
     for src, alt in p.images:
         if alt is None:
             findings.append(("medium", "missing_alt", f"Image lacks alt attribute: {src or '(no src)'}"))
-    if p.noindex:
-        findings.append(("high", "noindex", "Page has a noindex directive; verify this is intentional."))
+    if p.noindex and page.name.lower() not in EXPECTED_NOINDEX_PAGES:
+        findings.append(("high", "noindex", "Page has a noindex directive; verify this is intentional for this public page."))
     for href in p.links:
         target = local_target(page, href)
         if target and not target.exists():
