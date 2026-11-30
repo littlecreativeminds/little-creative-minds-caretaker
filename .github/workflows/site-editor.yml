@@ -1,5 +1,12 @@
 name: AI Site Editor (safe SEO auto-publish)
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/site-editor.yml"
+      - "hub/site_editor.py"
+      - "hub/llm.py"
+      - "knowledge/business_info.md"
   schedule:
     - cron: "0 13 * * *"   # daily, one page per run
   workflow_dispatch:
