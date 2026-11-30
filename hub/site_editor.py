@@ -4,11 +4,12 @@ Only existing title, meta-description, and image-alt values can change.
 The workflow runs the full test suite, auto-merges only its own validated SEO PR,
 then explicitly dispatches the protected One.com deployment workflow.
 """
+import json
 import logging
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 from hub.llm import ask_claude, parse_json
@@ -18,7 +19,7 @@ log = logging.getLogger("hub.site_editor")
 
 SITE_DIR = Path("site")
 SITE_URL = os.getenv("SITE_URL", "https://littlecreativemindsfl.com").rstrip("/")
-MAX_PAGE_CHARS = 18_000   # keeps request inside free-tier input limits
+MAX_PAGE_CHARS = 18_000   # bounds the page context sent to the model
 MAX_EDITS = 6
 
 SYSTEM = """You are the website caretaker for Little Creative Minds, a childcare / early learning business in Florida.
@@ -165,21 +166,77 @@ def trim(path: str, limit: int) -> str:
     return p.read_text(encoding="utf-8", errors="replace")[:limit] if p.exists() else ""
 
 
+def write_run_report(report: dict) -> None:
+    """Persist a privacy-conscious summary so every run is auditable."""
+    report_dir = Path("reports")
+    report_dir.mkdir(exist_ok=True)
+    (report_dir / "ai-site-editor.json").write_text(
+        json.dumps(report, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    lines = [
+        "# AI Site Editor Run",
+        "",
+        f"Status: {report['status']}",
+        f"Generated: {report['generated_at']}",
+        f"Page reviewed: {report.get('page') or 'None'}",
+        f"Summary: {report.get('summary') or 'No AI summary returned.'}",
+        f"Approved edits applied: {len(report.get('applied_edits', []))}",
+        f"Proposals rejected by safety checks: {len(report.get('rejected_edits', []))}",
+    ]
+    if report.get("applied_edits"):
+        lines += ["", "## Applied changes"] + [f"- {item}" for item in report["applied_edits"]]
+    if report.get("rejected_edits"):
+        lines += ["", "## Rejected proposals"] + [
+            f"- {item['find']}: {item['reason']}" for item in report["rejected_edits"]
+        ]
+    if report.get("error"):
+        lines += ["", "## Error", report["error"]]
+    lines += [
+        "",
+        "Safety boundary: only existing title, meta-description, and image-alt values may be changed.",
+        "No visible copy, forms, scripts, styles, navigation, pricing, registration, payment, legal, or policy content is automatically changed.",
+    ]
+    (report_dir / "ai-site-editor.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> int:
     files = html_files()
+    report = {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "status": "starting",
+        "page": None,
+        "summary": "",
+        "applied_edits": [],
+        "rejected_edits": [],
+        "created_files": [],
+        "error": None,
+        "primary_model": os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
+        "fallback_model": os.getenv("GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite"),
+    }
+    body = ["## AI Site Editor", ""]
     if not files:
-        log.error("No website files found in site/. Add your site files first (see README).")
+        report["status"] = "failed"
+        report["error"] = "No website HTML files were found in site/."
+        body.append(report["error"])
+        Path("/tmp/pr_body.md").write_text("\n".join(body), encoding="utf-8")
+        write_run_report(report)
+        log.error(report["error"])
         return 1
 
-    body = ["## AI Site Editor (free mode)", ""]
     made = build_sitemap_and_robots(files)
+    report["created_files"] = made
     if made:
-        body += ["Created (no AI needed): " + ", ".join(f"`{m}`" for m in made), ""]
+        body += ["Created: " + ", ".join(made), ""]
 
     page = pick_page(files)
     if page is None:
-        body.append("All pages are larger than the free-tier size limit, so none were edited by AI.")
+        report["status"] = "skipped_no_eligible_page"
+        report["summary"] = "No eligible page was available; protected, noindex, oversized, and explicitly excluded pages were left untouched."
+        body.append(report["summary"])
+        log.info(report["summary"])
     else:
+        report["page"] = page.relative_to(SITE_DIR).as_posix()
         html = page.read_text(encoding="utf-8", errors="replace")
         user = (
             f"BUSINESS INFO:\n{trim('knowledge/business_info.md', 3000)}\n\n"
@@ -188,23 +245,51 @@ def main() -> int:
         )
         try:
             result = parse_json(ask_claude(SYSTEM, user, max_tokens=1500))
+            if not isinstance(result.get("edits", []), list):
+                raise ValueError("Gemini response field 'edits' must be a JSON array")
             new_html, applied, rejected = apply_edits(html, result.get("edits", []))
-            if applied and "<title" in new_html.lower():
+            if applied:
                 page.write_text(new_html, encoding="utf-8")
-            else:
-                applied = []
-            body += [f"Page reviewed today: `{page.as_posix()}`", "", result.get("summary", ""), "", "### Edits"]
-            body += [f"- {a}" for a in applied] or ["- none"]
+            report["summary"] = str(result.get("summary", "")).strip()[:1000]
+            report["applied_edits"] = applied
+            report["rejected_edits"] = [
+                {"find": str(find)[:100], "reason": str(reason)[:200]}
+                for find, reason in rejected
+            ]
+            report["status"] = "completed_with_changes" if applied else "completed_no_changes"
+            body += [
+                f"Page reviewed: {report['page']}",
+                "",
+                report["summary"] or "Review completed.",
+                "",
+                "### Approved edits",
+            ]
+            body += [f"- {item}" for item in applied] or ["- None; no safe SEO change was needed."]
             if rejected:
-                body += ["", "### Rejected by safety checks"] + [f"- `{f}`: {w}" for f, w in rejected]
-        except Exception as exc:  # rate limit etc.: skip quietly, try again tomorrow
-            log.warning("AI step skipped: %s", exc)
-            body.append(f"AI step skipped today ({exc}). Will retry on the next run.")
+                body += ["", "### Rejected by safety checks"] + [
+                    f"- {find}: {reason}" for find, reason in rejected
+                ]
+            log.info(
+                "AI review completed for %s: status=%s, approved_edits=%s, rejected_proposals=%s",
+                report["page"], report["status"], len(applied), len(rejected),
+            )
+        except Exception as exc:
+            report["status"] = "failed"
+            report["error"] = f"{type(exc).__name__}: {exc}"
+            body += ["AI review failed. The workflow will report failure and will not publish changes.", report["error"]]
+            log.exception("AI review failed for %s", report["page"])
 
-    body += ["", "Only prevalidated SEO metadata and image-alt edits are eligible for automatic merge. The full safety suite runs before publishing; merging triggers the existing tested One.com deployment workflow. No page layout, visible copy, registration, pricing, legal, policy, or brand changes are allowed."]
+    body += [
+        "",
+        "Only prevalidated SEO metadata and image-alt edits are eligible for automatic merge.",
+        "The full safety suite runs before publishing; merging triggers the existing tested One.com deployment workflow.",
+        "No page layout, visible copy, registration, pricing, payment, legal, policy, or brand changes are allowed.",
+    ]
     Path("/tmp/pr_body.md").write_text("\n".join(body), encoding="utf-8")
+    write_run_report(report)
+    if report["status"] == "failed":
+        return 1
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())
