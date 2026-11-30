@@ -118,7 +118,7 @@ def build_sitemap_and_robots(files) -> list:
             if rel.lower() == "404.html":
                 continue
             source = p.read_text(encoding="utf-8", errors="replace")
-            if re.search(r'<meta\\s+name=["\\']robots["\\']\\s+content=["\\'][^"\\']*(?:noindex|none)', source, re.I):
+            if re.search(r'<meta\s+name="robots"\s+content="[^"]*(?:noindex|none)', source, re.I):
                 continue
             if rel.lower() in {"index.html", "index.htm"}:
                 rel = ""
