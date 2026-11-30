@@ -137,19 +137,27 @@ Never disclose information about other children, families, or staff. Do not clai
 For questions requiring staff help, respond warmly and say the team can follow up at hello@littlecreativemindsfl.com or (386) 287-0662.
 Official website: ${WEBSITE}`;
 
-const recentRequests = new Map<string, number[]>();
-function withinLocalBurstLimit(key: string): boolean {
-  const now = Date.now();
-  const recent = (recentRequests.get(key) ?? []).filter((time) => now - time < 60_000);
-  if (recent.length >= 8) return false;
-  recent.push(now);
-  recentRequests.set(key, recent);
-  if (recentRequests.size > 2_000) {
-    for (const [storedKey, times] of recentRequests) {
-      if (times.every((time) => now - time >= 60_000)) recentRequests.delete(storedKey);
-    }
+async function consumePersistentRateLimit(clientFingerprint: string): Promise<boolean> {
+  const configResponse = await fetchWithTimeout(new URL("assets/config.js", WEBSITE).toString());
+  if (!configResponse.ok) throw new Error("Rate-limit service configuration unavailable");
+  const configText = await configResponse.text();
+  const supabaseUrl = parseConfig(configText, "supabaseUrl").replace(/\/$/, "");
+  const publicKey = parseConfig(configText, "supabaseAnonKey");
+  const parsed = new URL(supabaseUrl);
+  if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".supabase.co") || !publicKey) {
+    throw new Error("Invalid rate-limit service configuration");
   }
-  return true;
+  const response = await fetchWithTimeout(supabaseUrl + "/rest/v1/rpc/consume_ai_receptionist_rate_limit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: publicKey,
+      Authorization: "Bearer " + publicKey,
+    },
+    body: JSON.stringify({ p_fingerprint: clientFingerprint }),
+  });
+  if (!response.ok) throw new Error("Persistent rate-limit service unavailable");
+  return await response.json() === true;
 }
 
 Deno.serve(async (req: Request) => {
@@ -183,8 +191,15 @@ Deno.serve(async (req: Request) => {
   if (!message) return jsonResponse({ error: "Please enter a message." }, 400, origin);
 
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!withinLocalBurstLimit(forwarded)) {
-    return jsonResponse({ error: "You're sending messages a little quickly. Please wait a moment and try again." }, 429, origin);
+  const fingerprintBytes = new TextEncoder().encode(forwarded + ":" + PROJECT_REF);
+  const fingerprintDigest = await crypto.subtle.digest("SHA-256", fingerprintBytes);
+  const fingerprint = Array.from(new Uint8Array(fingerprintDigest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  try {
+    if (!await consumePersistentRateLimit(fingerprint)) {
+      return jsonResponse({ error: "You're sending messages a little quickly. Please wait a moment and try again." }, 429, origin);
+    }
+  } catch {
+    return jsonResponse({ error: "The receptionist is temporarily unavailable. Please contact hello@littlecreativemindsfl.com." }, 503, origin);
   }
 
   const history = Array.isArray(payload.history)
