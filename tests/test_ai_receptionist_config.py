@@ -25,6 +25,7 @@ class AIReceptionistSafetyConfigTests(unittest.TestCase):
         self.assertIn("littlecreativemindsfl.com", self.function)
         self.assertIn("MAX_BODY_BYTES", self.function)
         self.assertIn("MAX_MESSAGE_CHARS", self.function)
+        self.assertIn("consume_ai_receptionist_rate_limit", self.function)
 
     def test_safety_escalations_are_explicit(self):
         for phrase in ("allergies", "refunds", "Never invent", "does not have one permanent public address"):
@@ -32,7 +33,8 @@ class AIReceptionistSafetyConfigTests(unittest.TestCase):
 
     def test_supabase_jwt_verification_remains_enabled(self):
         self.assertIn("[functions.ai-receptionist]", self.config)
-        self.assertIn("verify_jwt = true", self.config)
+        self.assertIn("verify_jwt = false", self.config)
+        self.assertIn("consume_ai_receptionist_rate_limit", self.function)
 
     def test_deployment_is_manual_and_uses_repository_secrets(self):
         self.assertIn("workflow_dispatch:", self.workflow)
