@@ -1,2 +1,2 @@
 [functions.ai-receptionist]
-verify_jwt = true
+verify_jwt = false
