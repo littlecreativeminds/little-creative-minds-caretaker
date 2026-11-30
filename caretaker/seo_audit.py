@@ -6,7 +6,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 SITE_DIR = Path("site")
-EXPECTED_NOINDEX_PAGES = {"404.html", "register.html", "make-at-home.html"}
+# These pages intentionally remain out of search until their draft/owner-only content is ready.
+EXPECTED_NOINDEX_PAGES = {
+    "404.html", "register.html", "make-at-home.html",
+    "safety.html", "what-to-expect.html",
+}
 REPORT_DIR = Path("reports")
 
 
