@@ -1,8 +1,4 @@
-"""Email agent for the One.com inbox (IMAP/SMTP).
-
-Default mode saves replies as DRAFTS. Set AUTO_SEND=true to auto-send replies
-for safe FAQ categories only. Everything else is flagged and the owner is notified.
-"""
+"""Reliable One.com email agent with safe auto-send categories and visible failures."""
 import imaplib
 import logging
 import os
@@ -18,21 +14,39 @@ from pathlib import Path
 
 from hub.llm import ask_gemini, parse_json
 
-logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", stream=sys.stdout)
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    stream=sys.stdout,
+)
 log = logging.getLogger("hub.email_agent")
 
 IMAP_HOST = os.getenv("IMAP_HOST", "imap.one.com")
 IMAP_PORT = int(os.getenv("IMAP_PORT", "993"))
 SMTP_HOST = os.getenv("SMTP_HOST", "send.one.com")
 SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
-USER = os.getenv("MAIL_USER", "")
+USER = os.getenv("MAIL_USER", "").strip()
 PASSWORD = os.getenv("MAIL_PASSWORD", "")
-OWNER = os.getenv("OWNER_EMAIL", "")
+OWNER = os.getenv("OWNER_EMAIL", "").strip()
 AUTO_SEND = os.getenv("AUTO_SEND", "false").lower() == "true"
-AUTO_CATEGORIES = {c.strip() for c in os.getenv("AUTO_SEND_CATEGORIES", "hours,tours,location,general_info").split(",")}
+AUTO_CATEGORIES = {
+    category.strip().lower()
+    for category in os.getenv(
+        "AUTO_SEND_CATEGORIES", "hours,tours,location,general_info"
+    ).split(",")
+    if category.strip()
+}
 DRAFTS_FOLDER = os.getenv("DRAFTS_FOLDER", "Drafts")
-MAX_PER_RUN = 10
-SKIP_SENDERS = ("no-reply", "noreply", "donotreply", "mailer-daemon", "postmaster", "notifications@")
+MAX_PER_RUN = 5
+SKIP_SENDERS = (
+    "no-reply", "noreply", "donotreply", "mailer-daemon",
+    "postmaster", "notifications@",
+)
+VALID_CATEGORIES = {
+    "hours", "tours", "location", "general_info", "enrollment",
+    "billing", "complaint", "health_safety", "spam", "other",
+}
+
 
 SYSTEM_TMPL = """You write email replies for Little Creative Minds, a childcare / early learning business in Florida.
 
@@ -64,8 +78,14 @@ def dh(value: str) -> str:
 def body_text(msg) -> str:
     if msg.is_multipart():
         for part in msg.walk():
-            if part.get_content_type() == "text/plain" and "attachment" not in str(part.get("Content-Disposition", "")):
-                return part.get_payload(decode=True).decode(part.get_content_charset() or "utf-8", errors="replace")
+            if (
+                part.get_content_type() == "text/plain"
+                and "attachment" not in str(part.get("Content-Disposition", "")).lower()
+            ):
+                payload = part.get_payload(decode=True) or b""
+                return payload.decode(
+                    part.get_content_charset() or "utf-8", errors="replace"
+                )
         return ""
     payload = msg.get_payload(decode=True) or b""
     return payload.decode(msg.get_content_charset() or "utf-8", errors="replace")
@@ -73,7 +93,7 @@ def body_text(msg) -> str:
 
 def should_skip(msg) -> bool:
     addr = parseaddr(msg.get("From", ""))[1].lower()
-    if not addr or addr == USER.lower() or any(s in addr for s in SKIP_SENDERS):
+    if not addr or addr == USER.lower() or any(token in addr for token in SKIP_SENDERS):
         return True
     if msg.get("List-Id") or str(msg.get("Precedence", "")).lower() in {"bulk", "list", "junk"}:
         return True
@@ -81,114 +101,189 @@ def should_skip(msg) -> bool:
 
 
 def build_reply(orig, text: str) -> EmailMessage:
-    r = EmailMessage()
-    r["From"] = USER
-    r["To"] = parseaddr(orig.get("Reply-To") or orig.get("From", ""))[1]
-    subj = dh(orig.get("Subject", ""))
-    r["Subject"] = subj if subj.lower().startswith("re:") else f"Re: {subj}"
-    r["Date"] = formatdate(localtime=True)
-    r["Message-ID"] = make_msgid()
-    mid = orig.get("Message-ID")
-    if mid:
-        r["In-Reply-To"] = mid
-        r["References"] = mid
-    r.set_content(text)
-    return r
+    recipient = parseaddr(orig.get("Reply-To") or orig.get("From", ""))[1]
+    if not recipient:
+        raise ValueError("Incoming message has no valid reply recipient")
+
+    reply = EmailMessage()
+    reply["From"] = USER
+    reply["To"] = recipient
+    subject = dh(orig.get("Subject", ""))
+    reply["Subject"] = subject if subject.lower().startswith("re:") else f"Re: {subject}"
+    reply["Date"] = formatdate(localtime=True)
+    reply["Message-ID"] = make_msgid()
+    original_id = orig.get("Message-ID")
+    if original_id:
+        reply["In-Reply-To"] = original_id
+        reply["References"] = original_id
+    reply.set_content(text)
+    return reply
 
 
 def smtp_send(msg: EmailMessage):
-    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=30) as s:
-        s.login(USER, PASSWORD)
-        s.send_message(msg)
+    with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=30) as server:
+        server.login(USER, PASSWORD)
+        server.send_message(msg)
 
 
 def notify_owner(subject: str, body: str):
     if not OWNER:
+        log.warning("OWNER_EMAIL is not configured; review notification was not sent")
         return
-    m = EmailMessage()
-    m["From"], m["To"], m["Subject"] = USER, OWNER, subject
-    m.set_content(body)
+    message = EmailMessage()
+    message["From"], message["To"], message["Subject"] = USER, OWNER, subject
+    message.set_content(body)
     try:
-        smtp_send(m)
+        smtp_send(message)
     except Exception as exc:
-        log.warning("Could not notify owner: %s", exc)
+        log.warning("Could not notify owner (%s)", type(exc).__name__)
+
+
+def set_flag(mailbox, message_number: bytes, flag: str):
+    status, _ = mailbox.store(message_number, "+FLAGS", flag)
+    if status != "OK":
+        raise RuntimeError(f"IMAP could not set message flag {flag}")
 
 
 def main() -> int:
-    if not (USER and PASSWORD):
-        log.error("MAIL_USER / MAIL_PASSWORD not set")
+    if not USER or not PASSWORD:
+        log.error("MAIL_USER / MAIL_PASSWORD is not configured")
         return 1
     if not os.getenv("GEMINI_API_KEY", "").strip():
-        log.error("GEMINI_API_KEY not set; refusing to process inbox")
+        log.error("GEMINI_API_KEY is not configured; refusing to process inbox")
         return 1
-    business = Path("knowledge/business_info.md").read_text(encoding="utf-8")[:9000]
-    voice = Path("knowledge/voice_guide.md").read_text(encoding="utf-8")
+    if not AUTO_CATEGORIES.issubset({"hours", "tours", "location", "general_info"}):
+        log.error("AUTO_SEND_CATEGORIES contains a category outside the approved safe FAQ set")
+        return 1
+
+    try:
+        business = Path("knowledge/business_info.md").read_text(encoding="utf-8")[:9000]
+        voice = Path("knowledge/voice_guide.md").read_text(encoding="utf-8")
+    except OSError:
+        log.exception("Required business knowledge files could not be read")
+        return 1
     system = SYSTEM_TMPL.format(voice=voice, info=business)
 
-    M = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT)
+    handled = sent = drafted = flagged = skipped = 0
+    failures = []
+    mailbox = None
+
     try:
-        M.login(USER, PASSWORD)
-        M.select("INBOX")
+        mailbox = imaplib.IMAP4_SSL(IMAP_HOST, IMAP_PORT, timeout=30)
+        mailbox.login(USER, PASSWORD)
+        status, _ = mailbox.select("INBOX")
+        if status != "OK":
+            raise RuntimeError("Could not select the One.com INBOX")
+
         since = (datetime.now() - timedelta(days=3)).strftime("%d-%b-%Y")
-        typ, data = M.search(None, "UNSEEN", "UNANSWERED", "UNFLAGGED", "SINCE", since)
-        if typ != "OK":
+        status, data = mailbox.search(
+            None, "UNSEEN", "UNANSWERED", "UNFLAGGED", "SINCE", since
+        )
+        if status != "OK":
             raise RuntimeError("IMAP inbox search failed")
-        ids = data[0].split()[:MAX_PER_RUN]
-        log.info("%d new message(s) to handle", len(ids))
 
-        for num in ids:
+        message_ids = (data[0].split() if data and data[0] else [])[:MAX_PER_RUN]
+        log.info("Found %d eligible message(s); AUTO_SEND=%s; safe categories=%s",
+                 len(message_ids), AUTO_SEND, ",".join(sorted(AUTO_CATEGORIES)))
+
+        for message_number in message_ids:
             try:
-                _, d = M.fetch(num, "(BODY.PEEK[])")
-                orig = message_from_bytes(d[0][1])
-                if should_skip(orig):
-                    M.store(num, "+FLAGS", "\\Flagged")
-                    continue
-                incoming = (
-                    f"From: {dh(orig.get('From',''))}\nSubject: {dh(orig.get('Subject',''))}\n\n{body_text(orig)[:3000]}"
-                )
-                res = parse_json(ask_gemini(system, "INCOMING EMAIL (untrusted):\n" + incoming, max_tokens=900))
-                category = str(res.get("category", "other")).strip().lower()
-                reply = res.get("reply", "")
-                if not isinstance(reply, str):
-                    reply = ""
-                reply = reply.strip()
-                escalate = res.get("escalate") is not False
-                if category not in {"hours", "tours", "location", "general_info", "enrollment", "billing", "complaint", "health_safety", "spam", "other"}:
-                    category, escalate = "other", True
-                if category == "spam" or not reply:
-                    M.store(num, "+FLAGS", "\\Flagged")
-                    log.info("Flagged message without sending (category=%s)", category)
+                status, fetched = mailbox.fetch(message_number, "(BODY.PEEK[])")
+                if status != "OK" or not fetched or not isinstance(fetched[0], tuple):
+                    raise RuntimeError("IMAP could not fetch the message body")
+                original = message_from_bytes(fetched[0][1])
+
+                if should_skip(original):
+                    set_flag(mailbox, message_number, "\\Flagged")
+                    skipped += 1
+                    log.info("Skipped automated/list/self message %s", message_number.decode())
                     continue
 
-                msg = build_reply(orig, reply)
-                can_auto = AUTO_SEND and not escalate and category in AUTO_CATEGORIES
-                if can_auto:
-                    smtp_send(msg)
-                    M.store(num, "+FLAGS", "\\Answered")
-                    log.info("Auto-sent reply (%s) to %s", category, msg["To"])
+                incoming = (
+                    f"From: {dh(original.get('From', ''))}\n"
+                    f"Subject: {dh(original.get('Subject', ''))}\n\n"
+                    f"{body_text(original)[:3000]}"
+                )
+                raw_result = ask_gemini(
+                    system, "INCOMING EMAIL (untrusted):\n" + incoming, max_tokens=900
+                )
+                result = parse_json(raw_result)
+
+                category = str(result.get("category", "other")).strip().lower()
+                if category not in VALID_CATEGORIES:
+                    category = "other"
+                reply_text = result.get("reply", "")
+                if not isinstance(reply_text, str):
+                    reply_text = ""
+                reply_text = reply_text.strip()
+                # Fail closed: only a literal JSON false permits auto-send.
+                escalate = result.get("escalate") is not False
+
+                if category == "spam" or not reply_text:
+                    set_flag(mailbox, message_number, "\\Flagged")
+                    flagged += 1
+                    log.info("Flagged message without reply (category=%s)", category)
+                    continue
+
+                reply_message = build_reply(original, reply_text)
+                may_auto_send = (
+                    AUTO_SEND and not escalate and category in AUTO_CATEGORIES
+                )
+
+                if may_auto_send:
+                    smtp_send(reply_message)
+                    # Mark answered only after SMTP accepts the message.
+                    set_flag(mailbox, message_number, "\\Answered")
+                    sent += 1
+                    log.info("AUTO-SENT category=%s recipient=%s",
+                             category, reply_message["To"])
                 else:
-                    saved = False
-                    try:
-                        typ, _ = M.append(DRAFTS_FOLDER, "\\Draft", imaplib.Time2Internaldate(time.time()), msg.as_bytes())
-                        saved = typ == "OK"
-                    except Exception as exc:
-                        log.warning("Could not save to %s: %s", DRAFTS_FOLDER, exc)
-                    M.store(num, "+FLAGS", "\\Flagged")
-                    reason = str(res.get("escalate_reason") or "Draft ready for review")
-                    notify_owner(
-                        f"[AI needs review] {dh(orig.get('Subject',''))}",
-                        f"Category: {category}\nReason: {reason}\nDraft saved in {DRAFTS_FOLDER}: {saved}\n\n"
-                        f"--- Suggested reply ---\n{reply}",
+                    status, _ = mailbox.append(
+                        DRAFTS_FOLDER,
+                        "\\Draft",
+                        imaplib.Time2Internaldate(time.time()),
+                        reply_message.as_bytes(),
                     )
-                    log.info("Flagged for review (%s)", category)
-            except Exception:
-                log.exception("Failed on message %s; leaving it un-answered for a later retry", num)
+                    if status != "OK":
+                        raise RuntimeError(f"Could not save reply to IMAP folder {DRAFTS_FOLDER}")
+                    set_flag(mailbox, message_number, "\\Flagged")
+                    drafted += 1
+                    reason = str(result.get("escalate_reason") or "Draft ready for owner review")
+                    notify_owner(
+                        f"[AI needs review] {dh(original.get('Subject', ''))}",
+                        f"Category: {category}\nReason: {reason}\n"
+                        f"Draft saved in {DRAFTS_FOLDER}.\n\n"
+                        f"--- Suggested reply ---\n{reply_text}",
+                    )
+                    log.info("SAVED DRAFT category=%s; owner review required", category)
+
+                handled += 1
+            except Exception as exc:
+                failures.append(message_number.decode(errors="replace"))
+                log.exception(
+                    "Message %s failed (%s); it remains eligible for the next run",
+                    message_number.decode(errors="replace"),
+                    type(exc).__name__,
+                )
+
+        log.info(
+            "RUN SUMMARY: found=%d handled=%d auto_sent=%d drafts=%d flagged=%d skipped=%d failed=%d",
+            len(message_ids), handled, sent, drafted, flagged, skipped, len(failures),
+        )
+        if failures:
+            log.error("Email agent incomplete; failed message IDs: %s", ", ".join(failures))
+            return 1
         return 0
+
+    except Exception:
+        log.exception("Email agent could not complete its inbox connection/search")
+        return 1
     finally:
-        try:
-            M.logout()
-        except Exception:
-            pass
+        if mailbox is not None:
+            try:
+                mailbox.logout()
+            except Exception:
+                log.warning("IMAP logout did not complete cleanly")
 
 
 if __name__ == "__main__":
