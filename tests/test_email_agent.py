@@ -95,6 +95,19 @@ class EmailAgentSafetyTests(unittest.TestCase):
         html = html_part.get_content()
         self.assertIn("assets/logo.webp", html)
         self.assertIn("View classes &amp; register", html)
+        direct_registration = "https://littlecreativemindsfl.com/register.html?slug=christmas-cratfs-3e7t"
+        original = message_from_string(
+            "From: Parent <parent@example.com>\nSubject: Registration\n\nHello"
+        )
+        with patch.object(email_agent, "USER", "hello@littlecreativemindsfl.com"):
+            linked_reply = email_agent.build_reply(
+                original,
+                f"Use this form: {direct_registration}",
+            )
+        linked_html = linked_reply.get_body(preferencelist=("html",)).get_content()
+        self.assertIn('href="https://littlecreativemindsfl.com/register.html?slug=christmas-cratfs-3e7t"', linked_html)
+        self.assertIn(">Register for this class</a>", linked_html)
+        self.assertNotIn(">View class details</a>", linked_html)
 
     def test_missing_reply_recipient_is_rejected(self):
         original = message_from_string("Subject: no sender\n\nHello")
