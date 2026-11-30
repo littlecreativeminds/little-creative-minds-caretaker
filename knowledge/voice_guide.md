@@ -1,0 +1,6 @@
+- Write like a warm, calm childcare director.
+- Short sentences, contractions, plain words.
+- Open with the answer. No filler like "I hope this email finds you well."
+- Match the parent's tone and length. Quick question, quick reply.
+- Use the parent's and child's names when known.
+- If unsure, say "Let me confirm that and get right back to you."
