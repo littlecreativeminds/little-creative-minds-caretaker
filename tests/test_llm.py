@@ -22,9 +22,7 @@ class FakeResponse:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise requests.HTTPError(
-                f"{self.status_code} error", response=self
-            )
+            raise requests.HTTPError(f"{self.status_code} error", response=self)
 
     def json(self):
         return self._payload
@@ -39,14 +37,8 @@ class GeminiReliabilityTests(unittest.TestCase):
     @patch("hub.llm.time.sleep")
     @patch("hub.llm.requests.post")
     def test_falls_back_after_primary_model_503(self, post, sleep):
-        post.side_effect = [
-            FakeResponse(503),
-            FakeResponse(503),
-            FakeResponse(200),
-        ]
-
+        post.side_effect = [FakeResponse(503), FakeResponse(503), FakeResponse(200)]
         result = ask_gemini("system", "user")
-
         self.assertIn('"category":"hours"', result)
         self.assertEqual(post.call_count, 3)
         self.assertIn("gemini-3.8-flash", post.call_args_list[0].args[0])
@@ -66,9 +58,7 @@ class GeminiReliabilityTests(unittest.TestCase):
             requests.exceptions.ReadTimeout("temporary timeout"),
             FakeResponse(200),
         ]
-
         result = ask_gemini("system", "user")
-
         self.assertIn('"reply":"Hello"', result)
         self.assertEqual(post.call_count, 2)
         self.assertIn("gemini-3.8-flash", post.call_args.args[0])
@@ -82,25 +72,21 @@ class GeminiReliabilityTests(unittest.TestCase):
     @patch("hub.llm.requests.post")
     def test_authentication_error_does_not_retry_or_fallback(self, post):
         post.return_value = FakeResponse(403)
-
         with self.assertRaises(requests.HTTPError):
             ask_gemini("system", "user")
-
         post.assert_called_once()
 
     @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key"})
     @patch("hub.llm.requests.post")
     def test_uses_default_primary_and_fallback_models(self, post):
         post.side_effect = [FakeResponse(503), FakeResponse(503), FakeResponse(200)]
-
         with patch("hub.llm.time.sleep"):
             ask_gemini("system", "user")
-
         self.assertIn("gemini-3.8-flash", post.call_args_list[0].args[0])
         self.assertIn("gemini-3.5-flash-lite", post.call_args_list[-1].args[0])
 
     def test_parse_json_accepts_markdown_fence(self):
-        parsed = parse_json('\\`\\`\\`json\\n{"category":"hours","escalate":false,"reply":"Hi"}\\n\\`\\`\\`')
+        parsed = parse_json('\`\`\`json\\n{"category":"hours","escalate":false,"reply":"Hi"}\\n\`\`\`')
         self.assertEqual(parsed["category"], "hours")
         self.assertIs(parsed["escalate"], False)
 
