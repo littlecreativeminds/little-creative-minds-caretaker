@@ -85,6 +85,14 @@ class EmailAgentSafetyTests(unittest.TestCase):
         self.assertEqual(reply["To"], "family@example.com")
         self.assertEqual(reply["Subject"], "Re: Tour question")
         self.assertEqual(reply["In-Reply-To"], "<original@example.com>")
+        self.assertIn("hello@littlecreativemindsfl.com", reply.get_content())
+        self.assertIn("(386) 287-0662", reply.get_content())
+        self.assertIn("classes.html#list", reply.get_content())
+        html_part = reply.get_body(preferencelist=("html",))
+        self.assertIsNotNone(html_part)
+        html = html_part.get_content()
+        self.assertIn("assets/logo.webp", html)
+        self.assertIn("View classes &amp; register", html)
 
     def test_missing_reply_recipient_is_rejected(self):
         original = message_from_string("Subject: no sender\n\nHello")
