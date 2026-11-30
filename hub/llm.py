@@ -79,3 +79,8 @@ def parse_json(text: str) -> dict:
     if not isinstance(value, dict):
         raise ValueError("Model reply JSON must be an object")
     return value
+
+
+def ask_claude(system: str, user: str, max_tokens: int = 1500) -> str:
+    """Backward-compatible alias for the website editor; uses Gemini, not Claude."""
+    return ask_gemini(system, user, max_tokens=max_tokens)
