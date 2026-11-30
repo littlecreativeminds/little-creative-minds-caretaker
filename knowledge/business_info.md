@@ -8,7 +8,7 @@ The AI email assistant uses this file as its single source of truth when replyin
   - **In-Person Classes & Workshops:** Volusia County, Florida — meets across community and local venues (such as Port Orange and surrounding Volusia County spots) to build a homeschool community; exact meeting location is shared upon registration or tour confirmation
   - **Monthly Mailed Art Kit Subscription:** Ships anywhere in Florida and nationwide across the United States
 - **Phone:** +13862870662 (also listed on https://littlecreativemindsfl.com)
-- **Email:** littlecreativemindsllc@gmail.com (and contact form / email listed on https://littlecreativemindsfl.com)
+- **Email:** hello@littlecreativemindsfl.com (and contact form / email listed on https://littlecreativemindsfl.com)
 - **Hours:** Monday – Friday, 9:00 AM – 4:00 PM (in-person class times vary by session and age group; tours and consultations by appointment; online art kit inquiries/orders accepted anytime)
 - **Ages served:** 4 to 15 years old (grouped by developmental stage: Early Creators ages 4–6, Elementary Makers ages 7–10, and Tween/Teen Studio ages 11–15)
 - **Programs offered:**
@@ -38,4 +38,4 @@ The AI email assistant uses this file as its single source of truth when replyin
   - **Are art supplies included?** Yes—both in-person classes and nationwide mailed art kits include the required art and craft supplies.
   - **Do parents stay during in-person class?** Parents are welcome to stay nearby for ages 4–6; for ages 7–15, drop-off policies depend on the specific session and venue.
   - **Do you accept Step Up For Students scholarships (PEP / FES-UA)?** Yes—Step Up Direct Pay (PEP, FES-UA) is supported for eligible programs; reach out with your scholarship details or check https://littlecreativemindsfl.com.
-  - **Can we schedule a private group or homeschool co-op session?** Yes! Email littlecreativemindsllc@gmail.com or call/text +13862870662 with your preferred dates, headcount, and ages.
+  - **Can we schedule a private group or homeschool co-op session?** Yes! Email hello@littlecreativemindsfl.com or call/text +13862870662 with your preferred dates, headcount, and ages.
