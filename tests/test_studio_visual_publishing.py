@@ -54,6 +54,20 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("uploadedPaths", self.edge)
         self.assertIn("A selected private photo could not be read", self.edge)
 
+    def test_public_image_upload_checks_binary_signatures_not_only_mime_headers(self):
+        self.assertIn("function hasValidImageSignature", self.edge)
+        self.assertIn('starts(0xff, 0xd8, 0xff)', self.edge)
+        self.assertIn('starts(0x89, 0x50, 0x4e, 0x47', self.edge)
+        self.assertIn('starts(0x47, 0x49, 0x46, 0x38)', self.edge)
+        self.assertIn('bytes[11] === 0x50', self.edge)
+        self.assertIn("await hasValidImageSignature(blob, contentType)", self.edge)
+
+    def test_publish_error_recovery_keeps_authenticated_owner_in_scope(self):
+        self.assertIn("let authenticatedUser:", self.edge)
+        self.assertIn("authenticatedUser = user", self.edge)
+        self.assertIn('created_by: "eq." + authenticatedUser.id', self.edge)
+        self.assertNotIn('created_by: "eq." + user.id, status: "eq.draft" });\n      await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery', self.edge)
+
     def test_publish_failure_restores_draft_and_removes_copied_images(self):
         self.assertIn("change_payload: originalPayload", self.edge)
         self.assertIn("method: \"DELETE\"", self.edge)
