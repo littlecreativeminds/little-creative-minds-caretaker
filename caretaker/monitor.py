@@ -1,6 +1,5 @@
 
 import os
-import ssl
 import sys
 from collections import deque
 from datetime import datetime, timezone
