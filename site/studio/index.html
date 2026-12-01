@@ -261,7 +261,7 @@
       button.disabled = false;
       $('password').value = '';
       if (error) {
-        setStatus(loginStatus, 'Sign-in failed. Check the email/password and confirm the shared account has been created in Supabase.', 'error');
+        setStatus(loginStatus, 'Sign-in failed. Check the email/password and confirm your individual account has been invited and approved by the owner.', 'error');
         return;
       }
       await authorizeSession(data.session);
