@@ -28,7 +28,7 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 5. Tap **Upload selected files privately**.
 6. Wait for the result and check the thumbnails. Use the collection filter or search box to find an upload later.
 
-Uploads stay in private storage. Uploading a photo does not add it to a public page. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
+Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. This permanently removes that private upload from Studio storage; it does not change the live website. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
 
 ### 3. Choose a creative direction
 1. Open **Creative looks**.
@@ -60,6 +60,8 @@ The AI assistant only suggests ideas. It cannot publish, edit the live site, or 
 
 ### 6. Save a private draft
 Tap **Save my idea privately**. A saved draft is a request for a future website change. It does not alter the live website.
+
+The full page-by-page editing boundaries are recorded in `PRIVATE_STUDIO_PAGE_CATALOG.md`. It lists each website page and explains which content may eventually be editable and which areas must stay protected.
 
 ## Protected parts of the website
 
