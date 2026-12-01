@@ -201,6 +201,7 @@ Deno.serve(async (req: Request) => {
     const msg = 'Design one project for this family.\n<family_details>\n' + JSON.stringify(details) + '\n</family_details>';
     let raw: any = null;
     let lastErr = 'no_provider';
+    console.info('project-genius provider availability', { gemini_configured: !!GEMINI_KEY, gemini_model: GEMINI_MODEL, groq_configured: !!GROQ_KEY, groq_model: GROQ_KEY ? GROQ_MODEL : null });
     const providers = [
       GEMINI_KEY ? { name: 'gemini', fn: askGemini } : null,
       GROQ_KEY ? { name: 'groq', fn: askGroq } : null,
@@ -208,7 +209,22 @@ Deno.serve(async (req: Request) => {
 
     for (const p of providers) {
       try {
-        raw = await p.fn(msg, ctl.signal);
+        // Gemini 503/429 and transient gateway failures are often short-lived.
+        // Retry once, then immediately fall through to Groq if configured.
+        let attempt = 0;
+        while (true) {
+          try {
+            raw = await p.fn(msg, ctl.signal);
+            break;
+          } catch (retryError: any) {
+            const retryMessage = String((retryError && retryError.message) || retryError);
+            const transient = /upstream (429|500|502|503|504):/.test(retryMessage);
+            if (p.name !== 'gemini' || !transient || attempt >= 1 || ctl.signal.aborted) throw retryError;
+            attempt++;
+            console.warn('project-genius retrying transient Gemini failure', { attempt, error: retryMessage.slice(0, 180) });
+            await new Promise((resolve) => setTimeout(resolve, 800));
+          }
+        }
         if (!raw) { lastErr = p.name + ':parse_null'; continue; }
         const shaped = shape(raw, time);
         if (!shaped) { lastErr = p.name + ':shape_failed'; raw = null; continue; }
