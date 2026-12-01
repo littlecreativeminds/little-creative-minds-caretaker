@@ -23,7 +23,7 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 ### 2. Upload photos
 1. Open **Photo library**.
 2. Choose a collection such as Homepage, Project gallery, Classes, Art Kits, Seasonal designs, or General.
-3. Tap the file picker and choose up to 8 JPG, PNG, WEBP, GIF, or PDF files.
+3. Tap the file picker and choose up to 8 JPG, PNG, WEBP, GIF, HEIC/HEIF iPhone photos, or PDF files. HEIC/HEIF photos are safely converted to JPG in the browser before upload.
 4. Each regular file must be 10 MB or smaller. An original HEIC/HEIF photo may be up to 25 MB before it is converted; the converted JPG must be 10 MB or smaller.
 5. Tap **Upload selected files privately**.
 6. Wait for the result and check the thumbnails. Use the collection filter or search box to find an upload later.
