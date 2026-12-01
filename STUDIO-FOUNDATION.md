@@ -11,6 +11,14 @@ Build a private, phone-friendly Studio inside the existing website. It is a guid
 
 A user should be able to describe a desired change in plain language, upload images, select a page/section, see a real preview, and publish only after validation and explicit approval.
 
+## Confirmed account roles
+
+- Owner / master administrator: `Flwinterpark@gmail.com`
+- Sister / editor: `littlecreativemindsllc@gmail.com`
+- These are separate identities. The owner account will have full Studio administration and final publishing authority. The editor account will be limited to approved content and design workflows; protected actions and publishing require owner approval.
+- Email addresses are configuration references only. No passwords or authentication secrets belong in GitHub.
+- No Supabase Auth users have been created or invited yet.
+
 ## Confirmed repository facts
 
 - The public site is in `site/` and is deployed by the existing One.com workflow after changes reach `main`.
@@ -72,8 +80,8 @@ A user should be able to describe a desired change in plain language, upload ima
 
 Start with the secure shell and a seasonal-decoration data model. Do not create a publicly accessible, unauthenticated `admin.html` or `studio/` page. Do not modify `main` or production settings during foundation work.
 
-## Information needed from the owner
+## Remaining setup information
 
-- Sister's login email address (email only; never request or store her password in this repository).
 - Confirm which Supabase project currently serves the live website and whether Supabase Auth is enabled.
-- Confirm whether the Studio should allow sister-editor access only, with owner approval for advanced design/publishing actions.
+- Confirm the existing storage buckets and policies before implementing image uploads.
+- Do not request or store user passwords in this repository.
