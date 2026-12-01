@@ -306,5 +306,10 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("frame.srcdoc", self.html)
         self.assertIn("PRIVATE PREVIEW · NOT PUBLISHED", self.html)
 
+
+    def test_photo_library_reminds_sister_about_permission_and_sensitive_information(self):
+        self.assertIn("required family consent is in place", self.html)
+        self.assertIn("Do not upload forms, addresses, private family records", self.html)
+
 if __name__ == "__main__":
     unittest.main()
