@@ -174,7 +174,7 @@
       "Classes page (page content only)": ["Classes page heading","Classes introduction","Category descriptions"],
       "Project gallery": ["Gallery heading","Gallery introduction","Photo captions and descriptions"],
       "Art Kits information (checkout protected)": ["Art Kits introduction","Product descriptions (checkout unchanged)"],
-      "FAQs": ["FAQ introduction","Question and answer suggestions"],
+      "FAQs": ["FAQ page heading","FAQ answer suggestions (owner review only)"],
       "Contact page": ["Contact heading","Contact introduction (contact details unchanged)"],
       "Pricing information (owner review)": ["Pricing introduction (owner review)","Pricing explanation (amounts and payment links unchanged)"],
       "What to expect": ["Page heading","Before your first class","What to bring"],
@@ -188,7 +188,8 @@
       "Classes page (page content only)": "Page wording only. Live class dates, times, availability, registration links, and class records are protected.",
       "Pricing information (owner review)": "Owner review only. Amounts, discounts, payment destinations, refunds, and purchase terms must not be changed here.",
       "Safety and policies (owner review)": "Owner review only. Safety instructions, legal terms, privacy, refunds, and cancellation policies are protected.",
-      "Contact page": "Introductory wording only. Email, phone, forms, maps, and contact integrations are protected."
+      "Contact page": "Introductory wording only. Email, phone, forms, maps, and contact integrations are protected.",
+      "FAQs": "FAQ answers may include prices, schedules, refunds, and policies. Owner review is required; the safe preview changes the page heading only."
     };
     function updateSectionOptions() {
       const select = $('draft-section');
@@ -674,7 +675,7 @@
           'Gallery introduction': { copy: 'p.in' },
           'Photo captions and descriptions': { photo: true }
         },
-        'FAQs': { 'FAQ introduction': { heading: 'h1' } },
+        'FAQs': { 'FAQ page heading': { heading: 'h1' } },
         'Contact page': {
           'Contact heading': { heading: 'h1' },
           'Contact introduction': { copy: 'p.in' }
