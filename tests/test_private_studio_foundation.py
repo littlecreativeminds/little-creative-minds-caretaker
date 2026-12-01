@@ -74,6 +74,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertNotIn("create table public.studio_admins", self.migration.lower())
         self.assertIn("create table if not exists public.studio_ai_rate_limits", self.migration.lower())
         self.assertIn("create table if not exists public.studio_draft_revisions", self.migration.lower())
+        self.assertIn("do $", self.migration.lower())
+        self.assertNotIn("do $\\nbegin", self.migration.lower())
         self.assertIn("no update or delete policy", self.migration.lower())
         self.assertNotIn("on public.studio_admins", self.migration)
         self.assertNotIn("is_studio_master_admin", self.migration)
