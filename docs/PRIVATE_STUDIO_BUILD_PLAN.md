@@ -103,4 +103,5 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
 - A downloadable JSON export preserves private Studio drafts, immutable draft revisions, and saved design preferences. It clearly states that this is not a full backup of the public website, uploaded photos, or business data.
-- Draft requests remain inert records. AI editing, live website editing, and publishing are intentionally not enabled yet.
+- The AI assistant now supports a bounded multi-turn refinement conversation. Prior messages are treated as untrusted context, limited to the four most recent exchanges and 700 characters per message. The assistant still returns structured text/design proposals only; it does not execute code or change the website.
+- AI suggestions can be explicitly copied into a private draft. Live website editing, owner approval workflow, publishing, full production backups, and tested rollback are intentionally not enabled yet.
