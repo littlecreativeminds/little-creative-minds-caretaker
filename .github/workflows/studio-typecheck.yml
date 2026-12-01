@@ -6,6 +6,7 @@ on:
     paths:
       - "supabase/functions/studio-design-assistant/**"
       - "supabase/config.toml"
+      - "site/studio/index.html"
       - ".github/workflows/studio-typecheck.yml"
   push:
     branches: ["studio/private-family-workspace"]
