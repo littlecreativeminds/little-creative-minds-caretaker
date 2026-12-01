@@ -657,8 +657,38 @@
       };
       const page = $('draft-page').value;
       const path = pageMap[page];
-      if (!path) {
-        status.textContent = 'This page needs owner review or a dedicated safe preview before it can be shown here. No changes were made.';
+      const previewFields = {
+        'Homepage': {
+          'Main welcome heading': { heading: '.hero h1' },
+          'Homepage introduction': { copy: '.hero p:not(.hq)' }
+        },
+        'About us': { 'About heading': { heading: 'h1' } },
+        'Classes page (page content only)': {
+          'Classes page heading': { heading: 'h1' },
+          'Classes introduction': { copy: 'p.in' }
+        },
+        'Project gallery': {
+          'Gallery heading': { heading: 'h1' },
+          'Gallery introduction': { copy: 'p.in' }
+        },
+        'FAQs': { 'FAQ introduction': { heading: 'h1' } },
+        'Contact page': {
+          'Contact heading': { heading: 'h1' },
+          'Contact introduction': { copy: 'p.in' }
+        },
+        'What to expect': { 'Page heading': { heading: 'h1' } },
+        'Make-at-home projects': {
+          'Page heading': { heading: 'h1' },
+          'Project introduction': { copy: 'p.in' }
+        },
+        'Drawing activities': {
+          'Page heading': { heading: 'h1' },
+          'Activity introduction': { copy: '.dp-hero p.in' }
+        }
+      };
+      const fieldTargets = previewFields[page]?.[$('draft-section').value];
+      if (!path || !fieldTargets) {
+        status.textContent = 'This page section needs owner review or a dedicated safe preview. No changes were made.';
         frame.classList.add('hidden');
         return;
       }
@@ -676,10 +706,8 @@
 
         const heading = $('draft-headline').value.trim() || currentProposal?.headline || '';
         const copy = $('draft-copy').value.trim() || currentProposal?.suggested_copy || '';
-        const headingTarget = page === 'Homepage' ? main.querySelector('.hero h1') : main.querySelector('h1');
-        const copyTarget = page === 'Homepage' || page === 'Drawing activities'
-          ? main.querySelector('.hero p:not(.hq), .dp-hero p.in')
-          : main.querySelector('p.in');
+        const headingTarget = fieldTargets.heading ? main.querySelector(fieldTargets.heading) : null;
+        const copyTarget = fieldTargets.copy ? main.querySelector(fieldTargets.copy) : null;
         if (heading && headingTarget) headingTarget.textContent = heading;
         if (copy && copyTarget) copyTarget.textContent = copy;
         const buttonLabel = $('draft-button-label').value.trim();
