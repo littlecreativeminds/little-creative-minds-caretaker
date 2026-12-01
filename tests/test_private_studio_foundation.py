@@ -7,6 +7,7 @@ STUDIO_HTML = ROOT / "site" / "studio" / "index.html"
 STUDIO_MIGRATION = ROOT / "supabase" / "migrations" / "20261201010000_studio_individual_accounts_and_assets.sql"
 STUDIO_PLAN = ROOT / "docs" / "PRIVATE_STUDIO_BUILD_PLAN.md"
 DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
+PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 
 
 class PrivateStudioFoundationTests(unittest.TestCase):
@@ -16,6 +17,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.migration = STUDIO_MIGRATION.read_text(encoding="utf-8")
         cls.plan = STUDIO_PLAN.read_text(encoding="utf-8")
         cls.deploy_workflow = DEPLOY_WORKFLOW.read_text(encoding="utf-8")
+        cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
 
     def test_studio_has_individual_login_without_prefilled_shared_identity(self):
         self.assertIn('id="email"', self.html)
@@ -60,6 +62,17 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('local_path: "./.production-site/*"', self.deploy_workflow)
         self.assertNotIn('local_path: "./site/*"', self.deploy_workflow)
         self.assertIn('    - "!site/studio/**"', self.deploy_workflow)
+
+
+    def test_preview_upload_is_manual_branch_only_and_host_verified(self):
+        self.assertIn("workflow_dispatch:", self.preview_workflow)
+        self.assertIn('default: true', self.preview_workflow)
+        self.assertIn('refs/heads/main', self.preview_workflow)
+        self.assertIn('StrictHostKeyChecking=yes', self.preview_workflow)
+        self.assertIn('SFTP_KNOWN_HOSTS', self.preview_workflow)
+        self.assertIn('studio-preview', self.preview_workflow)
+        self.assertIn('put *', self.preview_workflow)
+        self.assertNotIn('delete_remote_files: true', self.preview_workflow)
 
     def test_plan_requires_separate_owner_and_sister_identities(self):
         self.assertIn("separate Supabase Auth identity", self.plan)
