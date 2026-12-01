@@ -50,7 +50,7 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("changes[existing].value={...changes[existing].value,...value}", self.editor)
 
     def test_saved_image_and_section_order_replay_are_allowlisted(self):
-        self.assertIn("item.value.path.startsWith('shared/')", self.editor)
+        self.assertIn("createSignedUrl(item.value.path,300)", self.editor)
         self.assertIn("['SECTION','ARTICLE'].includes(child.tagName)", self.editor)
 
     def test_visual_edits_are_saved_as_private_drafts(self):
