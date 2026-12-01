@@ -402,7 +402,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertNotIn('create policy "Studio members can update private assets"', self.migration)
         self.assertNotIn('create policy "Studio members can remove private assets"', self.migration)
         self.assertIn("No browser UPDATE or DELETE policies", self.migration)
-        self.assertIn("studio-delete-asset", self.delete_function)
+        self.assertIn("studio-delete-asset", self.html)
 
     def test_iphone_heic_photos_are_converted_locally_before_private_upload(self):
         self.assertIn("image/heic,image/heif", self.html)
