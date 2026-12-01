@@ -44,6 +44,12 @@
     .asset-card img{width:100%;height:92px;object-fit:cover;border-radius:8px}
     .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.seo-snippet{border:1px solid #d8cddd;border-radius:12px;padding:14px;margin-top:12px;background:#fff}.seo-snippet strong{display:block;color:#1a0dab;font-size:1.05rem;font-weight:500}.seo-snippet p{color:#006621;font-size:.82rem;margin:4px 0}.seo-snippet span{color:#4d5156;font-size:.9rem}.real-preview-frame{display:block;width:100%;height:72vh;min-height:520px;border:1px solid #d8cddd;border-radius:14px;background:#fff;margin-top:12px}.real-preview-frame.hidden{display:none}.real-preview-frame[data-viewport="phone"]{width:390px;max-width:100%;height:760px;margin:12px auto}.real-preview-frame[data-viewport="tablet"]{width:768px;max-width:100%;height:850px;margin:12px auto}.real-preview-frame[data-viewport="desktop"]{width:100%;height:72vh;margin:12px auto}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
     .hint{font-size:.88rem;color:#665b70}
+    .ai-chat{display:grid;gap:10px;margin:14px 0}
+    .ai-chat-log{display:grid;gap:8px;max-height:260px;overflow:auto;padding:10px;background:#faf7fb;border:1px solid #e5d9eb;border-radius:12px}
+    .ai-chat-message{padding:10px 12px;border-radius:12px;max-width:92%;overflow-wrap:anywhere;white-space:pre-wrap}
+    .ai-chat-message.user{justify-self:end;background:#eaf5f1}
+    .ai-chat-message.assistant{justify-self:start;background:#f1eaf6}
+    .ai-chat textarea{width:100%;min-height:76px}
     @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
     @media(max-width:520px){.studio-wrap{width:min(100% - 20px,900px);padding-top:16px}.studio-brand img{width:46px;height:46px}}
@@ -127,7 +133,8 @@
             <button id="ask-ai" class="btn s small-btn" type="button">Ask the AI design assistant</button>
             <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button><button id="new-draft" class="btn s small-btn hidden" type="button">Start a new idea</button></form>
           <section id="draft-revisions" class="studio-tile hidden" aria-label="Earlier draft versions"><h3>Earlier versions of this idea</h3><p class="hint">You can restore an earlier saved draft. Updating after a restore creates another backup first.</p><ul id="draft-revision-list" class="history"><li>No earlier versions yet.</li></ul></section>
-          <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Google page title</strong><br><span id="ai-seo-title"></span></p><p><strong>Google search description</strong><br><span id="ai-seo-description"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
+          <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your AI design partner</h3><p id="ai-summary"></p>
+            <div class="ai-chat"><p class="hint">You can keep talking to the assistant. Ask it to make the idea softer, brighter, simpler, more professional, or explain anything you do not understand.</p><div id="ai-chat-log" class="ai-chat-log" aria-live="polite"><p class="hint">Your design conversation will appear here.</p></div><label for="ai-followup"><strong>What would you like to change or ask?</strong></label><textarea id="ai-followup" maxlength="1000" placeholder="Example: I like this, but make it more colorful and easier for parents to read."></textarea><button id="ai-refine" class="btn s small-btn" type="button">Send to my AI assistant</button></div><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Google page title</strong><br><span id="ai-seo-title"></span></p><p><strong>Google search description</strong><br><span id="ai-seo-description"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
           <section id="design-preview" class="studio-tile hidden" aria-live="polite" aria-label="Private design concept preview"><span class="pill">PRIVATE CONCEPT PREVIEW · NOT LIVE</span><div class="choice-row"><button id="preview-phone" class="btn s small-btn" type="button">Phone view</button><button id="preview-desktop" class="btn s small-btn" type="button">Desktop view</button></div><div id="preview-shell" class="preview-shell"><img id="preview-photo" class="hidden" alt="Selected private photo preview"><p class="muted" id="preview-page"></p><h3 id="preview-headline"></h3><p id="preview-copy"></p><span id="preview-button" class="hidden" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #b9aabe;color:#45394c;font-weight:700"></span></div><p class="hint">This is a simple concept preview of your idea, not an exact copy of the live page. Nothing is published.</p></section>
           <section class="studio-tile" id="actual-page-preview">
             <h3>Preview on the real website design</h3>
@@ -170,6 +177,7 @@
     let selectedColor = 'soft-pastels';
     let currentProposal = null;
     let currentDraftId = null;
+    let aiConversation = [];
     const pageSections = {
       "Homepage": ["Main welcome heading","Homepage introduction","Main call-to-action button wording (destination protected)","Featured activity section","Announcement banner","Photo captions"],
       "About us": ["About heading","Our story","Our mission"],
@@ -310,6 +318,8 @@
       $('color-palette').querySelectorAll('button[data-color]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor)));
       $('selected-color').textContent = 'Selected: ' + selectedColor.replace(/-/g, ' ');
       currentProposal = payload.ai_proposal || null;
+      aiConversation = [];
+      $('ai-chat-log').replaceChildren();
       if (currentProposal) {
         $('ai-summary').textContent = currentProposal.summary || '';
         $('ai-headline').textContent = currentProposal.headline || '';
@@ -333,6 +343,9 @@
     function resetDraftEditor() {
       currentDraftId = null;
       currentProposal = null;
+      aiConversation = [];
+      $('ai-chat-log').replaceChildren();
+      $('ai-followup').value = '';
       $('draft-form').reset();
       $('draft-page').value = 'Homepage';
       $('draft-kind').selectedIndex = 0;
@@ -802,6 +815,11 @@
         return;
       }
       currentProposal = data.proposal;
+      aiConversation = [
+        { role: 'user', text: request.slice(0, 700) },
+        { role: 'assistant', text: (data.proposal.summary || '') + '\n' + (data.proposal.visual_direction || '') }
+      ];
+      renderAiConversation();
       $('ai-summary').textContent = data.proposal.summary || '';
       $('ai-headline').textContent = data.proposal.headline || 'No headline suggested';
       $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';
@@ -813,6 +831,80 @@
       $('ai-protected').textContent = data.proposal.protected_features || '';
       $('ai-proposal').classList.remove('hidden');
       setStatus(studioStatus, 'Your AI suggestion is ready. Review it and choose whether to add it to your private draft.', 'success');
+    });
+
+    function renderAiConversation() {
+      const log = $('ai-chat-log');
+      if (!log) return;
+      log.replaceChildren();
+      if (!aiConversation.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'Your design conversation will appear here.';
+        log.append(empty);
+        return;
+      }
+      for (const message of aiConversation) {
+        const bubble = document.createElement('div');
+        bubble.className = 'ai-chat-message ' + (message.role === 'user' ? 'user' : 'assistant');
+        bubble.textContent = (message.role === 'user' ? 'You: ' : 'AI assistant: ') + message.text;
+        log.append(bubble);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    $('ai-refine').addEventListener('click', async () => {
+      if (!currentUser || !client || !currentProposal) {
+        setStatus(studioStatus, 'Ask for your first design suggestion before requesting a refinement.', 'error');
+        return;
+      }
+      const refinement = $('ai-followup').value.trim();
+      if (refinement.length < 3) {
+        setStatus(studioStatus, 'Type what you would like the assistant to change or explain.', 'error');
+        return;
+      }
+      const button = $('ai-refine');
+      button.disabled = true;
+      button.textContent = 'Thinking about your changes…';
+      aiConversation.push({ role: 'user', text: refinement.slice(0, 700) });
+      const conversation = aiConversation.slice(-4);
+      const request = [
+        'Please refine the previous design proposal using the latest request below.',
+        'Latest request: ' + refinement,
+        'Previous proposal: ' + JSON.stringify(currentProposal)
+      ].join('\n');
+      const { data, error } = await client.functions.invoke('studio-design-assistant', {
+        body: {
+          page: $('draft-page').value, change_type: $('draft-kind').value, request,
+          season: $('seasonal-theme').value, color_palette: selectedColor,
+          mood: $('design-mood').value, layout: $('design-layout').value,
+          font_style: $('design-font').value, photo_placement: $('photo-placement').value,
+          notes: $('draft-notes').value.trim(), conversation
+        }
+      });
+      button.disabled = false;
+      button.textContent = 'Send to my AI assistant';
+      if (error || !data?.proposal) {
+        aiConversation.pop();
+        renderAiConversation();
+        setStatus(studioStatus, data?.error || 'The assistant could not refine this idea. Your draft and website are unchanged.', 'error');
+        return;
+      }
+      currentProposal = data.proposal;
+      aiConversation.push({ role: 'assistant', text: (data.proposal.summary || '') + '\n' + (data.proposal.visual_direction || '') });
+      aiConversation = aiConversation.slice(-4);
+      $('ai-followup').value = '';
+      renderAiConversation();
+      $('ai-summary').textContent = data.proposal.summary || '';
+      $('ai-headline').textContent = data.proposal.headline || 'No headline suggested';
+      $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';
+      $('ai-seo-title').textContent = data.proposal.seo_title || 'No title suggested';
+      $('ai-seo-description').textContent = data.proposal.seo_description || 'No description suggested';
+      $('ai-visual').textContent = data.proposal.visual_direction || '';
+      $('ai-photos').textContent = data.proposal.photo_guidance || '';
+      $('ai-accessibility').textContent = data.proposal.accessibility_notes || '';
+      $('ai-protected').textContent = data.proposal.protected_features || '';
+      setStatus(studioStatus, 'Your updated suggestion is ready. Review it, then add it to your private draft if you like it.', 'success');
     });
 
     $('use-ai-proposal').addEventListener('click', () => {
@@ -998,6 +1090,3 @@
 
     start().catch(() => setStatus(loginStatus, 'Studio sign-in could not start. Please refresh and try again.', 'error'));
   })();
-  </script>
-</body>
-</html>
