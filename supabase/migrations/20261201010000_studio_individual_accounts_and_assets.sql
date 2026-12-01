@@ -26,19 +26,20 @@ on conflict (id) do nothing;
 -- Never silently change a bucket that may already contain unrelated files.
 -- If an existing bucket with this reserved name is configured differently,
 -- stop and require a deliberate owner review instead of altering it.
-do $
+do $$
 begin
   if not exists (
     select 1 from storage.buckets
     where id = 'studio-assets'
       and public = false
       and file_size_limit = 10485760
-      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+      and allowed_mime_types @> array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+      and array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'] @> allowed_mime_types
   ) then
-    raise exception 'The existing studio-assets bucket does not match the required private Studio settings; review it manually before continuing.';
+    raise exception 'the existing studio-assets bucket does not match the required private configuration';
   end if;
 end;
-$;
+$$;
 
 drop policy if exists "Studio members can read private assets" on storage.objects;
 create policy "Studio members can read private assets"
