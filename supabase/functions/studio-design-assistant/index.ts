@@ -164,7 +164,9 @@ Deno.serve(async (req: Request) => {
     const cleanProposal = {
       summary: safeText(proposal.summary, 500),
       headline: safeText(proposal.headline, 180),
-      suggested_copy: safeText(proposal.suggested_copy, 1_200),\n      seo_title: safeText(proposal.seo_title, 60),\n      seo_description: safeText(proposal.seo_description, 160),
+      suggested_copy: safeText(proposal.suggested_copy, 1_200),
+      seo_title: safeText(proposal.seo_title, 60),
+      seo_description: safeText(proposal.seo_description, 160),
       visual_direction: safeText(proposal.visual_direction, 800),
       photo_guidance: safeText(proposal.photo_guidance, 500),
       accessibility_notes: safeText(proposal.accessibility_notes, 500),
