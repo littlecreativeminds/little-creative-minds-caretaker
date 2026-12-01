@@ -127,7 +127,7 @@
             <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button><button id="new-draft" class="btn s small-btn hidden" type="button">Start a new idea</button></form>
           <section id="draft-revisions" class="studio-tile hidden" aria-label="Earlier draft versions"><h3>Earlier versions of this idea</h3><p class="hint">You can restore an earlier saved draft. Updating after a restore creates another backup first.</p><ul id="draft-revision-list" class="history"><li>No earlier versions yet.</li></ul></section>
           <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
-          <section id="design-preview" class="studio-tile hidden" aria-live="polite" aria-label="Private design concept preview"><span class="pill">PRIVATE CONCEPT PREVIEW · NOT LIVE</span><div id="preview-shell" class="preview-shell"><img id="preview-photo" class="hidden" alt="Selected private photo preview"><p class="muted" id="preview-page"></p><h3 id="preview-headline"></h3><p id="preview-copy"></p><span id="preview-button" class="hidden" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #b9aabe;color:#45394c;font-weight:700"></span></div><p class="hint">This is a simple concept preview of your idea, not an exact copy of the live page. Nothing is published.</p></section>
+          <section id="design-preview" class="studio-tile hidden" aria-live="polite" aria-label="Private design concept preview"><span class="pill">PRIVATE CONCEPT PREVIEW · NOT LIVE</span><div class="choice-row"><button id="preview-phone" class="btn s small-btn" type="button">Phone view</button><button id="preview-desktop" class="btn s small-btn" type="button">Desktop view</button></div><div id="preview-shell" class="preview-shell"><img id="preview-photo" class="hidden" alt="Selected private photo preview"><p class="muted" id="preview-page"></p><h3 id="preview-headline"></h3><p id="preview-copy"></p><span id="preview-button" class="hidden" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #b9aabe;color:#45394c;font-weight:700"></span></div><p class="hint">This is a simple concept preview of your idea, not an exact copy of the live page. Nothing is published.</p></section>
           <section class="studio-tile" id="actual-page-preview">
             <h3>Preview on the real website design</h3>
             <p class="hint">Loads the current public page design and places your draft heading, wording, and selected gallery photo into a private, non-interactive preview. Live forms, buttons, class data, and scripts are disabled. This is still a preview—not a published change.</p>
@@ -572,6 +572,9 @@
       setStatus(studioStatus, wasUpdating ? 'Private draft updated. Nothing has changed on the public website.' : 'Private draft saved. Nothing has changed on the public website.', 'success');
     });
 
+    $('preview-phone').addEventListener('click', () => $('preview-shell').classList.replace('preview-desktop', 'preview-phone'));
+    $('preview-desktop').addEventListener('click', () => $('preview-shell').classList.replace('preview-phone', 'preview-desktop'));
+
     $('preview-idea').addEventListener('click', async () => {
       const shell = $('preview-shell');
       const photoPath = $('draft-photo').value;
@@ -582,7 +585,7 @@
       $('preview-page').textContent = $('draft-page').value + ' · ' + $('design-mood').value;
       $('preview-headline').textContent = headline;
       $('preview-copy').textContent = copy;
-      shell.className = 'preview-shell layout-' + $('design-layout').value + ' photo-' + $('photo-placement').value;
+      shell.className = 'preview-shell preview-phone layout-' + $('design-layout').value + ' photo-' + $('photo-placement').value;
       shell.style.background = paletteBackgrounds[selectedColor] || paletteBackgrounds['soft-pastels'];
       shell.style.fontFamily = $('design-font').value === 'rounded' ? 'Nunito, Arial, sans-serif' : $('design-font').value === 'bold' ? 'Arial, sans-serif' : 'system-ui, sans-serif';
       $('preview-headline').style.fontWeight = $('design-font').value === 'bold' ? '800' : '700';
