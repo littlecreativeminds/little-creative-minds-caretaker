@@ -78,7 +78,7 @@ jobs:
           install -m 700 -d "$HOME/.ssh"
           printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
-          ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" >/dev/null || { echo "::error::Known-hosts entry does not match the exact One.com SSH host."; exit 1; }
+          ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" | grep -q "ssh-ed25519" || { echo "::error::Known-hosts must contain the verified ED25519 key for the exact One.com SSH host."; exit 1; }
       - name: Dry run complete - no upload
         if: ${{ inputs.dry_run }}
         run: echo "Safety tests and deployment allowlist passed. No One.com connection was made and no files were uploaded."
