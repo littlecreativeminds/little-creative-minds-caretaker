@@ -65,6 +65,7 @@ jobs:
           install -m 700 -d "$HOME/.ssh"
           printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
+          ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" | grep -q "ssh-ed25519" || { echo "::error::The verified One.com ED25519 host key is missing from SFTP_KNOWN_HOSTS."; exit 1; }
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
           printf '%s\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
