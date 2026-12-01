@@ -17,6 +17,9 @@ The Studio theme library is a private preview, draft, and guarded activation wor
 ## Business-function isolation
 The public loader only applies a fixed, hard-coded color palette and decorative CSS. It does not rewrite page content, links, scripts, form fields, registration, schedules, class data, checkout, Art Kit orders, signatures, customer records, policies, or integrations. The protected everyday design is the default state (`none`).
 
+## Production database safety
+The connected Supabase organization currently exposes only the existing production project; no separate staging project is available. The migration has therefore not been executed against the live database. Validate it in a dedicated staging project first, or schedule an explicitly approved production change after a fresh database backup and rollback plan.
+
 ## Not yet live
 The migration has been staged in this branch but has **not** been applied to the production Supabase project. The public loader and Studio UI have **not** been deployed to One.com. Therefore, public activation remains unavailable until the migration is reviewed/applied and the website assets are deployed together.
 
