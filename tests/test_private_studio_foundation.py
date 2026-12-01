@@ -291,5 +291,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("'Our mission': { copy: '.w > div.c:nth-of-type(2) p:nth-of-type(5)' }", self.html)
         self.assertIn("'Featured activity section': { heading: '#classes h2' }", self.html)
 
+
+    def test_ai_accepts_art_kit_information_but_never_checkout_changes(self):
+        self.assertIn('"Art Kits information (checkout protected)"', self.ai_function)
+        self.assertIn("Art Kit checkout", self.ai_function)
+        self.assertIn("checkout, orders, prices, and payment processing are protected", self.html)
+
 if __name__ == "__main__":
     unittest.main()
