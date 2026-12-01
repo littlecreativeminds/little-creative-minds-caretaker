@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "supabase/functions/studio-design-assistant/**"
+      - "supabase/functions/studio-delete-asset/**"
       - "supabase/config.toml"
       - "site/studio/index.html"
       - ".github/workflows/studio-typecheck.yml"
@@ -34,7 +35,9 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check the private AI function
-        run: deno check supabase/functions/studio-design-assistant/index.ts
+        run: |
+          deno check supabase/functions/studio-design-assistant/index.ts
+          deno check supabase/functions/studio-delete-asset/index.ts
       - name: Syntax-check the Studio browser script
         run: |
           python - <<'PY'
