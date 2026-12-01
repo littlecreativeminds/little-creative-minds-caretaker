@@ -57,10 +57,9 @@ create policy "Studio members can update private assets"
   using (bucket_id = 'studio-assets' and public.is_studio_admin())
   with check (bucket_id = 'studio-assets' and public.is_studio_admin());
 
+-- No direct client DELETE policy. File removal is handled by the authenticated
+-- Studio Edge Function, which checks draft/revision references before deletion.
 drop policy if exists "Studio members can remove private assets" on storage.objects;
-create policy "Studio members can remove private assets"
-  on storage.objects for delete to authenticated
-  using (bucket_id = 'studio-assets' and public.is_studio_admin());
 
 
 -- Persistent per-user throttling for the authenticated Studio AI assistant.
