@@ -68,6 +68,10 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn('created_by: "eq." + authenticatedUser.id', self.edge)
         self.assertNotIn('created_by: "eq." + user.id, status: "eq.draft" });\n      await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery', self.edge)
 
+    def test_draft_is_owner_scoped_before_private_images_are_copied(self):
+        self.assertIn('created_by: "eq." + user.id', self.edge)
+        self.assertIn('created_by: "eq." + authenticatedUser.id', self.edge)
+
     def test_publish_failure_restores_draft_and_removes_copied_images(self):
         self.assertIn("change_payload: originalPayload", self.edge)
         self.assertIn("method: \"DELETE\"", self.edge)
