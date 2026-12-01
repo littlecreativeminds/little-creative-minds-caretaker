@@ -276,5 +276,14 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("run: pip install -r requirements.txt", self.deploy_workflow)
         self.assertNotIn("pip install requests==2.32.3", self.deploy_workflow)
 
+
+    def test_studio_ai_limits_request_body_during_stream_read(self):
+        self.assertIn("async function readLimitedBody(req: Request, maxBytes: number)", self.ai_function)
+        self.assertIn("total += value.byteLength", self.ai_function)
+        self.assertIn("if (total > maxBytes)", self.ai_function)
+        self.assertIn("await reader.cancel()", self.ai_function)
+        self.assertIn("readLimitedBody(req, MAX_BODY_BYTES)", self.ai_function)
+        self.assertNotIn("const raw = await req.text()", self.ai_function)
+
 if __name__ == "__main__":
     unittest.main()
