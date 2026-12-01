@@ -66,7 +66,9 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("let authenticatedUser:", self.edge)
         self.assertIn("authenticatedUser = user", self.edge)
         self.assertIn('created_by: "eq." + authenticatedUser.id', self.edge)
-        self.assertNotIn('created_by: "eq." + user.id, status: "eq.draft" });\n      await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery', self.edge)
+        catch_block = self.edge.split("  } catch (error) {", 1)[1]
+        self.assertIn('created_by: "eq." + authenticatedUser.id', catch_block)
+        self.assertNotIn('created_by: "eq." + user.id', catch_block)
 
     def test_draft_is_owner_scoped_before_private_images_are_copied(self):
         self.assertIn('created_by: "eq." + user.id', self.edge)
