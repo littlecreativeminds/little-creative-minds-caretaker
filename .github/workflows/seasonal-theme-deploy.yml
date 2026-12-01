@@ -1,0 +1,96 @@
+name: Deploy seasonal theme assets to One.com (manual only)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run safety checks only; do not connect to One.com or upload"
+        type: boolean
+        required: true
+        default: true
+      confirm_database_migration_applied:
+        description: "Confirm the reviewed seasonal-theme migration has already been applied to production Supabase"
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: seasonal-theme-production-upload
+  cancel-in-progress: false
+jobs:
+  deploy-theme-assets:
+    name: Validate and optionally deploy allowlisted seasonal assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main branch
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main" || { echo "::error::Deploy only from main after review and merge."; exit 1; }
+      - name: Require migration confirmation for live upload
+        if: ${{ inputs.dry_run == false }}
+        run: |
+          set -euo pipefail
+          test "${{ inputs.confirm_database_migration_applied }}" = "true" || { echo "::error::Apply and verify the reviewed Supabase migration before uploading the public theme loader."; exit 1; }
+      - name: Check out main
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install pinned project dependencies
+        run: pip install -r requirements.txt
+      - name: Run repository safety tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify exact deployment allowlist
+        run: |
+          set -euo pipefail
+          test -f site/assets/seasonal-theme.js
+          for page in 404.html about.html class.html classes.html contact.html draw.html faq.html gallery.html index.html make-at-home.html pricing.html privacy.html referral-card.html register.html safety.html terms.html what-to-expect.html; do
+            test -f "site/$page"
+            grep -q '/assets/seasonal-theme.js' "site/$page"
+          done
+          test ! -e site/studio/themes.html || echo "Private Studio is deployed separately by studio-deploy.yml."
+          echo "Verified 17 public HTML pages plus the single allowlisted theme loader."
+      - name: Validate verified One.com settings
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
+          test -n "$SFTP_REMOTE_DIR" || { echo "::error::Missing Actions variable SFTP_REMOTE_DIR."; exit 1; }
+          test -n "$SFTP_KNOWN_HOSTS" || { echo "::error::Missing verified One.com host key in SFTP_KNOWN_HOSTS."; exit 1; }
+          if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
+            echo "::error::SFTP_REMOTE_DIR must remain inside this account's One.com webroots directory."
+            exit 1
+          fi
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" >/dev/null || { echo "::error::Known-hosts entry does not match the exact One.com SSH host."; exit 1; }
+      - name: Dry run complete - no upload
+        if: ${{ inputs.dry_run }}
+        run: echo "Safety tests and deployment allowlist passed. No One.com connection was made and no files were uploaded."
+      - name: Upload only public theme loader and allowlisted HTML pages
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y sshpass
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "${{ vars.SFTP_KNOWN_HOSTS }}" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          {
+            printf 'cd %s\n' "$SFTP_REMOTE_DIR"
+            for page in 404.html about.html class.html classes.html contact.html draw.html faq.html gallery.html index.html make-at-home.html pricing.html privacy.html referral-card.html register.html safety.html terms.html what-to-expect.html; do
+              printf 'put %s %s\n' "site/$page" "$page"
+            done
+            printf 'put site/assets/seasonal-theme.js assets/seasonal-theme.js\n'
+          } > "$RUNNER_TEMP/seasonal-theme-deploy.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/seasonal-theme-deploy.sftp" cdix206me_ssh@ssh.cdix206me.service.one
+          echo "Uploaded only the allowlisted public theme loader and HTML pages. No Studio files or remote deletions were performed."
