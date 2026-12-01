@@ -6,7 +6,7 @@ This catalog was prepared from the current site/ directory. A page appearing her
 
 | Website page | Potential safe editing areas | Must remain protected |
 |---|---|---|
-| index.html — Homepage | Welcome heading and introduction, approved promotional copy, featured activity descriptions, announcement copy, approved gallery images and captions | Navigation destinations, class registration links, schedules, payments, forms, integrations, contact details unless separately owner-approved |
+| index.html — Homepage | Welcome heading and introduction, approved promotional copy, featured activity descriptions, Art Kit promotional wording only (owner review; checkout destination and purchase processing protected), announcement copy, approved gallery images and captions | Navigation destinations, class registration links, schedules, payments, forms, integrations, contact details unless separately owner-approved |
 | about.html — About | Story, mission, general introductory wording, approved photos and captions | Business identity, contact routes, legal statements |
 | classes.html — Classes | Introductory copy, category descriptions, approved class photos | Live class records, dates, times, capacity, availability, registration links and scheduling data |
 | gallery.html — Project gallery | Approved project photos, captions, alt text, gallery ordering | Private/customer images without permission; any embedded personal information |
