@@ -82,6 +82,8 @@ jobs:
                   else:
                       index += 1
               for number, script in enumerate(scripts, start=1):
-                  subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+                  result = subprocess.run(["bash", "-n"], input=script, text=True, capture_output=True)
+                  if result.returncode:
+                      raise SystemExit(f"{name} shell block {number} failed: {result.stderr}\\n{script}")
               print(f"{name}: {len(scripts)} shell blocks passed bash -n")
           PY
