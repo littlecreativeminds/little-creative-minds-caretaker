@@ -25,7 +25,7 @@ The migration has been staged in this branch but has **not** been applied to the
 3. Test the full site in desktop and mobile browsers, especially iPhone Safari. Verify every public page, registration, checkout links, parent forms, and all existing integrations.
 4. Back up the production database and website before rollout.
 5. Apply the reviewed migration to production.
-6. Deploy the public loader and Studio page through the verified One.com SSH/SFTP workflow with strict host-key verification. Never bypass host verification.
+6. Deploy the Studio page through the verified `studio-deploy.yml` workflow and the public pages/loader through the new `seasonal-theme-deploy.yml` workflow. Both require strict SSH host-key verification; the seasonal workflow defaults to dry-run and requires confirmation that the migration is applied. Never bypass host verification.
 7. Confirm the public site still defaults to the everyday theme, then activate one theme and restore it. Verify the audit log and all business flows.
 8. Keep a documented rollback that restores `none` and the previous website backup.
 
