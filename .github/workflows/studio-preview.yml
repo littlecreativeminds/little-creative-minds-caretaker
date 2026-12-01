@@ -1,0 +1,64 @@
+name: Studio preview upload (safe)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run checks only; do not connect to One.com or upload files"
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: studio-preview-upload
+  cancel-in-progress: false
+jobs:
+  preview:
+    name: Validate and optionally upload Studio preview only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out selected branch
+        uses: actions/checkout@v6
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install test dependency
+        run: pip install requests==2.32.3
+      - name: Run repository safety tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify preview-only scope
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" != "refs/heads/main" || { echo "::error::Preview uploads are blocked on main."; exit 1; }
+          test -f site/studio/index.html || { echo "::error::site/studio/index.html is missing."; exit 1; }
+          echo "Verified: only site/studio/* is eligible for upload."
+      - name: Validate One.com settings
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
+          test -n "$SFTP_REMOTE_DIR" || { echo "::error::Missing Actions variable SFTP_REMOTE_DIR."; exit 1; }
+          case "$SFTP_REMOTE_DIR" in
+            /customers/6/7/2/cdix206me/webroots/*) ;;
+            *) echo "::error::SFTP_REMOTE_DIR is outside the expected One.com webroots path."; exit 1 ;;
+          esac
+      - name: Dry run complete - no upload
+        if: ${{ inputs.dry_run }}
+        run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
+      - name: Upload Studio files to isolated preview folder only
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y sshpass
+          REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
+          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=no -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
+          echo "Studio preview files uploaded to the isolated studio-preview folder. No production-root upload or remote deletion was performed."
