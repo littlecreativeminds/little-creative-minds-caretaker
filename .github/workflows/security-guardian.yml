@@ -1,0 +1,58 @@
+name: AI Security Guardian
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-guardian-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-checks:
+    name: Dependency and secret checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan repository for accidentally committed secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Audit pinned Python requirements when present
+        shell: bash
+        run: |
+          mapfile -t manifests < <(find . -maxdepth 3 -type f -name 'requirements*.txt' -not -path './.venv/*' | sort)
+          if [ "${#manifests[@]}" -eq 0 ]; then
+            echo "No requirements*.txt files found; Python dependency audit skipped."
+            exit 0
+          fi
+          python -m pip install --disable-pip-version-check pip-audit
+          for manifest in "${manifests[@]}"; do
+            echo "Auditing $manifest"
+            pip-audit -r "$manifest"
+          done
+
+      - name: Run existing safety tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Compile Python source files
+        run: python -m compileall -q caretaker hub tests
