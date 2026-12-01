@@ -9,6 +9,10 @@ on:
         description: "Dry run (run safety checks but do not upload files)"
         type: boolean
         default: true
+      preview_only:
+        description: "Upload only site/studio/* to the isolated /studio-preview/ folder (never the live site root)"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency: deploy
@@ -42,11 +46,24 @@ jobs:
             /customers/6/7/2/cdix206me/webroots/*) ;;
             *) echo "::error::SFTP_REMOTE_DIR must be inside this account's One.com webroots directory."; exit 1 ;;
           esac
+          printf 'SFTP_PREVIEW_DIR=%s/studio-preview/\n' "${SFTP_REMOTE_DIR%/}" >> "$GITHUB_ENV"
       - name: Dry run - no files uploaded
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: echo "Dry run complete. Safety tests passed. No connection or file upload was attempted."
+      - name: Upload only Studio shell to isolated preview folder
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false && inputs.preview_only }}
+        uses: wlixcc/SFTP-Deploy-Action@v1.2.6
+        with:
+          server: ssh.cdix206me.service.one
+          username: cdix206me_ssh
+          port: 22
+          password: ${{ secrets.SFTP_PASSWORD }}
+          local_path: "./site/studio/*"
+          remote_path: ${{ env.SFTP_PREVIEW_DIR }}
+          sftp_only: true
+          delete_remote_files: false
       - name: Upload website over SFTP
-        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        if: ${{ github.event_name != 'workflow_dispatch' || (inputs.dry_run == false && !inputs.preview_only) }}
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
           server: ssh.cdix206me.service.one
