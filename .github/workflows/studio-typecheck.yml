@@ -33,3 +33,15 @@ jobs:
           deno-version: v2.x
       - name: Type-check the private AI function
         run: deno check supabase/functions/studio-design-assistant/index.ts
+      - name: Syntax-check the Studio browser script
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("site/studio/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script>([\\s\\S]*?)</script>", html)
+          if not scripts:
+              raise SystemExit("No inline Studio script was found")
+          Path("/tmp/studio-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/studio-inline.js
