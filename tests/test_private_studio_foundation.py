@@ -34,7 +34,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("file.size > 10 * 1024 * 1024", self.html)
         self.assertIn(".from('studio-assets').upload(path, file", self.html)
         self.assertIn("createSignedUrl(path, 300)", self.html)
-        self.assertIn("It has not been added to the public website.", self.html)
+        self.assertIn("Nothing was published.", self.html)
         self.assertIn('multiple', self.html)
         self.assertIn('files.length > 8', self.html)
         self.assertIn('Private upload preview:', self.html)
