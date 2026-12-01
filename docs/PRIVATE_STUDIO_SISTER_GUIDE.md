@@ -47,7 +47,7 @@ These choices are planning preferences only until a future publishing workflow i
 6. Add any extra instructions, such as keeping an existing button or link unchanged.
 7. Optionally choose a photo from the private library, type a new heading or description, and suggest button wording or photo alt text. The existing button destination is not changed by your draft.
 8. Choose a layout, text style, and photo placement to try different looks.
-9. Use **Preview my idea** for a simple concept preview. Switch between **Phone view** and **Desktop view** to see the idea at different widths.
+9. Use **Preview my idea** for a simple concept preview. Choose **Phone**, **Tablet**, or **Computer** under Preview size to check the layout at different widths.
 10. For supported pages, choose **Preview this idea on the website** to load the current public page layout with your proposed heading, introductory wording, and (on the homepage or gallery) selected photo. Forms, links, buttons, scripts, and live class data are disabled in this preview. Pricing, safety, and other owner-review pages are not previewable here.
 
 ### 5. Ask the AI design assistant
