@@ -2,6 +2,27 @@
 -- This migration is staged only. Do not apply to production until a staging project
 -- verifies the RPCs and the public visual-content renderer has passed browser QA.
 
+-- Only images explicitly selected for publishing are copied here by the guarded
+-- publish Edge Function. The original Studio upload bucket remains private.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('studio-published-assets', 'studio-published-assets', true, 10485760,
+  array['image/jpeg','image/png','image/webp','image/gif'])
+on conflict (id) do nothing;
+
+do $bucket$
+begin
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'studio-published-assets' and public = true
+      and file_size_limit = 10485760
+      and allowed_mime_types @> array['image/jpeg','image/png','image/webp','image/gif']
+      and array['image/jpeg','image/png','image/webp','image/gif'] @> allowed_mime_types
+  ) then
+    raise exception 'studio-published-assets bucket does not match the required public image-only configuration';
+  end if;
+end;
+$bucket$;
+
 create table if not exists public.public_site_visual_content (
   page_path text primary key check (page_path in (
     '/', '/about.html', '/classes.html', '/gallery.html', '/faq.html',
@@ -153,11 +174,847 @@ begin
       end if;
     elsif v_kind = 'image' then
       if coalesce(jsonb_typeof(v_change->'value'), '') <> 'object'
-         or coalesce(v_change->'value'->>'path', '') !~ '^shared/[A-Za-z0-9._/-]{1,240}$'
+         or coalesce(v_change->'value'->>'path', '') !~ '^published/[A-Za-z0-9._/-]{1,240} then
+        raise exception 'Photo replacement must reference an existing private Studio photo'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'style' then
+      v_style := v_change->'value';
+      if coalesce(jsonb_typeof(v_style), '') <> 'object'
+         or exists (
+           select 1 from jsonb_object_keys(v_style) as keys(key)
+           where key not in ('color','backgroundColor','fontSize','textAlign')
+         ) then
+        raise exception 'Unsupported visual style property'
+          using errcode = '22023';
+      end if;
+      if (v_style ? 'color' and coalesce(v_style->>'color','') <> '' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}
+         or (v_style ? 'backgroundColor' and coalesce(v_style->>'backgroundColor','') <> '' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+
          or position('..' in (v_change->'value'->>'path')) > 0
          or not exists (
            select 1 from storage.objects as o
-           where o.bucket_id = 'studio-assets'
+           where o.bucket_id = 'studio-published-assets'
+             and o.name = v_change->'value'->>'path'
+         ) then
+        raise exception 'Photo replacement must reference an existing private Studio photo'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'style' then
+      v_style := v_change->'value';
+      if coalesce(jsonb_typeof(v_style), '') <> 'object'
+         or exists (
+           select 1 from jsonb_object_keys(v_style) as keys(key)
+           where key not in ('color','backgroundColor','fontSize','textAlign')
+         ) then
+        raise exception 'Unsupported visual style property'
+          using errcode = '22023';
+      end if;
+      if (v_style ? 'color' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'backgroundColor' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+)
+         or (v_style ? 'backgroundColor' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+
+         or position('..' in (v_change->'value'->>'path')) > 0
+         or not exists (
+           select 1 from storage.objects as o
+           where o.bucket_id = 'studio-published-assets'
+             and o.name = v_change->'value'->>'path'
+         ) then
+        raise exception 'Photo replacement must reference an existing private Studio photo'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'style' then
+      v_style := v_change->'value';
+      if coalesce(jsonb_typeof(v_style), '') <> 'object'
+         or exists (
+           select 1 from jsonb_object_keys(v_style) as keys(key)
+           where key not in ('color','backgroundColor','fontSize','textAlign')
+         ) then
+        raise exception 'Unsupported visual style property'
+          using errcode = '22023';
+      end if;
+      if (v_style ? 'color' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'backgroundColor' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+)
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+
+         or position('..' in (v_change->'value'->>'path')) > 0
+         or not exists (
+           select 1 from storage.objects as o
+           where o.bucket_id = 'studio-published-assets'
+             and o.name = v_change->'value'->>'path'
+         ) then
+        raise exception 'Photo replacement must reference an existing private Studio photo'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'style' then
+      v_style := v_change->'value';
+      if coalesce(jsonb_typeof(v_style), '') <> 'object'
+         or exists (
+           select 1 from jsonb_object_keys(v_style) as keys(key)
+           where key not in ('color','backgroundColor','fontSize','textAlign')
+         ) then
+        raise exception 'Unsupported visual style property'
+          using errcode = '22023';
+      end if;
+      if (v_style ? 'color' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'backgroundColor' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+)
+         or (v_style ? 'backgroundColor' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')
+         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
+         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+        raise exception 'Visual style value is outside the approved choices'
+          using errcode = '22023';
+      end if;
+    elsif v_kind = 'order' then
+      if jsonb_typeof(v_change->'value') <> 'object'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
+         or jsonb_array_length(v_change->'value'->'children') > 30
+         or exists (
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         ) then
+        raise exception 'Section rearrangement is outside the approved format'
+          using errcode = '22023';
+      end if;
+    else
+      raise exception 'Unsupported visual editor change type'
+        using errcode = '22023';
+    end if;
+  end loop;
+
+  select c.changes into v_previous
+  from public.public_site_visual_content as c
+  where c.page_path = v_page_path
+  for update;
+  v_previous := coalesce(v_previous, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_page_path, v_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (v_page_path, v_previous, v_changes, p_version_id, 'publish', v_user_id)
+  returning id into v_audit_id;
+
+  update public.studio_content_versions
+  set status = 'published', published_at = now()
+  where id = p_version_id and status = 'draft';
+
+  return v_audit_id;
+end;
+$function$;
+
+revoke all on function public.publish_studio_visual_draft(uuid) from public;
+grant execute on function public.publish_studio_visual_draft(uuid) to authenticated;
+
+create or replace function public.restore_public_site_visual_content(p_audit_id uuid)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_user_id uuid := (select auth.uid());
+  v_target public.public_site_visual_content_audit%rowtype;
+  v_current jsonb := '[]'::jsonb;
+  v_new_audit_id uuid;
+begin
+  if v_user_id is null or not public.is_studio_admin() then
+    raise exception 'Active Studio administrator access required'
+      using errcode = '42501';
+  end if;
+
+  select * into v_target
+  from public.public_site_visual_content_audit
+  where id = p_audit_id
+  for update;
+
+  if not found then
+    raise exception 'The requested publishing history entry was not found'
+      using errcode = '22023';
+  end if;
+
+  select c.changes into v_current
+  from public.public_site_visual_content as c
+  where c.page_path = v_target.page_path
+  for update;
+  v_current := coalesce(v_current, '[]'::jsonb);
+
+  insert into public.public_site_visual_content (page_path, changes, updated_at, updated_by)
+  values (v_target.page_path, v_target.previous_changes, now(), v_user_id)
+  on conflict (page_path) do update
+    set changes = excluded.changes,
+        updated_at = excluded.updated_at,
+        updated_by = excluded.updated_by;
+
+  insert into public.public_site_visual_content_audit (
+    page_path, previous_changes, new_changes, source_version_id, action, performed_by
+  ) values (
+    v_target.page_path, v_current, v_target.previous_changes,
+    null, 'restore', v_user_id
+  )
+  returning id into v_new_audit_id;
+
+  return v_new_audit_id;
+end;
+$function$;
+
+revoke all on function public.restore_public_site_visual_content(uuid) from public;
+grant execute on function public.restore_public_site_visual_content(uuid) to authenticated;
+
+         or position('..' in (v_change->'value'->>'path')) > 0
+         or not exists (
+           select 1 from storage.objects as o
+           where o.bucket_id = 'studio-published-assets'
              and o.name = v_change->'value'->>'path'
          ) then
         raise exception 'Photo replacement must reference an existing private Studio photo'
