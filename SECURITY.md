@@ -37,3 +37,15 @@ Every security pull request should explain the finding, affected files or depend
 ## Reporting a vulnerability
 
 Do not publish passwords, API keys, customer information, or exploit details in an issue. Report suspected vulnerabilities privately to the repository owner.
+
+
+## Public website observation checks
+
+The scheduled/manual Guardian workflow performs one read-only HTTPS request to the public homepage. It records the HTTP response status, whether redirects remain on the approved HTTPS domain, and the presence of common browser security headers (HSTS, CSP, X-Content-Type-Options, Referrer-Policy, and framing protection).
+
+- The check does not crawl pages, submit forms, authenticate, or attempt exploitation.
+- Pull-request validation does not contact the live website; external checks run only on trusted main, scheduled, or manually dispatched workflow executions.
+- Missing headers are reported for review. They do not automatically fail the check or prove compromise.
+- A failed homepage request, non-HTTPS redirect, or redirect away from the approved domain fails the website observation step.
+- A Markdown report is saved as a GitHub Actions artifact for up to 30 days.
+- Do not automatically add or change response headers. In particular, Content Security Policy and HSTS changes require compatibility review and owner approval.
