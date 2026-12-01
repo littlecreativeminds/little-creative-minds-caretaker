@@ -41,6 +41,13 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("createSignedUrl(path,300)", self.editor)
         self.assertIn("record(selected,'image',{path})", self.editor)
 
+    def test_multiple_style_controls_merge_without_overwriting_each_other(self):
+        self.assertIn("changes[existing].value={...changes[existing].value,...value}", self.editor)
+
+    def test_saved_image_and_section_order_replay_are_allowlisted(self):
+        self.assertIn("item.value.path.startsWith('shared/')", self.editor)
+        self.assertIn("['SECTION','ARTICLE'].includes(child.tagName)", self.editor)
+
     def test_visual_edits_are_saved_as_private_drafts(self):
         self.assertIn("kind:'visual_editor_draft'", self.editor)
         self.assertIn("publish_state:'draft_only'", self.editor)
