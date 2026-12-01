@@ -33,5 +33,6 @@ create table if not exists storage.objects (
   name text not null,
   unique(bucket_id, name)
 );
+alter table storage.objects enable row level security;
 grant usage on schema storage to public;
 grant all on all tables in schema storage to postgres;
