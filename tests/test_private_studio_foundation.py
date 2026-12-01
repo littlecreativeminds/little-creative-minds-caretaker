@@ -8,6 +8,7 @@ STUDIO_PLAN = ROOT / "docs" / "PRIVATE_STUDIO_BUILD_PLAN.md"
 DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
+SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 
 class PrivateStudioFoundationTests(unittest.TestCase):
     @classmethod
@@ -18,6 +19,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.deploy_workflow = DEPLOY_WORKFLOW.read_text(encoding="utf-8")
         cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
         cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
+        cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
         self.assertIn('value="littlecreativemindsllc@gmail.com"', self.html)
@@ -91,6 +93,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('membership.is_active !== true', self.ai_function)
         self.assertIn('["master_admin", "editor"]', self.ai_function)
         self.assertIn("GEMINI_API_KEY", self.ai_function)
+        self.assertIn("[functions.studio-design-assistant]", self.supabase_config)
+        self.assertIn("verify_jwt = true", self.supabase_config)
         self.assertNotIn("service_role", self.ai_function.lower())
 
     def test_ai_assistant_returns_proposals_only_and_protects_business_flows(self):
