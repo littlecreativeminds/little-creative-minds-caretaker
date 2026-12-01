@@ -719,6 +719,10 @@
         const copyTarget = fieldTargets.copy ? main.querySelector(fieldTargets.copy) : null;
         if (heading && headingTarget) headingTarget.textContent = heading;
         if (copy && copyTarget) copyTarget.textContent = copy;
+        if (copy && fieldTargets.photo && page === 'Project gallery') {
+          const caption = main.querySelector('.cl figure:first-child figcaption');
+          if (caption) caption.textContent = copy;
+        }
         const buttonLabel = $('draft-button-label').value.trim();
         if (buttonLabel && page === 'Homepage') {
           const safeButton = main.querySelector('.hero a.btn');
