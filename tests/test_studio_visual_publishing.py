@@ -1,0 +1,90 @@
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class StudioVisualPublishingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.migration = (ROOT / "supabase/migrations/20261201230000_studio_visual_editor_publishing.sql").read_text(encoding="utf-8")
+        cls.edge = (ROOT / "supabase/functions/studio-publish-visual-draft/index.ts").read_text(encoding="utf-8")
+        cls.renderer = (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8")
+        cls.editor = (ROOT / "site/studio/visual-editor.html").read_text(encoding="utf-8")
+        cls.config = (ROOT / "supabase/config.toml").read_text(encoding="utf-8")
+
+    def test_public_images_are_separate_from_private_upload_bucket(self):
+        self.assertIn("studio-published-assets", self.migration)
+        self.assertIn("values ('studio-published-assets', 'studio-published-assets', true", self.migration)
+        self.assertNotIn("alter table storage.buckets", self.migration)
+
+    def test_publication_tables_are_not_directly_accessible(self):
+        self.assertIn("alter table public.public_site_visual_content enable row level security", self.migration)
+        self.assertIn("revoke all on public.public_site_visual_content from anon, authenticated", self.migration)
+        self.assertIn("public.is_studio_admin()", self.migration)
+
+    def test_public_read_rpc_returns_only_allowlisted_page_changes(self):
+        self.assertIn("get_public_site_visual_content(p_page_path text)", self.migration)
+        self.assertIn("grant execute on function public.get_public_site_visual_content(text) to anon, authenticated", self.migration)
+        self.assertIn("return coalesce(v_changes, '[]'::jsonb)", self.migration)
+
+    def test_publish_rpc_validates_page_and_change_allowlists(self):
+        self.assertIn("publish_studio_visual_draft(p_version_id uuid)", self.migration)
+        self.assertIn("Only visual editor drafts can be published", self.migration)
+        self.assertIn("Unsupported visual editor change type", self.migration)
+        self.assertIn("published/[A-Za-z0-9._/-]", self.migration)
+        self.assertIn("Studio administrator access required", self.migration)
+
+    def test_rollback_restores_previous_snapshot_and_audits_it(self):
+        self.assertIn("restore_public_site_visual_content(p_audit_id uuid)", self.migration)
+        self.assertIn("v_target.previous_changes", self.migration)
+        self.assertIn("'restore', v_user_id", self.migration)
+
+    def test_publish_edge_function_requires_authorized_user_and_jwt(self):
+        self.assertIn("authorize(baseUrl, anonKey, token)", self.edge)
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", self.edge)
+        self.assertIn("studio_admins", self.edge)
+        self.assertIn("verify_jwt = true", self.config)
+
+    def test_private_images_are_copied_only_when_explicitly_published(self):
+        self.assertIn("/storage/v1/object/studio-assets/", self.edge)
+        self.assertIn("/storage/v1/object/studio-published-assets/", self.edge)
+        self.assertIn("IMAGE_TYPES", self.edge)
+        self.assertIn("uploadedPaths", self.edge)
+        self.assertIn("A selected private photo could not be read", self.edge)
+
+    def test_publish_failure_restores_draft_and_removes_copied_images(self):
+        self.assertIn("change_payload: originalPayload", self.edge)
+        self.assertIn("method: \"DELETE\"", self.edge)
+        self.assertIn("The live page was not changed", self.edge)
+
+    def test_public_renderer_fails_closed_and_uses_safe_dom_apis(self):
+        self.assertIn("get_public_site_visual_content", self.renderer)
+        self.assertIn("credentials: \"omit\"", self.renderer)
+        self.assertIn("el.textContent = change.value", self.renderer)
+        self.assertNotIn("innerHTML", self.renderer)
+        self.assertIn("catch {", self.renderer)
+
+    def test_public_renderer_protects_business_flows_and_limits_css(self):
+        self.assertIn("form,button,a,input,select,textarea,nav,footer,header", self.renderer)
+        self.assertIn("const allowed = [\"color\", \"backgroundColor\", \"fontSize\", \"textAlign\"]", self.renderer)
+        self.assertIn("studio-published-assets", self.renderer)
+
+    def test_only_supported_public_pages_load_visual_renderer(self):
+        pages = [
+            "index.html", "about.html", "classes.html", "gallery.html",
+            "faq.html", "what-to-expect.html", "make-at-home.html", "draw.html",
+        ]
+        for page in pages:
+            html = (ROOT / "site" / page).read_text(encoding="utf-8")
+            self.assertIn('/assets/visual-content.js', html, page)
+
+    def test_publish_control_remains_locked_until_staging_and_browser_qa(self):
+        self.assertIn("const PUBLISHING_ENABLED=false", self.editor)
+        self.assertIn("$('publish').disabled=true", self.editor)
+        self.assertIn("studio-publish-visual-draft", self.editor)
+
+
+if __name__ == "__main__":
+    unittest.main()
