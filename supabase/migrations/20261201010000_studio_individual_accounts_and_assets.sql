@@ -69,9 +69,14 @@ declare
   v_window timestamptz := date_trunc('minute', now());
   v_count integer;
 begin
-  if v_user_id is null or p_max_requests < 1 or p_max_requests > 20 then
+  if v_user_id is null or p_max_requests < 1 or p_max_requests > 20
+     or not public.is_studio_admin() then
     return false;
   end if;
+
+  -- Keep the rate-limit table bounded; only active Studio admins can reach this function.
+  delete from public.studio_ai_rate_limits
+  where window_start < now() - interval '2 days';
 
   insert into public.studio_ai_rate_limits (user_id, window_start, request_count)
   values (v_user_id, v_window, 1)
