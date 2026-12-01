@@ -49,5 +49,37 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn('href="/studio/themes.html">Holiday themes</a>', self.index)
 
 
+
+    def test_public_theme_migration_exposes_only_a_safe_theme_getter(self):
+        migration = (ROOT / "supabase" / "migrations" / "20261201220000_public_seasonal_theme_activation.sql").read_text(encoding="utf-8")
+        self.assertIn("create or replace function public.get_public_site_theme()", migration)
+        self.assertIn("grant execute on function public.get_public_site_theme() to anon, authenticated", migration)
+        self.assertIn("public.is_studio_admin()", migration)
+        self.assertIn("create table if not exists public.public_site_theme_audit", migration)
+        self.assertIn("revoke all on function public.set_public_site_theme(text) from public", migration)
+        self.assertNotIn("grant select on public.public_site_theme_state to anon", migration)
+
+    def test_public_loader_fails_closed_and_only_uses_allowlisted_visual_palettes(self):
+        loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
+        self.assertIn("get_public_site_theme", loader)
+        self.assertIn("Object.prototype.hasOwnProperty.call(themes, id)", loader)
+        self.assertIn("Fail closed to the protected everyday design", loader)
+        self.assertNotIn("checkout", loader.lower())
+
+    def test_every_public_page_loads_visual_theme_and_private_studio_does_not(self):
+        public_pages = list((ROOT / "site").glob("*.html"))
+        self.assertGreaterEqual(len(public_pages), 15)
+        for page in public_pages:
+            self.assertIn("/assets/seasonal-theme.js", page.read_text(encoding="utf-8"), page.name)
+        studio_page = (STUDIO / "themes.html").read_text(encoding="utf-8")
+        self.assertNotIn('/assets/seasonal-theme.js', studio_page)
+
+    def test_studio_activation_controls_use_guarded_rpc_and_everyday_restore(self):
+        self.assertIn("get_public_site_theme", self.page)
+        self.assertIn("set_public_site_theme", self.page)
+        self.assertIn("Restore everyday website", self.page)
+        self.assertIn("activate.disabled=true", self.page)
+        self.assertIn("activation service has not been installed yet", self.page)
+
 if __name__ == "__main__":
     unittest.main()
