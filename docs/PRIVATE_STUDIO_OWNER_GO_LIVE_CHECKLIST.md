@@ -26,7 +26,7 @@ Deploy `studio-design-assistant` and `studio-delete-asset`; confirm JWT verifica
 Allow only the exact HTTPS routes needed for password recovery/session return, including the eventual `/studio/` path and temporary `/studio-preview/` path if used. Do not add broad wildcard redirects.
 
 ## 5. Test privately
-Using the existing shared account, test sign-in/out and password recovery; JPG/PNG/WEBP/GIF/PDF and iPhone HEIC/HEIF uploads; library search/filter; draft save/reopen/update/restore; deletion protection for referenced photos; AI suggestions; and phone/tablet/computer previews.
+Using the existing shared account, test sign-in/out and password recovery; JPG/PNG/WEBP/GIF/PDF and iPhone HEIC/HEIF uploads; library search/filter; draft save/reopen/update/restore; deletion protection for referenced photos; first AI suggestions and multi-turn refinement; AI prompt-injection boundaries; adding approved AI suggestions to private drafts; and phone/tablet/computer previews.
 Confirm registration, scheduling, payments, Art Kit checkout, parent forms/signatures, and policy pages remain unchanged.
 
 ## 6. Preview and final private Studio upload
