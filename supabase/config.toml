@@ -3,3 +3,6 @@ verify_jwt = false
 
 [functions.studio-design-assistant]
 verify_jwt = true
+
+[functions.studio-delete-asset]
+verify_jwt = true
