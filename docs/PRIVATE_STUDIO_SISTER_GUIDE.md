@@ -56,7 +56,7 @@ These choices are planning preferences only until a future publishing workflow i
 3. Read the summary, suggested wording, Google title and search-description ideas, visual direction, photo guidance, and accessibility tips.
 4. Keep talking to the assistant in the follow-up box. For example, ask it to make the wording warmer, the design simpler, the colors softer, or explain a suggestion. The assistant keeps a short recent conversation so it can refine the same idea.
 5. If the updated suggestion is useful, tap **Add these ideas to my draft**.
-5. Review everything and tap **Save my idea privately**.
+6. Review everything and tap **Save my idea privately**. This saves the proposal and recent conversation with your private draft; save before leaving the page if you want to keep them.
 
 The AI assistant can have a short, multi-turn design conversation and refine its proposal. It only suggests ideas and fills your private draft when you choose to add them. It cannot publish, edit the live site, or change business records. If it says the assistant is not connected, save your idea as a private draft and ask the owner to complete the secure Supabase configuration.
 
