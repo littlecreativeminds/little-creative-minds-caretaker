@@ -47,3 +47,36 @@ jobs:
           Path("/tmp/studio-inline.js").write_text(scripts[-1], encoding="utf-8")
           PY
           node --check /tmp/studio-inline.js
+
+      - name: Syntax-check deployment shell scripts
+        run: |
+          python - <<'PY'
+          import subprocess
+          import textwrap
+          from pathlib import Path
+
+          for name in [
+              ".github/workflows/deploy.yml",
+              ".github/workflows/studio-preview.yml",
+              ".github/workflows/studio-deploy.yml",
+          ]:
+              lines = Path(name).read_text(encoding="utf-8").splitlines()
+              scripts = []
+              index = 0
+              while index < len(lines):
+                  if lines[index] == "        run: |":
+                      index += 1
+                      block = []
+                      while index < len(lines):
+                          line = lines[index]
+                          if line.strip() and len(line) - len(line.lstrip()) < 10:
+                              break
+                          block.append(line)
+                          index += 1
+                      scripts.append(textwrap.dedent("\n".join(block)))
+                  else:
+                      index += 1
+              for number, script in enumerate(scripts, start=1):
+                  subprocess.run(["bash", "-n"], input=script, text=True, check=True)
+              print(f"{name}: {len(scripts)} shell blocks passed bash -n")
+          PY
