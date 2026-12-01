@@ -227,5 +227,16 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("revoke all on function public.consume_studio_ai_rate_limit(integer) from public, anon", self.migration)
         self.assertIn("grant execute on function public.consume_studio_ai_rate_limit(integer) to authenticated", self.migration)
 
+
+    def test_seo_draft_controls_preview_and_ai_suggestions_are_optional_and_bounded(self):
+        self.assertIn('id="draft-seo-title" maxlength="60"', self.html)
+        self.assertIn('id="draft-seo-description" maxlength="160"', self.html)
+        self.assertIn("seo_title: $('draft-seo-title').value.trim()", self.html)
+        self.assertIn("seo_description: $('draft-seo-description').value.trim()", self.html)
+        self.assertIn("function updateSeoSnippet()", self.html)
+        self.assertIn("seo_title: safeText(proposal.seo_title, 60)", self.ai_function)
+        self.assertIn("seo_description: safeText(proposal.seo_description, 160)", self.ai_function)
+        self.assertIn("seo_title, seo_description", self.ai_function)
+
 if __name__ == "__main__":
     unittest.main()
