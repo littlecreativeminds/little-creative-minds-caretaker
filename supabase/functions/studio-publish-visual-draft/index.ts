@@ -200,7 +200,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const updatedPayload = { ...payload, changes };
-    const updateQuery = new URLSearchParams({ id: "eq." + versionId, status: "eq.draft" });
+    const updateQuery = new URLSearchParams({ id: "eq." + versionId, created_by: "eq." + user.id, status: "eq.draft" });
     const update = await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + updateQuery, {
       method: "PATCH",
       headers: { ...serviceHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -214,7 +214,7 @@ Deno.serve(async (req: Request) => {
       body: JSON.stringify({ p_version_id: versionId }),
     });
     if (!publish.ok) {
-      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, status: "eq.draft" });
+      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, created_by: "eq." + user.id, status: "eq.draft" });
       await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery, {
         method: "PATCH",
         headers: { ...serviceHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
@@ -231,7 +231,7 @@ Deno.serve(async (req: Request) => {
     return respond({ ok: true, audit_id: auditId, page_path: pagePath }, 200, origin);
   } catch (error) {
     if (originalPayload) {
-      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, status: "eq.draft" });
+      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, created_by: "eq." + user.id, status: "eq.draft" });
       await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery, {
         method: "PATCH",
         headers: { ...serviceHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
