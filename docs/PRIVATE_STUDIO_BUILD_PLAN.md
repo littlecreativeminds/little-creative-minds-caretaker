@@ -14,6 +14,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Work on studio/private-family-workspace; do not deploy to the public site while developing.
 - The production deployment workflow excludes site/studio/** from its production upload.
 - The Studio preview workflow is manual, defaults to dry-run, blocks main, requires a verified SSH host key, and uploads only Studio files into the isolated studio-preview folder.
+- A separate manual-only Studio deployment workflow is prepared for main; it defaults to dry-run, requires the verified SSH host key, uploads only site/studio/* into /studio/, never deletes remote files, and rejects unsafe One.com paths. It has not been run.
 - Never expose Supabase service-role keys, GitHub tokens, AI provider keys, SFTP passwords, or database credentials in browser code.
 - All permissions must be enforced by Supabase Row Level Security and server-side functions, not by hiding browser buttons.
 - AI output is an untrusted proposal. The Studio design assistant must authenticate the signed-in Studio member server-side, return structured text/design suggestions only, never execute arbitrary code, and never publish. Any future editable operation must be allowlisted, validated, previewed, and explicitly approved.
