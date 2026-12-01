@@ -41,6 +41,11 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("createSignedUrl(path,300)", self.editor)
         self.assertIn("record(selected,'image',{path})", self.editor)
 
+    def test_photo_alt_text_is_editable_and_persisted(self):
+        self.assertIn('id="alt-text"', self.editor)
+        self.assertIn("record(selected,'alt'", self.editor)
+        self.assertIn("item.kind==='alt'", self.editor)
+
     def test_multiple_style_controls_merge_without_overwriting_each_other(self):
         self.assertIn("changes[existing].value={...changes[existing].value,...value}", self.editor)
 
