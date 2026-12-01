@@ -86,7 +86,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 ## Current implementation on this branch
 - Added `docs/PRIVATE_STUDIO_SISTER_GUIDE.md`, a plain-language guide covering sign-in, uploads, creative ideas, AI proposals, protected website features, limitations, and continuity/recovery.
 - Existing shared email is prefilled and unchanged; a built-in recovery flow sends a reset link to the existing shared inbox and updates the shared password for both people.
-- Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails, five-minute signed links, collection labels, filtering, search, and confirmed removal of private uploads.
+- Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF and iPhone HEIC/HEIF photos (converted locally to JPEG), with thumbnails, five-minute signed links, collection labels, filtering, search, and confirmed removal. A server-side deletion function rechecks membership and refuses to delete files referenced by drafts or immutable revisions.
 - Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, optional Google page title and search description, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection. A Google-style text snippet updates as SEO draft fields are typed.
 - Page choices cover homepage, about, classes page content, gallery, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
