@@ -121,6 +121,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("!THEMES.some(t=>t.id===selected.id)", self.page)
         self.assertIn("p:p.palette", self.page)
         self.assertIn('id="custom-motif"', self.page)
+        self.assertIn("motifs.includes(selected.motif)?selected.motif:'✨'", self.page)
+        self.assertIn("/^#[0-9A-Fa-f]{6}$/.test(v)", self.page)
 
 if __name__ == "__main__":
     unittest.main()
