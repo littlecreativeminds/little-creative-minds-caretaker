@@ -776,7 +776,7 @@
     updateSectionOptions();
 
     $('asset-filter').addEventListener('change', loadAssets);
-    $('asset-search').addEventListener('input', loadAssets);
+    $('asset-search').addEventListener('change', loadAssets);
 
     $('color-palette').addEventListener('click', (event) => {
       const swatch = event.target.closest('button[data-color]'); if (!swatch) return;
