@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STUDIO_HTML = ROOT / "site" / "studio" / "index.html"
 STUDIO_MIGRATION = ROOT / "supabase" / "migrations" / "20261201010000_studio_individual_accounts_and_assets.sql"
 STUDIO_PLAN = ROOT / "docs" / "PRIVATE_STUDIO_BUILD_PLAN.md"
+DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 
 
 class PrivateStudioFoundationTests(unittest.TestCase):
@@ -14,6 +15,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.html = STUDIO_HTML.read_text(encoding="utf-8")
         cls.migration = STUDIO_MIGRATION.read_text(encoding="utf-8")
         cls.plan = STUDIO_PLAN.read_text(encoding="utf-8")
+        cls.deploy_workflow = DEPLOY_WORKFLOW.read_text(encoding="utf-8")
 
     def test_studio_has_individual_login_without_prefilled_shared_identity(self):
         self.assertIn('id="email"', self.html)
@@ -51,6 +53,12 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("bucket_id = 'studio-assets'", self.migration)
         self.assertIn("on storage.objects for select", self.migration)
         self.assertIn("on storage.objects for insert", self.migration)
+
+
+    def test_public_deployment_excludes_private_studio_directory(self):
+        self.assertIn("rsync -a --delete --exclude='/studio/' site/ .production-site/", self.deploy_workflow)
+        self.assertIn('local_path: "./.production-site/*"', self.deploy_workflow)
+        self.assertNotIn('local_path: "./site/*"', self.deploy_workflow)
 
     def test_plan_requires_separate_owner_and_sister_identities(self):
         self.assertIn("separate Supabase Auth identity", self.plan)
