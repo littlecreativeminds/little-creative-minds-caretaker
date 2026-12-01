@@ -53,7 +53,7 @@ These choices are planning preferences only until a future publishing workflow i
 ### 5. Ask the AI design assistant
 1. Describe your idea first.
 2. Tap **Ask the AI design assistant**.
-3. Read the summary, suggested wording, visual direction, photo guidance, and accessibility tips.
+3. Read the summary, suggested wording, Google title and search-description ideas, visual direction, photo guidance, and accessibility tips.
 4. If the suggestion is useful, tap **Add these ideas to my draft**.
 5. Review everything and tap **Save my idea privately**.
 
