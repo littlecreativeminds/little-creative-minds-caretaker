@@ -80,6 +80,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("Restore everyday website", self.page)
         self.assertIn("activate.disabled=true", self.page)
         self.assertIn("activation service has not been installed yet", self.page)
+        self.assertIn("public_site_theme_audit", self.page)
+        self.assertIn("Recent live theme changes", self.page)
 
 if __name__ == "__main__":
     unittest.main()
