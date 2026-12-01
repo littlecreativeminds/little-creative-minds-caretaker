@@ -216,6 +216,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("id=\"preview-real-page\"", self.html)
         self.assertIn("'Homepage': '/'", self.html)
         self.assertIn("'Project gallery': '/gallery.html'", self.html)
+        self.assertIn('script, iframe, object, embed, meta[http-equiv="refresh"]', self.html)
         self.assertIn('meta[http-equiv="refresh"]', self.html)
         self.assertIn("parsed.querySelectorAll('a')", self.html)
         self.assertIn("link.removeAttribute('href')", self.html)
