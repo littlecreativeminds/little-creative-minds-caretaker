@@ -45,7 +45,7 @@ def inspect_response(url: str, timeout: int = TIMEOUT_SECONDS) -> dict:
         }
 
     try:
-        status = response.status
+        status = getattr(response, "status", getattr(response, "code", 0))
         final_url = response.geturl()
         headers = {key.lower(): value for key, value in response.headers.items()}
     finally:
