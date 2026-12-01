@@ -151,11 +151,13 @@ Deno.serve(async (req: Request) => {
   const tokenHeader = { apikey: anonKey, Authorization: "Bearer " + token };
   const serviceHeaders = { apikey: serviceKey, Authorization: "Bearer " + serviceKey };
   let originalPayload: Record<string, unknown> | null = null;
+  let authenticatedUser: { id: string; email: string } | null = null;
   const uploadedPaths: string[] = [];
 
   try {
     const user = await authorize(baseUrl, anonKey, token);
     if (!user) return respond({ error: "Your account is not authorized for the Private Studio." }, 403, origin);
+    authenticatedUser = user;
 
     const versionQuery = new URLSearchParams({
       select: "id,title,status,change_payload",
@@ -251,8 +253,8 @@ Deno.serve(async (req: Request) => {
     const auditId = await publish.json();
     return respond({ ok: true, audit_id: auditId, page_path: pagePath }, 200, origin);
   } catch (error) {
-    if (originalPayload) {
-      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, created_by: "eq." + user.id, status: "eq.draft" });
+    if (originalPayload && authenticatedUser) {
+      const restoreQuery = new URLSearchParams({ id: "eq." + versionId, created_by: "eq." + authenticatedUser.id, status: "eq.draft" });
       await fetchTimed(baseUrl + "/rest/v1/studio_content_versions?" + restoreQuery, {
         method: "PATCH",
         headers: { ...serviceHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
