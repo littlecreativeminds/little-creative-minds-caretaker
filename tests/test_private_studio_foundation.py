@@ -372,24 +372,24 @@ class PrivateStudioFoundationTests(unittest.TestCase):
 
 
     def test_private_asset_delete_function_authenticates_and_checks_membership(self):
-        self.assertIn("/auth/v1/user", self.delete_asset_function)
-        self.assertIn("/rest/v1/studio_admins?", self.delete_asset_function)
-        self.assertIn('["master_admin", "editor"]', self.delete_asset_function)
-        self.assertIn("membership.is_active !== true", self.delete_asset_function)
+        self.assertIn("/auth/v1/user", self.delete_function)
+        self.assertIn("/rest/v1/studio_admins?", self.delete_function)
+        self.assertIn('["master_admin", "editor"]', self.delete_function)
+        self.assertIn("membership.is_active !== true", self.delete_function)
 
     def test_private_asset_delete_function_limits_paths_and_protects_saved_drafts(self):
-        self.assertIn("/^shared\\/[a-z0-9._-]+$/i", self.delete_asset_function)
-        self.assertIn('path.includes("..")', self.delete_asset_function)
-        self.assertIn('"studio_content_versions"', self.delete_asset_function)
-        self.assertIn('"studio_draft_revisions"', self.delete_asset_function)
-        self.assertIn("This photo is still used in a saved draft or backup", self.delete_asset_function)
+        self.assertIn("/^shared\\/[a-z0-9._-]+$/i", self.delete_function)
+        self.assertIn('path.includes("..")', self.delete_function)
+        self.assertIn('"studio_content_versions"', self.delete_function)
+        self.assertIn('"studio_draft_revisions"', self.delete_function)
+        self.assertIn("This photo is still used in a saved draft or backup", self.delete_function)
 
     def test_private_asset_delete_uses_server_secret_and_never_publishes(self):
-        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", self.delete_asset_function)
-        self.assertIn('method: "DELETE"', self.delete_asset_function)
-        self.assertIn('"/storage/v1/object/studio-assets/"', self.delete_asset_function)
-        self.assertIn("published: false", self.delete_asset_function)
-        self.assertNotIn("public: true", self.delete_asset_function)
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", self.delete_function)
+        self.assertIn('method: "DELETE"', self.delete_function)
+        self.assertIn('"/storage/v1/object/studio-assets/"', self.delete_function)
+        self.assertIn("published: false", self.delete_function)
+        self.assertNotIn("public: true", self.delete_function)
 
 if __name__ == "__main__":
     unittest.main()
