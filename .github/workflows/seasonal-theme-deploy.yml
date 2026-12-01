@@ -49,7 +49,6 @@ jobs:
             test -f "site/$page"
             grep -q '/assets/seasonal-theme.js' "site/$page"
           done
-          test ! -e site/studio/themes.html || echo "Private Studio is deployed separately by studio-deploy.yml."
           echo "Verified 17 public HTML pages plus the single allowlisted theme loader."
       - name: Validate verified One.com settings
         if: ${{ inputs.dry_run == false }}
@@ -78,12 +77,13 @@ jobs:
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y sshpass
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "${{ vars.SFTP_KNOWN_HOSTS }}" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
           {
             printf 'cd %s\n' "$SFTP_REMOTE_DIR"
