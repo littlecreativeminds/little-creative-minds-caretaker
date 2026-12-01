@@ -22,11 +22,13 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Keep backups/version history and a tested rollback path for every published change.
 
 ## Existing foundation
+- The original `20261130010000_studio_foundation.sql` migration was previously applied by the owner in Supabase; its source is now restored to this repository so the schema history is documented and reproducible.
+- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, and expanded seasonal options. It still requires review and application in Supabase before uploads/settings will work.
 - Private Studio shell at site/studio/index.html.
 - Supabase Auth sign-in and active Studio membership check.
 - Existing migration creates studio_admins, studio_settings, and studio_content_versions with RLS.
 - Existing shared master-admin identity is preserved; this build does not add separate editor identities.
-- Private file bucket is added separately and is not publicly readable.
+- Private file bucket is added separately and is not publicly readable; its migration remains unapplied pending the owner's later Supabase step.
 - No Studio code has been merged to main or deployed to One.com as part of this work.
 
 ## Milestones
@@ -75,7 +77,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 
 ## Current implementation on this branch
 - Existing shared email is prefilled and unchanged.
-- Private upload UI for JPG/PNG/WEBP/GIF/PDF.
+- Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails and temporary signed links.
+- Guided creative request builder captures target page, change type, notes, seasonal direction, color palette, and mood.
+- Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
 - Draft requests remain inert records. AI editing, live website editing, and publishing are intentionally not enabled yet.
