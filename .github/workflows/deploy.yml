@@ -71,10 +71,10 @@ jobs:
           sudo apt-get install -y sshpass
           : "${SFTP_KNOWN_HOSTS:?Missing repository variable SFTP_KNOWN_HOSTS. Add the verified One.com SSH host-key line before preview upload.}"
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
-          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
+          printf '%s\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -P 22 -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
       - name: Upload website over SFTP
         if: ${{ github.event_name != 'workflow_dispatch' || (github.ref == 'refs/heads/main' && inputs.dry_run == false && !inputs.preview_only) }}
