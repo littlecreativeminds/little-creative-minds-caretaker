@@ -765,6 +765,14 @@
     });
 
     $('draft-page').addEventListener('change', updateSectionOptions);
+    $('draft-section').addEventListener('change', () => {
+      const section = $('draft-section').value;
+      $('page-safety-note').textContent = section.includes('Art Kits')
+        ? 'Owner review required. Promotional wording only; checkout, orders, prices, and payment processing are protected.'
+        : section.toLowerCase().includes('pricing')
+          ? 'Owner review required. Amounts and payment destinations are protected.'
+          : pageSafetyNotes[$('draft-page').value] || 'Only approved content suggestions are saved. Protected website features are not edited.';
+    });
     updateSectionOptions();
 
     $('asset-filter').addEventListener('change', loadAssets);
