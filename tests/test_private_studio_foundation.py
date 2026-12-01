@@ -215,5 +215,15 @@ class PrivateStudioFoundationTests(unittest.TestCase):
             self.assertNotIn(protected, page_map)
         self.assertIn("Classes page (page content only)", page_map)
 
+
+    def test_ai_rate_limit_rpc_checks_studio_membership_and_prunes_old_windows(self):
+        start = self.migration.index("create or replace function public.consume_studio_ai_rate_limit")
+        end = self.migration.index("$;", self.migration.index("as $", start)) + 3
+        function_sql = self.migration[start:end]
+        self.assertIn("not public.is_studio_admin()", function_sql)
+        self.assertIn("window_start < now() - interval '2 days'", function_sql)
+        self.assertIn("revoke all on function public.consume_studio_ai_rate_limit(integer) from public, anon", self.migration)
+        self.assertIn("grant execute on function public.consume_studio_ai_rate_limit(integer) to authenticated", self.migration)
+
 if __name__ == "__main__":
     unittest.main()
