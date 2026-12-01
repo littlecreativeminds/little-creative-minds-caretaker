@@ -42,7 +42,7 @@
     .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
     .asset-card{min-width:0;border:1px solid #e4dbe9;border-radius:12px;padding:8px;background:#fff}
     .asset-card img{width:100%;height:92px;object-fit:cover;border-radius:8px}
-    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.real-preview-frame{display:block;width:100%;height:72vh;min-height:520px;border:1px solid #d8cddd;border-radius:14px;background:#fff;margin-top:12px}.real-preview-frame.hidden{display:none}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
+    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.seo-snippet{border:1px solid #d8cddd;border-radius:12px;padding:14px;margin-top:12px;background:#fff}.seo-snippet strong{display:block;color:#1a0dab;font-size:1.05rem;font-weight:500}.seo-snippet p{color:#006621;font-size:.82rem;margin:4px 0}.seo-snippet span{color:#4d5156;font-size:.9rem}.real-preview-frame{display:block;width:100%;height:72vh;min-height:520px;border:1px solid #d8cddd;border-radius:14px;background:#fff;margin-top:12px}.real-preview-frame.hidden{display:none}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
     .hint{font-size:.88rem;color:#665b70}
     @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
@@ -113,12 +113,13 @@
           <h2>What would you like to create?</h2><p class="muted">Explain your idea in everyday language. Save it privately for the visual editor build.</p>
           <form id="draft-form"><div class="studio-grid">
             <div class="field"><label for="draft-page">Which part of the website?</label><select id="draft-page"><option>Homepage</option><option>About us</option><option>Classes page (page content only)</option><option>Project gallery</option><option>Art Kits information (checkout protected)</option><option>FAQs</option><option>Contact page</option><option>Pricing information (owner review)</option><option>What to expect</option><option>Make-at-home projects</option><option>Drawing activities</option><option>Safety and policies (owner review)</option><option>Announcement or banner</option><option>Other</option></select></div>
-            <div class="field"><label for="draft-kind">What would you like to do?</label><select id="draft-kind"><option>Refresh the design</option><option>Replace or add photos</option><option>Update wording</option><option>Add a seasonal feature</option><option>Create an announcement</option><option>Rearrange sections</option><option>Improve mobile appearance</option><option>Make it easier to read and use</option></select></div></div>
+            <div class="field"><label for="draft-kind">What would you like to do?</label><select id="draft-kind"><option>Refresh the design</option><option>Replace or add photos</option><option>Update wording</option><option>Add a seasonal feature</option><option>Create an announcement</option><option>Rearrange sections</option><option>Improve mobile appearance</option><option>Make it easier to read and use</option><option>Improve page title and Google search description</option></select></div></div>
             <div class="field"><label for="draft-section">Which section should be updated?</label><select id="draft-section"></select><p id="page-safety-note" class="hint">Only approved content suggestions are saved. Protected website features are not edited.</p></div>
             <div class="field"><label for="draft-title">Give your idea a name</label><input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: New spring homepage" required></div>
             <div class="field"><label for="draft-headline">New heading or title (optional)</label><input id="draft-headline" maxlength="180" placeholder="Type the heading you would like families to see"></div>
             <div class="field"><label for="draft-copy">New wording or description (optional)</label><textarea id="draft-copy" rows="3" maxlength="1200" placeholder="Write the new text here, or ask the AI assistant to help."></textarea></div>
             <div class="studio-grid"><div class="field"><label for="draft-button-label">Button wording only (optional)</label><input id="draft-button-label" maxlength="80" placeholder="Example: Explore our classes"></div><div class="field"><label for="draft-alt-text">Photo description for accessibility (optional)</label><input id="draft-alt-text" maxlength="240" placeholder="Describe what the photo shows"></div></div>
+            <details class="studio-tile"><summary>Optional: Google search appearance (SEO)</summary><p class="hint">These are draft suggestions only. They do not change Google or the live page.</p><div class="field"><label for="draft-seo-title">Google page title (up to 60 characters)</label><input id="draft-seo-title" maxlength="60" placeholder="A clear title families may search for"></div><div class="field"><label for="draft-seo-description">Google search description (up to 160 characters)</label><textarea id="draft-seo-description" maxlength="160" rows="3" placeholder="A helpful summary of this page"></textarea></div><div id="seo-snippet" class="seo-snippet hidden"><strong id="seo-snippet-title"></strong><p id="seo-snippet-url">littlecreativemindsfl.com</p><span id="seo-snippet-description"></span></div></details>
             <div class="field"><label for="draft-request">Describe what you have in mind</label><textarea id="draft-request" name="request" maxlength="2000" rows="5" placeholder="What should it look like? What should it say? Which photo should be used?" required></textarea></div>
             <div class="field"><label for="draft-notes">Anything else to keep in mind? (optional)</label><textarea id="draft-notes" rows="2" maxlength="800" placeholder="For example: keep class registration buttons exactly as they are."></textarea></div>
             <div class="field"><label for="draft-photo">Use a photo from my library (optional)</label><select id="draft-photo"><option value="">No photo selected</option></select></div>
@@ -126,7 +127,7 @@
             <button id="ask-ai" class="btn s small-btn" type="button">Ask the AI design assistant</button>
             <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button><button id="new-draft" class="btn s small-btn hidden" type="button">Start a new idea</button></form>
           <section id="draft-revisions" class="studio-tile hidden" aria-label="Earlier draft versions"><h3>Earlier versions of this idea</h3><p class="hint">You can restore an earlier saved draft. Updating after a restore creates another backup first.</p><ul id="draft-revision-list" class="history"><li>No earlier versions yet.</li></ul></section>
-          <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
+          <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Google page title</strong><br><span id="ai-seo-title"></span></p><p><strong>Google search description</strong><br><span id="ai-seo-description"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
           <section id="design-preview" class="studio-tile hidden" aria-live="polite" aria-label="Private design concept preview"><span class="pill">PRIVATE CONCEPT PREVIEW · NOT LIVE</span><div class="choice-row"><button id="preview-phone" class="btn s small-btn" type="button">Phone view</button><button id="preview-desktop" class="btn s small-btn" type="button">Desktop view</button></div><div id="preview-shell" class="preview-shell"><img id="preview-photo" class="hidden" alt="Selected private photo preview"><p class="muted" id="preview-page"></p><h3 id="preview-headline"></h3><p id="preview-copy"></p><span id="preview-button" class="hidden" style="display:inline-block;padding:10px 18px;border-radius:999px;background:#fff;border:1px solid #b9aabe;color:#45394c;font-weight:700"></span></div><p class="hint">This is a simple concept preview of your idea, not an exact copy of the live page. Nothing is published.</p></section>
           <section class="studio-tile" id="actual-page-preview">
             <h3>Preview on the real website design</h3>
@@ -201,6 +202,15 @@
       $('page-safety-note').textContent = sectionNote || pageSafetyNotes[$('draft-page').value] || "Only approved content suggestions are saved. Protected website features are not edited.";
     }
     const paletteBackgrounds = { 'soft-pastels':'linear-gradient(135deg,#fff0f4,#eaf7f3)', 'bright-playful':'linear-gradient(135deg,#fff0b8,#ffe1eb)', 'calm-nature':'linear-gradient(135deg,#eef6e9,#f4eedc)', 'ocean':'linear-gradient(135deg,#e7f7fa,#eceffd)', 'warm-cozy':'linear-gradient(135deg,#fff0df,#f6e5d6)' };
+
+    function updateSeoSnippet() {
+      const title = $('draft-seo-title').value.trim();
+      const description = $('draft-seo-description').value.trim();
+      const panel = $('seo-snippet');
+      panel.classList.toggle('hidden', !title && !description);
+      $('seo-snippet-title').textContent = title || 'Your page title will appear here';
+      $('seo-snippet-description').textContent = description || 'Your search description will appear here.';
+    }
 
     function setStatus(node, message, kind) {
       node.textContent = message;
@@ -282,7 +292,7 @@
       $('draft-headline').value = content.headline || '';
       $('draft-copy').value = content.body_copy || '';
       $('draft-button-label').value = content.button_label || '';
-      $('draft-alt-text').value = content.image_alt_text || '';
+      $('draft-alt-text').value = content.image_alt_text || '';\n      $('draft-seo-title').value = content.seo_title || '';\n      $('draft-seo-description').value = content.seo_description || '';\n      updateSeoSnippet();
       $('draft-photo').value = payload.selected_photo || '';
       $('seasonal-theme').value = direction.season || 'none';
       $('design-mood').value = direction.mood || 'fun and playful';
@@ -296,7 +306,7 @@
       if (currentProposal) {
         $('ai-summary').textContent = currentProposal.summary || '';
         $('ai-headline').textContent = currentProposal.headline || '';
-        $('ai-copy').textContent = currentProposal.suggested_copy || '';
+        $('ai-copy').textContent = currentProposal.suggested_copy || '';\n        $('ai-seo-title').textContent = currentProposal.seo_title || 'No title suggested';\n        $('ai-seo-description').textContent = currentProposal.seo_description || 'No description suggested';
         $('ai-visual').textContent = currentProposal.visual_direction || '';
         $('ai-photos').textContent = currentProposal.photo_guidance || '';
         $('ai-accessibility').textContent = currentProposal.accessibility_notes || '';
@@ -322,7 +332,7 @@
       $('draft-headline').value = '';
       $('draft-copy').value = '';
       $('draft-button-label').value = '';
-      $('draft-alt-text').value = '';
+      $('draft-alt-text').value = '';\n      $('draft-seo-title').value = '';\n      $('draft-seo-description').value = '';\n      updateSeoSnippet();
       $('design-layout').value = 'card';
       $('design-font').value = 'rounded';
       $('photo-placement').value = 'top';
@@ -699,7 +709,7 @@
         'Requested heading: ' + $('draft-headline').value.trim(),
         'Requested wording: ' + $('draft-copy').value.trim(),
         'Button wording only: ' + $('draft-button-label').value.trim(),
-        'Photo alt text: ' + $('draft-alt-text').value.trim()
+        'Photo alt text: ' + $('draft-alt-text').value.trim(),\n        'SEO title: ' + $('draft-seo-title').value.trim(),\n        'SEO description: ' + $('draft-seo-description').value.trim()
       ].filter(Boolean).join('\n');
       if (request.length < 8) { setStatus(studioStatus, 'Describe your idea first so the assistant can help.', 'error'); return; }
       const button = $('ask-ai'); button.disabled = true; button.textContent = 'Creating your idea…';
@@ -719,7 +729,7 @@
       currentProposal = data.proposal;
       $('ai-summary').textContent = data.proposal.summary || '';
       $('ai-headline').textContent = data.proposal.headline || 'No headline suggested';
-      $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';
+      $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';\n      $('ai-seo-title').textContent = data.proposal.seo_title || 'No title suggested';\n      $('ai-seo-description').textContent = data.proposal.seo_description || 'No description suggested';
       $('ai-visual').textContent = data.proposal.visual_direction || '';
       $('ai-photos').textContent = data.proposal.photo_guidance || '';
       $('ai-accessibility').textContent = data.proposal.accessibility_notes || '';
@@ -733,7 +743,7 @@
       const details = [
         'AI DESIGN SUGGESTION',
         currentProposal.summary,
-        'Headline: ' + currentProposal.headline,
+        'Headline: ' + currentProposal.headline,\n        'SEO title: ' + currentProposal.seo_title,\n        'SEO description: ' + currentProposal.seo_description,
         'Suggested wording: ' + currentProposal.suggested_copy,
         'Visual direction: ' + currentProposal.visual_direction,
         'Photo guidance: ' + currentProposal.photo_guidance,
@@ -767,6 +777,8 @@
       setStatus(studioStatus, failed ? 'Some files uploaded, but ' + failed + ' did not. You can try those again.' : 'All selected files were uploaded privately. They have not been added to the public website.', failed ? 'error' : 'success');
     });
 
+    $('draft-seo-title').addEventListener('input', updateSeoSnippet);
+    $('draft-seo-description').addEventListener('input', updateSeoSnippet);
     $('draft-page').addEventListener('change', updateSectionOptions);
     $('draft-section').addEventListener('change', () => {
       const section = $('draft-section').value;
