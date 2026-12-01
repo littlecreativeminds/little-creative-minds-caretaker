@@ -781,6 +781,11 @@
         'Protected features: ' + currentProposal.protected_features
       ].filter(Boolean).join('\n\n');
       $('draft-notes').value = ($('draft-notes').value.trim() + '\n\n' + details).trim();
+      if (!$('draft-headline').value.trim() && currentProposal.headline) $('draft-headline').value = currentProposal.headline;
+      if (!$('draft-copy').value.trim() && currentProposal.suggested_copy) $('draft-copy').value = currentProposal.suggested_copy;
+      if (!$('draft-seo-title').value.trim() && currentProposal.seo_title) $('draft-seo-title').value = currentProposal.seo_title.slice(0, 60);
+      if (!$('draft-seo-description').value.trim() && currentProposal.seo_description) $('draft-seo-description').value = currentProposal.seo_description.slice(0, 160);
+      updateSeoSnippet();
       setStatus(studioStatus, 'Added to your private draft notes. Save the draft when you are ready.', 'success');
     });
 
