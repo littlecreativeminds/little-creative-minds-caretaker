@@ -340,8 +340,8 @@
         'Photo guidance: ' + currentProposal.photo_guidance,
         'Accessibility: ' + currentProposal.accessibility_notes,
         'Protected features: ' + currentProposal.protected_features
-      ].filter(Boolean).join('\\n\\n');
-      $('draft-notes').value = ($('draft-notes').value.trim() + '\\n\\n' + details).trim();
+      ].filter(Boolean).join('\n\n');
+      $('draft-notes').value = ($('draft-notes').value.trim() + '\n\n' + details).trim();
       setStatus(studioStatus, 'Added to your private draft notes. Save the draft when you are ready.', 'success');
     });
 
