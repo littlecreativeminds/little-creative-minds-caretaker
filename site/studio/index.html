@@ -140,9 +140,9 @@
           <p class="hint">The guided idea builder and private concept preview are ready. Exact page preview is available for supported content pages. Secure AI design generation requires the Supabase secret to be configured; publishing and direct live editing remain disabled until their approval and rollback safeguards are complete.</p></article>
         <article class="studio-tile wide" id="photo-library">
           <h2>Your private photo & file library</h2><p class="muted">Upload several photos at once, see previews, and keep them ready for future page designs. Uploading never publishes a photo.</p>
-          <div class="field"><label for="asset-category">What will you use these files for?</label><select id="asset-category"><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="studio-file">Choose photos or PDFs (up to 8 files, 10 MB each)</label><input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple></div>
+          <div class="field"><label for="asset-category">What will you use these files for?</label><select id="asset-category"><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="studio-file">Choose photos or PDFs (up to 8 files, 10 MB each)</label><input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,application/pdf" multiple></div>
           <button id="upload-file" class="btn p small-btn" type="button">Upload selected files privately</button>
-          <p id="upload-progress" class="hint" aria-live="polite">JPG, PNG, WEBP, GIF and PDF are supported. Private files only. Upload photos only when you have permission to use them and the required family consent is in place. Do not upload forms, addresses, private family records, or other sensitive information. Remove a file only when you are sure; removal requires confirmation and never changes the live website.</p><div class="studio-grid"><div class="field"><label for="asset-filter">Show collection</label><select id="asset-filter"><option value="all">All files</option><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="asset-search">Find a file</label><input id="asset-search" type="search" placeholder="Search file names"></div></div><div id="asset-list" class="asset-grid"><p class="hint">Your private files will appear here.</p></div></article>
+          <p id="upload-progress" class="hint" aria-live="polite">JPG, PNG, WEBP, GIF, HEIC/HEIF iPhone photos and PDF are supported. HEIC photos are converted to JPEG on your device before private upload. Private files only. Upload photos only when you have permission to use them and the required family consent is in place. Do not upload forms, addresses, private family records, or other sensitive information. Remove a file only when you are sure; removal requires confirmation and never changes the live website.</p><div class="studio-grid"><div class="field"><label for="asset-filter">Show collection</label><select id="asset-filter"><option value="all">All files</option><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="asset-search">Find a file</label><input id="asset-search" type="search" placeholder="Search file names"></div></div><div id="asset-list" class="asset-grid"><p class="hint">Your private files will appear here.</p></div></article>
         <article class="studio-tile wide" id="change-history">
           <h2>Saved ideas & change history</h2>
           <p class="muted">Open a saved draft to keep working on it. Published versions will appear when safe publishing is enabled.</p>
@@ -836,27 +836,79 @@
       setStatus(studioStatus, 'Added to your private draft notes. Save the draft when you are ready.', 'success');
     });
 
+    async function prepareStudioUpload(file) {
+      const isHeic = /\\.(heic|heif)$/i.test(file.name) || ['image/heic', 'image/heif'].includes((file.type || '').toLowerCase());
+      const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+      if (!isHeic) {
+        if (!allowed.includes(file.type)) throw new Error('Choose a JPG, PNG, WEBP, GIF, HEIC/HEIF photo, or PDF.');
+        if (!file.size || file.size > 10 * 1024 * 1024) throw new Error('Each regular file must be 10 MB or smaller.');
+        return file;
+      }
+      if (!file.size || file.size > 25 * 1024 * 1024) throw new Error('An iPhone HEIC photo must be 25 MB or smaller before conversion.');
+      let bitmap = null, image = null, objectUrl = null;
+      try {
+        if ('createImageBitmap' in window) {
+          try { bitmap = await createImageBitmap(file); } catch (_) { bitmap = null; }
+        }
+        if (!bitmap) {
+          objectUrl = URL.createObjectURL(file);
+          image = new Image();
+          await new Promise((resolve, reject) => {
+            image.onload = resolve;
+            image.onerror = () => reject(new Error('This iPhone photo format could not be opened on this device. Please export it as a JPG and try again.'));
+            image.src = objectUrl;
+          });
+        }
+        const width = bitmap ? bitmap.width : image.naturalWidth;
+        const height = bitmap ? bitmap.height : image.naturalHeight;
+        if (!width || !height || width * height > 80_000_000) throw new Error('This photo is too large to convert safely. Please choose a smaller image.');
+        const scale = Math.min(1, 2560 / Math.max(width, height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(width * scale));
+        canvas.height = Math.max(1, Math.round(height * scale));
+        const context = canvas.getContext('2d', { alpha: false });
+        if (!context) throw new Error('Photo conversion is unavailable in this browser.');
+        context.fillStyle = '#ffffff';
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(bitmap || image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.88));
+        if (!blob || blob.size > 10 * 1024 * 1024) throw new Error('The converted photo is still too large. Please choose a smaller photo.');
+        const name = file.name.replace(/\\.(heic|heif)$/i, '') || 'iphone-photo';
+        return new File([blob], name + '.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+      } finally {
+        if (bitmap && typeof bitmap.close === 'function') bitmap.close();
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }
+    }
+
     $('upload-file').addEventListener('click', async () => {
       if (!currentUser || !client) return;
       const input = $('studio-file');
       const files = Array.from(input.files || []);
       if (!files.length) { setStatus(studioStatus, 'Choose one or more photos or PDFs first.', 'error'); return; }
-      const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
-      if (files.length > 8 || files.some(file => !allowed.includes(file.type) || file.size > 10 * 1024 * 1024 || file.size === 0)) {
-        setStatus(studioStatus, 'Please choose up to 8 supported files. Each file must be smaller than 10 MB.', 'error'); return;
-      }
-      const button = $('upload-file'), progress = $('upload-progress'); button.disabled = true;
+      if (files.length > 8) { setStatus(studioStatus, 'Choose up to 8 files at a time.', 'error'); return; }
+      const button = $('upload-file'), progress = $('upload-progress');
+      button.disabled = true;
       let uploaded = 0, failed = 0;
+      const failures = [];
       for (const file of files) {
-        progress.textContent = 'Uploading ' + (uploaded + failed + 1) + ' of ' + files.length + ': ' + file.name;
-        const safeName = file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'upload';
-        const path = 'shared/' + $('asset-category').value + '__' + crypto.randomUUID() + '__' + safeName;
-        const { error } = await client.storage.from('studio-assets').upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false });
-        if (error) failed++; else uploaded++;
+        progress.textContent = 'Preparing ' + (uploaded + failed + 1) + ' of ' + files.length + ': ' + file.name;
+        try {
+          const uploadFile = await prepareStudioUpload(file);
+          progress.textContent = 'Uploading ' + (uploaded + failed + 1) + ' of ' + files.length + ': ' + file.name;
+          const safeName = uploadFile.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'upload';
+          const path = 'shared/' + $('asset-category').value + '__' + crypto.randomUUID() + '__' + safeName;
+          const { error } = await client.storage.from('studio-assets').upload(path, uploadFile, { cacheControl: '3600', contentType: uploadFile.type, upsert: false });
+          if (error) throw new Error('The private upload did not complete.');
+          uploaded++;
+        } catch (error) {
+          failed++;
+          failures.push(file.name + ': ' + (error?.message || 'could not be uploaded'));
+        }
       }
       button.disabled = false; input.value = ''; await loadAssets();
-      progress.textContent = uploaded + ' uploaded privately' + (failed ? ' · ' + failed + ' could not be uploaded' : '') + '. Nothing was published.';
-      setStatus(studioStatus, failed ? 'Some files uploaded, but ' + failed + ' did not. You can try those again.' : 'All selected files were uploaded privately. They have not been added to the public website.', failed ? 'error' : 'success');
+      progress.textContent = uploaded + ' uploaded privately' + (failed ? ' · ' + failed + ' could not be uploaded: ' + failures.slice(0, 2).join(' · ') : '') + '. Nothing was published.';
+      setStatus(studioStatus, failed ? 'Some files could not be uploaded. Check the note beside the photo picker and try those files again.' : 'All selected files were uploaded privately. They have not been added to the public website.', failed ? 'error' : 'success');
     });
 
     $('draft-seo-title').addEventListener('input', updateSeoSnippet);
