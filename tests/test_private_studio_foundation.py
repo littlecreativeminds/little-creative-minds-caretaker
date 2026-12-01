@@ -334,7 +334,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("StrictHostKeyChecking=yes", workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", workflow)
         self.assertIn("put *", workflow)
-        self.assertIn("No remote deletion", workflow)
+        self.assertIn("no remote deletion was performed", workflow.lower())
         self.assertNotIn("delete_remote_files: true", workflow)
         self.assertNotIn("local_path: \"./site/*\"", workflow)
 
