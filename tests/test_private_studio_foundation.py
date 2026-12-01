@@ -428,6 +428,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("draft_revisions: revisions.data || []", self.html)
         self.assertIn("settings: settings.data || null", self.html)
         self.assertIn("URL.createObjectURL(blob)", self.html)
+        self.assertIn("setTimeout(() => URL.revokeObjectURL(url), 1000)", self.html)
         self.assertIn("not a backup of the live website", self.html.lower())
         self.assertIn("does not back up the public website", self.html.lower())
 
