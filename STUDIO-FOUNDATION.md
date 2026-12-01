@@ -101,7 +101,7 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 ## Remaining setup information
 
 - Confirm Supabase Auth signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
-- Run `Deploy to One.com (SFTP)` from GitHub Actions with branch `studio-foundation` and the default dry-run setting first. After the dry run succeeds, run it again with `dry_run` off and `preview_only` on to upload only the Studio shell to `/studio-preview/`, then test the shared sign-in. Do not run a production upload.
+- Run `Deploy to One.com (SFTP)` from GitHub Actions with branch `studio-foundation` and the default dry-run setting first. Before any real preview upload, obtain and verify the SSH host-key line for `ssh.cdix206me.service.one` from a trusted first connection / One.com support and add it as the repository Actions variable `SFTP_KNOWN_HOSTS`. The preview upload enforces strict SSH host-key checking; it will stop if this variable is missing. Then run with `dry_run` off and `preview_only` on to upload only `site/studio/*` to `/studio-preview/`, and test the shared sign-in. Do not run a production upload.
 - Confirm the existing storage buckets and policies before implementing image uploads.
 - Do not create another Auth user or repeat the administrator membership upsert; the shared account and `master_admin` membership are already in place.
 - Do not request or store user passwords in this repository.
