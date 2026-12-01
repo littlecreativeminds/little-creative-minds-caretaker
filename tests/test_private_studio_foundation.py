@@ -404,5 +404,16 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("No browser UPDATE or DELETE policies", self.migration)
         self.assertIn("studio-delete-asset", self.delete_function)
 
+    def test_iphone_heic_photos_are_converted_locally_before_private_upload(self):
+        self.assertIn("image/heic,image/heif", self.html)
+        self.assertIn("async function prepareStudioUpload(file)", self.html)
+        self.assertIn("createImageBitmap(file)", self.html)
+        self.assertIn("canvas.toBlob(resolve, 'image/jpeg', 0.88)", self.html)
+        self.assertIn("new File([blob], name + '.jpg'", self.html)
+        self.assertIn("25 * 1024 * 1024", self.html)
+        self.assertIn("10 * 1024 * 1024", self.html)
+        self.assertIn("HEIC/HEIF iPhone photos", self.html)
+        self.assertIn("Nothing was published.", self.html)
+
 if __name__ == "__main__":
     unittest.main()
