@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.studio-delete-asset]
 verify_jwt = true
+
+[functions.studio-publish-visual-draft]
+verify_jwt = true
