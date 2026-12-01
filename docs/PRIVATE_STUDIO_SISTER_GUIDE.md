@@ -45,8 +45,9 @@ These choices are planning preferences only until a future publishing workflow i
 4. Give the idea a short name.
 5. Describe what you want in ordinary words.
 6. Add any extra instructions, such as keeping an existing button or link unchanged.
-7. Optionally choose a photo from the private library.
-8. Use **Preview my idea** for a simple concept preview. It is not an exact copy of the live website.
+7. Optionally choose a photo from the private library, type a new heading or description, and suggest button wording or photo alt text. The existing button destination is not changed by your draft.
+8. Choose a layout, text style, and photo placement to try different looks.
+9. Use **Preview my idea** for a simple concept preview. It is not an exact copy of the live website.
 
 ### 5. Ask the AI design assistant
 1. Describe your idea first.
