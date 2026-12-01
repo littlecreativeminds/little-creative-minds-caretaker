@@ -71,6 +71,12 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("const allowed = [\"color\", \"backgroundColor\", \"fontSize\", \"textAlign\"]", self.renderer)
         self.assertIn("studio-published-assets", self.renderer)
 
+    def test_section_reordering_preserves_non_section_sibling_positions(self):
+        self.assertIn("const slots = [...parent.children].filter", self.renderer)
+        self.assertIn("const markers = slots.map", self.renderer)
+        self.assertIn("markers[index].replaceWith(child)", self.renderer)
+        self.assertNotIn("parent.append(child)", self.renderer)
+
     def test_only_supported_public_pages_load_visual_renderer(self):
         pages = [
             "index.html", "about.html", "classes.html", "gallery.html",
