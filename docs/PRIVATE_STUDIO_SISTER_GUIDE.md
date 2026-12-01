@@ -28,7 +28,7 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 5. Tap **Upload selected files privately**.
 6. Wait for the result and check the thumbnails. Use the collection filter or search box to find an upload later.
 
-Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. This permanently removes that private upload from Studio storage; it does not change the live website. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
+Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. This permanently removes that private upload from Studio storage; it does not change the live website. Only upload photos you have permission to use and for which required family consent is in place. Do not upload forms, addresses, private family records, or other sensitive information.
 
 ### 3. Choose a creative direction
 1. Open **Creative looks**.
@@ -110,7 +110,7 @@ This guide describes the current foundation and planned workflow. The following 
 - Owner approval, safe publishing, version backups, and tested rollback
 - A practice session with the sister
 
-The real-page preview currently applies only selected heading, introductory wording, homepage button wording (link destination unchanged), and supported image changes; it is not a complete preview of every editable field. Do not treat any preview or saved draft as a published change.
+The real-page preview currently applies selected headings, introductory wording, supported About-page story/mission text, the homepage featured-section heading, homepage button wording (link destination unchanged), gallery captions, and supported image changes; it is not a complete preview of every editable field. Do not treat any preview or saved draft as a published change.
 
 ## Continuity and recovery
 
