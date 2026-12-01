@@ -297,5 +297,12 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("Art Kit checkout", self.ai_function)
         self.assertIn("checkout, orders, prices, and payment processing are protected", self.html)
 
+
+    def test_gallery_caption_draft_text_is_applied_only_in_private_preview(self):
+        self.assertIn("if (copy && fieldTargets.photo && page === 'Project gallery')", self.html)
+        self.assertIn("caption.textContent = copy", self.html)
+        self.assertIn("frame.srcdoc", self.html)
+        self.assertIn("PRIVATE PREVIEW · NOT PUBLISHED", self.html)
+
 if __name__ == "__main__":
     unittest.main()
