@@ -41,9 +41,11 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertRegex(self.page, r'<iframe[^>]*sandbox="allow-same-origin"')
         self.assertNotRegex(self.page, r'<iframe[^>]*sandbox="[^"]*allow-scripts')
 
-    def test_live_activation_is_not_enabled(self):
-        self.assertIn("Live activation and one-tap restoration are intentionally locked", self.page)
-        self.assertIn("nothing here is published", self.page.lower())
+    def test_live_activation_is_guarded_until_production_services_are_available(self):
+        self.assertIn("Live activation and one-tap restoration remain unavailable", self.page)
+        self.assertIn("activation service has not been installed yet", self.page)
+        self.assertIn("activate.disabled=true", self.page)
+        self.assertIn("restore.disabled=true", self.page)
 
     def test_theme_library_is_linked_from_private_studio(self):
         self.assertIn('href="/studio/themes.html">Holiday themes</a>', self.index)
