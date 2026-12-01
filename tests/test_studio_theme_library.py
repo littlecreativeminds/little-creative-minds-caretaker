@@ -23,7 +23,11 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("new-years", ids)
 
     def test_palette_values_are_hex_colors(self):
-        palette_values = re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", self.page)
+        palette_objects = re.findall(r"p:\\{([^}]+)\\}", self.page)
+        self.assertEqual(len(palette_objects), 14)
+        palette_values = []
+        for palette in palette_objects:
+            palette_values.extend(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
         self.assertEqual(len(palette_values), 14 * 8)
         self.assertTrue(all(re.fullmatch(r"#[0-9A-Fa-f]{6}", value) for value in palette_values))
 
