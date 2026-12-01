@@ -24,7 +24,7 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 1. Open **Photo library**.
 2. Choose a collection such as Homepage, Project gallery, Classes, Art Kits, Seasonal designs, or General.
 3. Tap the file picker and choose up to 8 JPG, PNG, WEBP, GIF, or PDF files.
-4. Each file must be 10 MB or smaller.
+4. Each regular file must be 10 MB or smaller. An original HEIC/HEIF photo may be up to 25 MB before it is converted; the converted JPG must be 10 MB or smaller.
 5. Tap **Upload selected files privately**.
 6. Wait for the result and check the thumbnails. Use the collection filter or search box to find an upload later.
 
@@ -92,7 +92,7 @@ The visual editor and publishing system must keep these areas protected. Pricing
 
 ## If something goes wrong
 
-- If an upload fails, check the file type and size and try again once.
+- If an upload fails, check the file type and size and try again once. If an iPhone HEIC photo cannot be opened by the browser, export/share it as a JPG and upload that copy.
 - If the private library is unavailable, the storage setup may not yet be finished. Do not try to upload files to the public website instead.
 - If the AI assistant is unavailable, save the idea privately. Do not paste passwords or API keys into the Studio.
 - If you see anything that looks like a live website change, stop and contact the owner before continuing.
