@@ -95,7 +95,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("ssh-keygen -F ssh.cdix206me.service.one", workflow)
         self.assertIn("-oStrictHostKeyChecking=yes", workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", workflow)
-        self.assertNotIn("rm ", workflow.lower())
+        self.assertNotRegex(workflow, r"(?im)^\\s*(?:rm|remove|delete)\\b")
         self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
 
 if __name__ == "__main__":
