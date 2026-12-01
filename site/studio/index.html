@@ -42,7 +42,7 @@
     .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
     .asset-card{min-width:0;border:1px solid #e4dbe9;border-radius:12px;padding:8px;background:#fff}
     .asset-card img{width:100%;height:92px;object-fit:cover;border-radius:8px}
-    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}
+    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
     .hint{font-size:.88rem;color:#665b70}
     @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
@@ -386,15 +386,32 @@
         if (categoryFilter !== 'all' && category !== categoryFilter) continue;
         if (searchTerm && !file.name.toLowerCase().includes(searchTerm)) continue;
         const filePath = 'shared/' + file.name;
+        const isImage = /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '');
         const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl(filePath, 300);
-        if (photoSelect && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) photoSelect.add(new Option(file.name, filePath));
+        if (photoSelect && isImage) photoSelect.add(new Option(file.name.split('__').slice(2).join('__') || file.name, filePath));
         const card = document.createElement('div'); card.className = 'asset-card';
-        if (!linkError && signed?.signedUrl && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) {
+        if (!linkError && signed?.signedUrl && isImage) {
           const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
-        } else { const label = document.createElement('span'); label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
+        } else { const label = document.createElement('span'); label.className = 'asset-file-icon'; label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
         const categoryLabel = document.createElement('span'); categoryLabel.className = 'pill'; categoryLabel.textContent = category.replace(/-/g, ' '); card.append(categoryLabel);
         const name = document.createElement('small'); name.textContent = file.name.split('__').slice(2).join('__') || file.name; card.append(name);
+        const details = document.createElement('small'); details.className = 'hint'; details.textContent = file.metadata?.size ? (file.metadata.size / 1024 / 1024).toFixed(1) + ' MB' : 'Private file'; card.append(details);
         if (!linkError && signed?.signedUrl) { const link = document.createElement('a'); link.href = signed.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
+        const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn s small-btn asset-remove'; remove.textContent = 'Remove from library'; remove.setAttribute('aria-label', 'Remove ' + file.name + ' from private library');
+        remove.addEventListener('click', async () => {
+          if (!window.confirm('Remove this private file from the Studio library? This cannot be undone here. It will not affect the live website.')) return;
+          remove.disabled = true;
+          const { error: removeError } = await client.storage.from('studio-assets').remove([filePath]);
+          if (removeError) {
+            remove.disabled = false;
+            setStatus(studioStatus, 'That file could not be removed. Please try again after checking the private storage setup.', 'error');
+            return;
+          }
+          if ($('draft-photo').value === filePath) $('draft-photo').value = '';
+          await loadAssets();
+          setStatus(studioStatus, 'The private file was removed from the Studio library. The public website was not changed.', 'success');
+        });
+        card.append(remove);
         list.append(card);
       }
     }
