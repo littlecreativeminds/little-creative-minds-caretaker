@@ -27,6 +27,10 @@ create table if not exists public.public_site_theme_audit (
 alter table public.public_site_theme_state enable row level security;
 alter table public.public_site_theme_audit enable row level security;
 
+-- Theme state is exposed only through the narrow public read RPC and admin write RPC.
+revoke all on table public.public_site_theme_state from public, anon, authenticated;
+revoke all on table public.public_site_theme_audit from public, anon, authenticated;
+
 drop policy if exists "Studio admins can read theme audit" on public.public_site_theme_audit;
 create policy "Studio admins can read theme audit"
   on public.public_site_theme_audit
