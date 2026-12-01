@@ -24,7 +24,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
-        self.assertIn('value="littlecreativemindsllc@gmail.com"', self.html)
+        self.assertIn('value="littlecreativemindsllc@gmail.com" readonly required', self.html)
         self.assertIn("existing shared Studio account", self.html)
         self.assertIn("littlecreativemindsllc@gmail.com", self.plan)
         self.assertNotIn("separate Supabase Auth identity", self.plan)
