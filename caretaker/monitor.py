@@ -1,15 +1,15 @@
 
 import os
-import ssl
 import sys
 from collections import deque
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from urllib.parse import urljoin, urlparse, urldefrag
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from urllib.error import HTTPError
 
 SITE = "https://littlecreativemindsfl.com"
+ALLOWED_HOSTS = {"littlecreativemindsfl.com", "www.littlecreativemindsfl.com"}
 MAX_PAGES = 40
 TIMEOUT = 20
 
@@ -30,24 +30,59 @@ class PageParser(HTMLParser):
             if any(x in rel for x in ("stylesheet", "icon", "preload")):
                 self.assets.append(a["href"])
 
+def is_approved_https_url(url):
+    """Allow only HTTPS URLs on the approved site hosts and standard port."""
+    try:
+        parsed = urlparse(url)
+        return (
+            parsed.scheme.lower() == "https"
+            and (parsed.hostname or "").lower() in ALLOWED_HOSTS
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
+class UnsafeRedirectError(Exception):
+    """Raised before following a redirect outside the approved HTTPS hosts."""
+
+
+class ApprovedDomainRedirectHandler(HTTPRedirectHandler):
+    """Follow redirects only when they remain on the approved HTTPS domain."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_approved_https_url(newurl):
+            raise UnsafeRedirectError(
+                "A redirect to a non-approved host, scheme, or port was blocked."
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def same_site(url):
-    return urlparse(url).netloc.lower() == urlparse(SITE).netloc.lower()
+    return is_approved_https_url(url)
+
 
 def fetch(url):
+    if not is_approved_https_url(url):
+        raise ValueError("URL must be HTTPS on an approved Little Creative Minds host.")
     request = Request(
         url,
         headers={"User-Agent": "LittleCreativeMindsCaretaker/1.0"}
     )
-    with urlopen(
-        request,
-        timeout=TIMEOUT,
-        context=ssl.create_default_context()
-    ) as response:
+    opener = build_opener(ApprovedDomainRedirectHandler())
+    with opener.open(request, timeout=TIMEOUT) as response:
+        final_url = response.geturl()
+        if not is_approved_https_url(final_url):
+            raise UnsafeRedirectError(
+                "The final response URL is outside the approved HTTPS hosts."
+            )
         return (
             response.status,
             response.headers,
             response.read(2000000),
-            response.geturl()
+            final_url
         )
 
 def main():
