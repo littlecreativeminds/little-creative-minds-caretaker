@@ -7,6 +7,7 @@ The Studio theme library is a private preview, draft, and guarded activation wor
 - Uses the existing Supabase Studio session and active administrator membership.
 - Renders selected visual treatments in a sandboxed, non-interactive homepage iframe.
 - Saves selections as private `studio_content_versions` draft records.
+- Lets the sister create her own named custom design, adjust all eight palette colors, choose from a safe decorative-symbol list, preview it, and save it privately. Custom palettes remain preview/draft-only until a separate validated public custom-palette activation path is completed.
 - Adds an audited theme-state table and administrator-only activation RPC in a new migration.
 - Adds a public RPC that exposes only the active theme ID, not Studio settings or customer data.
 - Adds a fail-closed visual-only loader to all public HTML pages. If the setting cannot be read or is not allowlisted, the original everyday appearance remains.
