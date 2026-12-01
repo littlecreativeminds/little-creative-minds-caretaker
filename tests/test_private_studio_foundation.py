@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,12 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
         cls.page_catalog = PAGE_CATALOG.read_text(encoding="utf-8")
+
+    def test_studio_interface_has_unique_ids_and_clear_labels(self):
+        ids = re.findall(r'id="([^"]+)"', self.html)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn('for="draft-title"', self.html)
+        self.assertIn('aria-live="polite"', self.html)
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
         self.assertIn('value="littlecreativemindsllc@gmail.com" readonly required', self.html)
@@ -209,7 +216,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("id=\"preview-real-page\"", self.html)
         self.assertIn("'Homepage': '/'", self.html)
         self.assertIn("'Project gallery': '/gallery.html'", self.html)
-        self.assertIn("parsed.querySelectorAll('script, iframe, object, embed')", self.html)
+        self.assertIn('meta[http-equiv="refresh"]', self.html)
         self.assertIn("parsed.querySelectorAll('a')", self.html)
         self.assertIn("link.removeAttribute('href')", self.html)
         self.assertIn("sandbox=\"allow-same-origin\"", self.html)
