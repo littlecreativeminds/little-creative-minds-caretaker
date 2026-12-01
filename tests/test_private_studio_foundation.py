@@ -82,6 +82,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('id="color-palette"', self.html)
         self.assertIn("creative_direction", self.html)
         self.assertIn("AI design generation", self.html)
+        self.assertIn("functions.invoke('studio-design-assistant'", self.html)
+        self.assertIn("Your live website is not being changed.", self.html)
 
     def test_ai_assistant_requires_authenticated_active_studio_membership(self):
         self.assertIn("/auth/v1/user", self.ai_function)
@@ -93,7 +95,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
 
     def test_ai_assistant_returns_proposals_only_and_protects_business_flows(self):
         self.assertIn("saved: false, published: false", self.ai_function)
-        self.assertIn("Never return HTML, CSS, JavaScript, SQL", self.ai_function)
+        self.assertIn("Do not return HTML, CSS, JavaScript, SQL", self.ai_function)
         self.assertIn("class registration", self.ai_function)
         self.assertIn("Art Kit checkout", self.ai_function)
         self.assertIn("parent signatures", self.ai_function)
