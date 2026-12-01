@@ -15,6 +15,7 @@ DELETE_ASSET_FUNCTION = ROOT / "supabase" / "functions" / "studio-delete-asset" 
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
 PAGE_CATALOG = ROOT / "docs" / "PRIVATE_STUDIO_PAGE_CATALOG.md"
+OWNER_CHECKLIST = ROOT / "docs" / "PRIVATE_STUDIO_OWNER_GO_LIVE_CHECKLIST.md"
 
 class PrivateStudioFoundationTests(unittest.TestCase):
     @classmethod
@@ -30,6 +31,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
         cls.page_catalog = PAGE_CATALOG.read_text(encoding="utf-8")
+        cls.owner_checklist = OWNER_CHECKLIST.read_text(encoding="utf-8")
 
     def test_studio_interface_has_unique_ids_and_clear_labels(self):
         ids = re.findall(r'id="([^"]+)"', self.html)
@@ -431,6 +433,16 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("setTimeout(() => URL.revokeObjectURL(url), 1000)", self.html)
         self.assertIn("not a backup of the live website", self.html.lower())
         self.assertIn("does not back up the public website", self.html.lower())
+
+
+    def test_owner_go_live_checklist_preserves_existing_account_and_requires_approval(self):
+        self.assertIn("littlecreativemindsllc@gmail.com", self.owner_checklist)
+        self.assertIn("master_admin", self.owner_checklist)
+        self.assertIn("explicit owner approval", self.owner_checklist)
+        self.assertIn("GEMINI_API_KEY", self.owner_checklist)
+        self.assertIn("SFTP_KNOWN_HOSTS", self.owner_checklist)
+        self.assertIn("does not yet publish", self.owner_checklist)
+        self.assertIn("Never paste passwords", self.owner_checklist)
 
 if __name__ == "__main__":
     unittest.main()
