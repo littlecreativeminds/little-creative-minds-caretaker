@@ -1,0 +1,35 @@
+name: Private Studio TypeScript checks
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/functions/studio-design-assistant/**"
+      - "supabase/config.toml"
+      - ".github/workflows/studio-typecheck.yml"
+  push:
+    branches: ["studio/private-family-workspace"]
+    paths:
+      - "supabase/functions/studio-design-assistant/**"
+      - "supabase/config.toml"
+      - ".github/workflows/studio-typecheck.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: studio-typecheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check the private AI function
+        run: deno check supabase/functions/studio-design-assistant/index.ts
