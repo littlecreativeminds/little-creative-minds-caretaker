@@ -55,6 +55,9 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("public.is_studio_admin()", self.migration)
         self.assertIn("studio_settings_seasonal_theme_check", self.migration)
         self.assertIn("back-to-school", self.migration)
+        self.assertIn("studio_ai_rate_limits", self.migration)
+        self.assertIn("consume_studio_ai_rate_limit", self.migration)
+        self.assertIn("enable row level security", self.migration.lower())
 
     def test_storage_access_requires_active_studio_membership(self):
         self.assertIn("public.is_studio_admin()", self.migration)
@@ -93,6 +96,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('membership.is_active !== true', self.ai_function)
         self.assertIn('["master_admin", "editor"]', self.ai_function)
         self.assertIn("GEMINI_API_KEY", self.ai_function)
+        self.assertIn("consume_studio_ai_rate_limit", self.ai_function)
+        self.assertIn("p_max_requests: 8", self.ai_function)
         self.assertIn("[functions.studio-design-assistant]", self.supabase_config)
         self.assertIn("verify_jwt = true", self.supabase_config)
         self.assertNotIn("service_role", self.ai_function.lower())
