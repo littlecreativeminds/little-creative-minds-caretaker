@@ -6,7 +6,6 @@ on:
     paths:
       - "supabase/functions/studio-design-assistant/**"
       - "supabase/functions/studio-delete-asset/**"
-      - "supabase/functions/studio-delete-asset/**"
       - "supabase/config.toml"
       - "site/studio/index.html"
       - ".github/workflows/studio-typecheck.yml"
