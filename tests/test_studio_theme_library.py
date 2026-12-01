@@ -86,5 +86,17 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("public_site_theme_audit", self.page)
         self.assertIn("Recent live theme changes", self.page)
 
+
+    def test_seasonal_deploy_workflow_is_manual_dry_run_and_host_verified(self):
+        workflow = (ROOT / ".github" / "workflows" / "seasonal-theme-deploy.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("default: true", workflow)
+        self.assertIn("confirm_database_migration_applied", workflow)
+        self.assertIn("ssh-keygen -F ssh.cdix206me.service.one", workflow)
+        self.assertIn("-oStrictHostKeyChecking=yes", workflow)
+        self.assertIn("SFTP_KNOWN_HOSTS", workflow)
+        self.assertNotIn("rm ", workflow.lower())
+        self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
+
 if __name__ == "__main__":
     unittest.main()
