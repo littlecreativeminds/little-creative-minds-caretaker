@@ -407,6 +407,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
     def test_iphone_heic_photos_are_converted_locally_before_private_upload(self):
         self.assertIn("image/heic,image/heif", self.html)
         self.assertIn("async function prepareStudioUpload(file)", self.html)
+        self.assertIn(r"const isHeic = /\\.(heic|heif)$/i", self.html)
+        self.assertIn(r"file.name.replace(/\\.(heic|heif)$/i", self.html)
         self.assertIn("createImageBitmap(file)", self.html)
         self.assertIn("canvas.toBlob(resolve, 'image/jpeg', 0.88)", self.html)
         self.assertIn("new File([blob], name + '.jpg'", self.html)
