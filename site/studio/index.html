@@ -310,7 +310,8 @@
         $('ai-summary').textContent = currentProposal.summary || '';
         $('ai-headline').textContent = currentProposal.headline || '';
         $('ai-copy').textContent = currentProposal.suggested_copy || '';
-        $('ai-seo-title').textContent = currentProposal.seo_title || 'No title suggested';\n        $('ai-seo-description').textContent = currentProposal.seo_description || 'No description suggested';
+        $('ai-seo-title').textContent = currentProposal.seo_title || 'No title suggested';
+        $('ai-seo-description').textContent = currentProposal.seo_description || 'No description suggested';
         $('ai-visual').textContent = currentProposal.visual_direction || '';
         $('ai-photos').textContent = currentProposal.photo_guidance || '';
         $('ai-accessibility').textContent = currentProposal.accessibility_notes || '';
@@ -336,7 +337,10 @@
       $('draft-headline').value = '';
       $('draft-copy').value = '';
       $('draft-button-label').value = '';
-      $('draft-alt-text').value = '';\n      $('draft-seo-title').value = '';\n      $('draft-seo-description').value = '';\n      updateSeoSnippet();
+      $('draft-alt-text').value = '';
+      $('draft-seo-title').value = '';
+      $('draft-seo-description').value = '';
+      updateSeoSnippet();
       $('design-layout').value = 'card';
       $('design-font').value = 'rounded';
       $('photo-placement').value = 'top';
