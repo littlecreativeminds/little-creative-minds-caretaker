@@ -421,5 +421,15 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("HEIC/HEIF iPhone photos", self.html)
         self.assertIn("Nothing was published.", self.html)
 
+    def test_studio_backup_exports_drafts_revisions_and_settings_without_claiming_live_site_backup(self):
+        self.assertIn('id="export-studio-backup"', self.html)
+        self.assertIn("format: 'little-creative-minds-studio-backup'", self.html)
+        self.assertIn("drafts_and_versions: versions.data || []", self.html)
+        self.assertIn("draft_revisions: revisions.data || []", self.html)
+        self.assertIn("settings: settings.data || null", self.html)
+        self.assertIn("URL.createObjectURL(blob)", self.html)
+        self.assertIn("not a backup of the live website", self.html.lower())
+        self.assertIn("does not back up the public website", self.html.lower())
+
 if __name__ == "__main__":
     unittest.main()
