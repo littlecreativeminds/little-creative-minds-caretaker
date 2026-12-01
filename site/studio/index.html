@@ -22,6 +22,7 @@
     .status.success{background:#edf8f4;border:1px solid #80c6ba}
     .field{margin:16px 0}
     .field input,.field select{min-height:48px}
+    .field textarea{width:100%;min-height:112px;resize:vertical}
     .studio-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:20px}
     .studio-tile{border:1px solid rgba(179,145,199,.4);border-radius:18px;padding:18px;background:#fff}
     .studio-tile h2{font-size:1.15rem;margin-bottom:8px}
@@ -82,9 +83,20 @@
           <button id="save-theme" class="btn p small-btn" type="button">Save preference</button>
         </article>
         <article class="studio-tile">
-          <h2>Website editing</h2>
-          <p class="muted">The guided editor, photo placement, AI design assistant, preview and publishing controls are planned next. Your live website is not changed from this workspace yet.</p>
-          <span class="muted"><small>Coming in the next build stage</small></span>
+          <h2>Plan a website change</h2>
+          <p class="muted">Describe an idea and save it as a private draft request. This does not edit or publish the public website.</p>
+          <form id="draft-form">
+            <div class="field">
+              <label for="draft-title">Draft title</label>
+              <input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: Refresh the homepage banner" required>
+            </div>
+            <div class="field">
+              <label for="draft-request">What would you like to change?</label>
+              <textarea id="draft-request" name="request" maxlength="2000" rows="4" placeholder="Describe the page, section, and result you want…" required></textarea>
+            </div>
+            <button id="save-draft" class="btn p small-btn" type="submit">Save private draft</button>
+          </form>
+          <p class="muted"><small>AI editing, photo placement, live preview and publishing are not enabled yet.</small></p>
         </article>
         <article class="studio-tile">
           <h2>Change history</h2>
@@ -204,6 +216,34 @@
         return;
       }
       await authorizeSession(data.session);
+    });
+
+    $('draft-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!currentUser || !client) return;
+      const title = $('draft-title').value.trim();
+      const request = $('draft-request').value.trim();
+      if (!title || request.length < 5) {
+        setStatus(studioStatus, 'Add a title and a little more detail before saving.', 'error');
+        return;
+      }
+      const button = $('save-draft');
+      button.disabled = true;
+      const { error } = await client.from('studio_content_versions').insert({
+        created_by: currentUser.id,
+        title,
+        status: 'draft',
+        change_payload: { schema_version: 1, kind: 'design_request', request },
+        preview_snapshot: {}
+      });
+      button.disabled = false;
+      if (error) {
+        setStatus(studioStatus, 'Could not save this draft. Please try again.', 'error');
+        return;
+      }
+      $('draft-form').reset();
+      await loadWorkspace();
+      setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
     });
 
     $('logout-button').addEventListener('click', async () => {
