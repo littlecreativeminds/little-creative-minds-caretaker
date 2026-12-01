@@ -329,6 +329,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("site/studio/index.html", workflow)
         self.assertIn("REMOTE_STUDIO_DIR=", workflow)
         self.assertIn("/studio/", workflow)
+        self.assertIn("          fi", workflow)
+        self.assertNotIn("          fic", workflow)
         self.assertIn("StrictHostKeyChecking=yes", workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", workflow)
         self.assertIn("put *", workflow)
