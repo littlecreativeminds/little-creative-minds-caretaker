@@ -24,6 +24,36 @@ function respond(body: Record<string, unknown>, status: number, origin: string |
   return new Response(JSON.stringify(body), { status, headers });
 }
 
+async function readLimitedBody(req: Request, maxBytes: number): Promise<string | null> {
+  const declaredLength = Number(req.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) return null;
+  if (!req.body) return "";
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const body = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(body);
+}
+
 function safeText(value: unknown, max: number): string {
   return typeof value === "string" ? value.trim().slice(0, max) : "";
 }
@@ -104,8 +134,8 @@ Deno.serve(async (req: Request) => {
 
   let payload: Record<string, unknown>;
   try {
-    const raw = await req.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) return respond({ error: "Your request is too long." }, 413, origin);
+    const raw = await readLimitedBody(req, MAX_BODY_BYTES);
+    if (raw === null) return respond({ error: "Your request is too long." }, 413, origin);
     payload = JSON.parse(raw);
   } catch {
     return respond({ error: "The request could not be read. Please try again." }, 400, origin);
