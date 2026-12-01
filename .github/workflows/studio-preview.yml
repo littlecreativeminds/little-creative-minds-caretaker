@@ -38,10 +38,12 @@ jobs:
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
           test -n "$SFTP_REMOTE_DIR" || { echo "::error::Missing Actions variable SFTP_REMOTE_DIR."; exit 1; }
+          test -n "$SFTP_KNOWN_HOSTS" || { echo "::error::Missing Actions variable SFTP_KNOWN_HOSTS."; exit 1; }
           case "$SFTP_REMOTE_DIR" in
             /customers/6/7/2/cdix206me/webroots/*) ;;
             *) echo "::error::SFTP_REMOTE_DIR is outside the expected One.com webroots path."; exit 1 ;;
@@ -54,11 +56,16 @@ jobs:
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
         run: |
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y sshpass
+          : "${SFTP_KNOWN_HOSTS:?Missing repository variable SFTP_KNOWN_HOSTS. Add the verified One.com SSH host-key line before preview upload.}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
           printf '%s\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
-          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=no -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
           echo "Studio preview files uploaded to the isolated studio-preview folder. No production-root upload or remote deletion was performed."
