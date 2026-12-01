@@ -195,7 +195,7 @@ begin
       if jsonb_typeof(v_change->'value') is distinct from 'object' then
         raise exception 'Section rearrangement must be an object' using errcode = '22023';
       end if;
-      if coalesce(v_change->'value'->>'parent','') !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
+      if coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
          or jsonb_typeof(v_change->'value'->'children') is distinct from 'array' then
         raise exception 'Section rearrangement references are invalid' using errcode = '22023';
       end if;
@@ -205,7 +205,7 @@ begin
       if exists (
         select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
         where jsonb_typeof(child.value) <> 'string'
-          or child.value #>> '{}' !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
+          or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
       ) then
         raise exception 'Section rearrangement child references are invalid' using errcode = '22023';
       end if;
