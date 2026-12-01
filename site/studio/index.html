@@ -31,6 +31,20 @@
     .hidden{display:none!important}
     .history{padding-left:18px}
     .history li{margin:8px 0}
+    .studio-nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+    .studio-nav a{padding:9px 13px;border:1px solid #ddcde8;border-radius:999px;color:#4c3c59;text-decoration:none;background:#fff}
+    .studio-tile.wide{grid-column:1/-1}
+    .field input,.field select,.field textarea{box-sizing:border-box;width:100%;border:1px solid #d8cddd;border-radius:10px;padding:11px;background:#fff}
+    .field label{display:block;font-weight:600;margin-bottom:7px}
+    .palette{display:flex;gap:9px;flex-wrap:wrap}
+    .swatch{width:38px;height:38px;border:3px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #b9aabe;cursor:pointer}
+    .swatch[aria-pressed=true]{box-shadow:0 0 0 3px #5e4770}
+    .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
+    .asset-card{min-width:0;border:1px solid #e4dbe9;border-radius:12px;padding:8px;background:#fff}
+    .asset-card img{width:100%;height:92px;object-fit:cover;border-radius:8px}
+    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}
+    .hint{font-size:.88rem;color:#665b70}
+    @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
     @media(max-width:520px){.studio-wrap{width:min(100% - 20px,900px);padding-top:16px}.studio-brand img{width:46px;height:46px}}
   </style>
@@ -67,49 +81,37 @@
         <button id="logout-button" class="btn s small-btn" type="button">Sign out</button>
       </div>
       <div id="studio-status" class="status" role="status" aria-live="polite">Loading your private workspace…</div>
+      <nav class="studio-nav" aria-label="Studio sections"><a href="#creative-planner">Create a change</a><a href="#photo-library">Photo library</a><a href="#seasonal-design">Creative looks</a><a href="#change-history">Saved ideas</a></nav>
       <div class="studio-grid">
-        <article class="studio-tile">
-          <h2>Seasonal look</h2>
-          <p class="muted">Choose a theme preference for the future visual editor. Saving here does not change the public website.</p>
-          <label for="seasonal-theme">Theme preference</label>
-          <select id="seasonal-theme">
-            <option value="none">No seasonal decorations</option>
-            <option value="christmas">Christmas</option>
-            <option value="halloween">Halloween</option>
-            <option value="fourth-of-july">Fourth of July</option>
-            <option value="valentines-day">Valentine’s Day</option>
-            <option value="custom">Custom (future editor)</option>
-          </select>
-          <button id="save-theme" class="btn p small-btn" type="button">Save preference</button>
-        </article>
-        <article class="studio-tile">
-          <h2>Plan a website change</h2>
-          <p class="muted">Describe an idea and save it as a private draft request. This does not edit or publish the public website.</p>
-          <form id="draft-form">
-            <div class="field">
-              <label for="draft-title">Draft title</label>
-              <input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: Refresh the homepage banner" required>
-            </div>
-            <div class="field">
-              <label for="draft-request">What would you like to change?</label>
-              <textarea id="draft-request" name="request" maxlength="2000" rows="4" placeholder="Describe the page, section, and result you want…" required></textarea>
-            </div>
-            <button id="save-draft" class="btn p small-btn" type="submit">Save private draft</button>
-          </form>
-          <p class="muted"><small>AI editing, photo placement, live preview and publishing are not enabled yet.</small></p>
-        </article>
-        <article class="studio-tile">
-          <h2>File library</h2>
-          <p class="muted">Upload photos and documents to your private Studio library. Files are not published to the website by uploading them.</p>
-          <div class="field">
-            <label for="studio-file">Choose a photo or PDF (maximum 10 MB)</label>
-            <input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf">
-          </div>
-          <button id="upload-file" class="btn p small-btn" type="button">Upload privately</button>
-          <ul id="asset-list" class="history"><li>Private files will appear here.</li></ul>
-        </article>
-        <article class="studio-tile">
-          <h2>Change history</h2>
+        <article class="studio-tile" id="seasonal-design">
+          <h2>Creative looks & seasonal ideas</h2><p class="muted">Choose a design direction. Saving it will not change the live website.</p>
+          <div class="field"><label for="seasonal-theme">Season or occasion</label><select id="seasonal-theme">
+            <option value="none">Everyday / year-round</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="back-to-school">Back to school</option><option value="fall">Fall</option><option value="halloween">Halloween</option><option value="thanksgiving">Thanksgiving</option><option value="christmas">Christmas</option><option value="valentines-day">Valentine’s Day</option><option value="fourth-of-july">Fourth of July</option><option value="custom">My own idea</option></select></div>
+          <div class="field"><label>Color direction</label><div class="palette" id="color-palette">
+            <button class="swatch" type="button" data-color="soft-pastels" aria-label="Soft pastels" aria-pressed="true" style="background:linear-gradient(135deg,#f7b7c8 50%,#a9d8cf 50%)"></button>
+            <button class="swatch" type="button" data-color="bright-playful" aria-label="Bright and playful" aria-pressed="false" style="background:linear-gradient(135deg,#ffcf56 50%,#f58aa6 50%)"></button>
+            <button class="swatch" type="button" data-color="calm-nature" aria-label="Calm nature" aria-pressed="false" style="background:linear-gradient(135deg,#9bc8a5 50%,#d9c9a4 50%)"></button>
+            <button class="swatch" type="button" data-color="ocean" aria-label="Ocean" aria-pressed="false" style="background:linear-gradient(135deg,#7bc5d4 50%,#a6b5e8 50%)"></button>
+            <button class="swatch" type="button" data-color="warm-cozy" aria-label="Warm and cozy" aria-pressed="false" style="background:linear-gradient(135deg,#d99b72 50%,#e8c98c 50%)"></button></div><p id="selected-color" class="hint">Selected: soft pastels</p></div>
+          <div class="field"><label for="design-mood">Overall feeling</label><select id="design-mood"><option value="fun and playful">Fun and playful</option><option value="soft and welcoming">Soft and welcoming</option><option value="bright and energetic">Bright and energetic</option><option value="calm and natural">Calm and natural</option><option value="elegant and simple">Elegant and simple</option></select></div>
+          <button id="save-theme" class="btn p small-btn" type="button">Save my creative direction</button><p class="hint">Explore ideas safely; nothing is published.</p></article>
+        <article class="studio-tile wide" id="creative-planner">
+          <h2>What would you like to create?</h2><p class="muted">Explain your idea in everyday language. Save it privately for the visual editor build.</p>
+          <form id="draft-form"><div class="studio-grid">
+            <div class="field"><label for="draft-page">Which part of the website?</label><select id="draft-page"><option>Homepage</option><option>About us</option><option>Classes and programs</option><option>Class schedule</option><option>Photo gallery</option><option>Art Kits</option><option>FAQs</option><option>Contact page</option><option>Announcement or banner</option><option>Other</option></select></div>
+            <div class="field"><label for="draft-kind">What would you like to do?</label><select id="draft-kind"><option>Refresh the design</option><option>Replace or add photos</option><option>Update wording</option><option>Add a seasonal feature</option><option>Create an announcement</option><option>Rearrange sections</option><option>Improve mobile appearance</option><option>Make it easier to read and use</option></select></div></div>
+            <div class="field"><label for="draft-title">Give your idea a name</label><input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: New spring homepage" required></div>
+            <div class="field"><label for="draft-request">Describe what you have in mind</label><textarea id="draft-request" name="request" maxlength="2000" rows="5" placeholder="What should it look like? What should it say? Which photo should be used?" required></textarea></div>
+            <div class="field"><label for="draft-notes">Anything else to keep in mind? (optional)</label><textarea id="draft-notes" rows="2" maxlength="800" placeholder="For example: keep class registration buttons exactly as they are."></textarea></div>
+            <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button></form>
+          <p class="hint">The guided idea builder is ready. Secure AI design generation and direct visual page editing are still being built; this form does not pretend to generate AI designs yet.</p></article>
+        <article class="studio-tile wide" id="photo-library">
+          <h2>Your private photo & file library</h2><p class="muted">Upload several photos at once, see previews, and keep them ready for future page designs. Uploading never publishes a photo.</p>
+          <div class="field"><label for="studio-file">Choose photos or PDFs (up to 8 files, 10 MB each)</label><input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple></div>
+          <button id="upload-file" class="btn p small-btn" type="button">Upload selected files privately</button>
+          <p id="upload-progress" class="hint" aria-live="polite">JPG, PNG, WEBP, GIF and PDF are supported. Private files only.</p><div id="asset-list" class="asset-grid"><p class="hint">Your private files will appear here.</p></div></article>
+        <article class="studio-tile wide" id="change-history">
+          <h2>Saved ideas & change history</h2>
           <p class="muted">Drafts and approved versions will appear here as editing tools are added.</p>
           <ul id="version-list" class="history"><li>No saved versions yet.</li></ul>
         </article>
@@ -128,6 +130,7 @@
     const studioStatus = $('studio-status');
     let client = null;
     let currentUser = null;
+    let selectedColor = 'soft-pastels';
 
     function setStatus(node, message, kind) {
       node.textContent = message;
@@ -140,7 +143,7 @@
     }
     function showStudio(user, membership) {
       currentUser = user;
-      $('signed-in-as').textContent = membership.email + ' · ' + membership.role.replace('_',' ');
+      $('signed-in-as').textContent = 'Signed in securely · ' + membership.role.replace('_',' ');
       loginPanel.classList.add('hidden');
       studioPanel.classList.remove('hidden');
     }
@@ -174,7 +177,9 @@
       if (settingsResult.error) {
         setStatus(studioStatus, 'Your account is signed in, but Studio settings are not available yet. Please finish the database setup.', 'error');
       } else {
-        $('seasonal-theme').value = settingsResult.data?.seasonal_theme || 'none';
+        const savedTheme = settingsResult.data?.seasonal_theme || 'none';
+        const validThemes = Array.from($('seasonal-theme').options).map(option => option.value);
+        $('seasonal-theme').value = validThemes.includes(savedTheme) ? savedTheme : 'none';
         setStatus(studioStatus, 'You are signed in. This is the private development workspace; public website changes are not enabled yet.', 'success');
       }
       const list = $('version-list');
@@ -214,20 +219,14 @@
       }
       for (const file of data) {
         if (!file.name || file.name.startsWith('.')) continue;
-        const li = document.createElement('li');
-        const { data: signed, error: linkError } = await client.storage
-          .from('studio-assets').createSignedUrl('shared/' + file.name, 300);
-        if (!linkError && signed?.signedUrl) {
-          const link = document.createElement('a');
-          link.href = signed.signedUrl;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          link.textContent = file.name;
-          li.append(link);
-        } else {
-          li.textContent = file.name;
-        }
-        list.append(li);
+        const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl('shared/' + file.name, 300);
+        const card = document.createElement('div'); card.className = 'asset-card';
+        if (!linkError && signed?.signedUrl && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) {
+          const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
+        } else { const label = document.createElement('span'); label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
+        const name = document.createElement('small'); name.textContent = file.name; card.append(name);
+        if (!linkError && signed?.signedUrl) { const link = document.createElement('a'); link.href = signed.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
+        list.append(card);
       }
     }
 
@@ -282,7 +281,7 @@
         created_by: currentUser.id,
         title,
         status: 'draft',
-        change_payload: { schema_version: 1, kind: 'design_request', request },
+        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value } },
         preview_snapshot: {}
       });
       button.disabled = false;
@@ -291,6 +290,7 @@
         return;
       }
       $('draft-form').reset();
+      $('draft-page').selectedIndex = 0; $('draft-kind').selectedIndex = 0; $('draft-notes').value = '';
       await loadWorkspace();
       setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
     });
@@ -298,33 +298,31 @@
     $('upload-file').addEventListener('click', async () => {
       if (!currentUser || !client) return;
       const input = $('studio-file');
-      const file = input.files?.[0];
-      if (!file) {
-        setStatus(studioStatus, 'Choose a photo or PDF first.', 'error');
-        return;
-      }
+      const files = Array.from(input.files || []);
+      if (!files.length) { setStatus(studioStatus, 'Choose one or more photos or PDFs first.', 'error'); return; }
       const allowed = ['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
-      if (!allowed.includes(file.type) || file.size > 10 * 1024 * 1024) {
-        setStatus(studioStatus, 'That file type is not supported or the file is larger than 10 MB.', 'error');
-        return;
+      if (files.length > 8 || files.some(file => !allowed.includes(file.type) || file.size > 10 * 1024 * 1024 || file.size === 0)) {
+        setStatus(studioStatus, 'Please choose up to 8 supported files. Each file must be smaller than 10 MB.', 'error'); return;
       }
-      const button = $('upload-file');
-      button.disabled = true;
-      const safeName = file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'upload';
-      const path = 'shared/' + crypto.randomUUID() + '-' + safeName;
-      const { error } = await client.storage.from('studio-assets').upload(path, file, {
-        cacheControl: '3600',
-        contentType: file.type,
-        upsert: false
-      });
-      button.disabled = false;
-      if (error) {
-        setStatus(studioStatus, 'The file could not be uploaded. Check that the private file library migration has been applied.', 'error');
-        return;
+      const button = $('upload-file'), progress = $('upload-progress'); button.disabled = true;
+      let uploaded = 0, failed = 0;
+      for (const file of files) {
+        progress.textContent = 'Uploading ' + (uploaded + failed + 1) + ' of ' + files.length + ': ' + file.name;
+        const safeName = file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'upload';
+        const path = 'shared/' + crypto.randomUUID() + '-' + safeName;
+        const { error } = await client.storage.from('studio-assets').upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false });
+        if (error) failed++; else uploaded++;
       }
-      input.value = '';
-      await loadAssets();
-      setStatus(studioStatus, 'File uploaded privately. It has not been added to the public website.', 'success');
+      button.disabled = false; input.value = ''; await loadAssets();
+      progress.textContent = uploaded + ' uploaded privately' + (failed ? ' · ' + failed + ' could not be uploaded' : '') + '. Nothing was published.';
+      setStatus(studioStatus, failed ? 'Some files uploaded, but ' + failed + ' did not. You can try those again.' : 'All selected files were uploaded privately. They have not been added to the public website.', failed ? 'error' : 'success');
+    });
+
+    $('color-palette').addEventListener('click', (event) => {
+      const swatch = event.target.closest('button[data-color]'); if (!swatch) return;
+      selectedColor = swatch.dataset.color;
+      $('color-palette').querySelectorAll('button[data-color]').forEach(button => button.setAttribute('aria-pressed', String(button === swatch)));
+      $('selected-color').textContent = 'Selected: ' + selectedColor.replace(/-/g, ' ');
     });
 
     $('logout-button').addEventListener('click', async () => {
