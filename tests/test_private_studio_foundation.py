@@ -10,6 +10,7 @@ DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 STUDIO_DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "studio-deploy.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
+DELETE_ASSET_FUNCTION = ROOT / "supabase" / "functions" / "studio-delete-asset" / "index.ts"
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
 PAGE_CATALOG = ROOT / "docs" / "PRIVATE_STUDIO_PAGE_CATALOG.md"
@@ -352,6 +353,27 @@ class PrivateStudioFoundationTests(unittest.TestCase):
             self.assertIn("A-Za-z0-9._/-", workflow)
             self.assertIn('"/../"', workflow)
             self.assertIn('*/..', workflow)
+
+
+    def test_private_asset_delete_function_authenticates_and_checks_membership(self):
+        self.assertIn("/auth/v1/user", self.delete_asset_function)
+        self.assertIn("/rest/v1/studio_admins?", self.delete_asset_function)
+        self.assertIn('["master_admin", "editor"]', self.delete_asset_function)
+        self.assertIn("membership.is_active !== true", self.delete_asset_function)
+
+    def test_private_asset_delete_function_limits_paths_and_protects_saved_drafts(self):
+        self.assertIn("/^shared\\/[a-z0-9._-]+$/i", self.delete_asset_function)
+        self.assertIn('path.includes("..")', self.delete_asset_function)
+        self.assertIn('"studio_content_versions"', self.delete_asset_function)
+        self.assertIn('"studio_draft_revisions"', self.delete_asset_function)
+        self.assertIn("This photo is still used in a saved draft or backup", self.delete_asset_function)
+
+    def test_private_asset_delete_uses_server_secret_and_never_publishes(self):
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", self.delete_asset_function)
+        self.assertIn('method: "DELETE"', self.delete_asset_function)
+        self.assertIn('"/storage/v1/object/studio-assets/"', self.delete_asset_function)
+        self.assertIn("published: false", self.delete_asset_function)
+        self.assertNotIn("public: true", self.delete_asset_function)
 
 if __name__ == "__main__":
     unittest.main()
