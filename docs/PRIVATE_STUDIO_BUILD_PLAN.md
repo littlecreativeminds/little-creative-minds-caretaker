@@ -79,9 +79,11 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Run a practice exercise with the sister before considering the Studio ready.
 
 ## Current implementation on this branch
+- Added `docs/PRIVATE_STUDIO_SISTER_GUIDE.md`, a plain-language guide covering sign-in, uploads, creative ideas, AI proposals, protected website features, limitations, and continuity/recovery.
 - Existing shared email is prefilled and unchanged.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails and temporary signed links.
 - Guided creative request builder captures target page, change type, notes, seasonal direction, color palette, and mood.
+- Private concept preview supports optional photo selection and clearly states that it is not an exact live-page preview.
 - Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
