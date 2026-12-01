@@ -86,7 +86,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Existing shared email is prefilled and unchanged; a built-in recovery flow sends a reset link to the existing shared inbox and updates the shared password for both people.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails, five-minute signed links, collection labels, filtering, and search.
 - Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection.
-- Page choices cover homepage, about, classes page content, gallery, Art Kits information, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
+- Page choices cover homepage, about, classes page content, gallery, homepage Art Kit promotional copy (owner review; checkout protected), FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
 - Saved drafts can be reopened, edited, and updated without creating duplicate draft records.
 - Before a saved draft is updated, the previous title and structured payload are copied to an immutable revision table. The Studio can restore one of the last ten saved snapshots; the current state is backed up before restoration is saved.
