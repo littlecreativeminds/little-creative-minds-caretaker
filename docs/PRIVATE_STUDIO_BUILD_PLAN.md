@@ -62,6 +62,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 ### M4 — AI assistant
 - An authenticated `studio-design-assistant` Edge Function validates the Supabase user and active Studio membership before calling Gemini.
 - The function returns a bounded, structured design proposal and never writes website content.
+- Private asset deletion is a separate authenticated Edge Function; the browser cannot directly delete Storage objects.
 - It requires `GEMINI_API_KEY` to be configured as a Supabase Edge Function secret; the existing GitHub Actions secret is not automatically shared.
 - Plain-language requests translated into a strict structured schema.
 - Assistant explains proposed changes, affected page/section, and risks in everyday language.
