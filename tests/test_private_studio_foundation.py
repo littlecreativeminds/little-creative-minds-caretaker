@@ -341,7 +341,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("signedUrls.set(item.path, item.signedUrl)", self.html)
         self.assertIn("const signedUrl = signedUrls.get(filePath)", self.html)
         self.assertNotIn("createSignedUrl(filePath, 300)", self.html)
-        self.assertIn("const isImage = /^image\\\\/(jpeg|png|webp|gif)$/i", self.html)
+        self.assertIn(r"const isImage = /^image\/(jpeg|png|webp|gif)$/i", self.html)
 
 
     def test_all_one_com_deploy_workflows_reject_unsafe_remote_paths(self):
