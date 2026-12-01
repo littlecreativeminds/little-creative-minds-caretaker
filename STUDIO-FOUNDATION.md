@@ -18,7 +18,7 @@ A user should be able to describe a desired change in plain language, upload ima
 - The shared account will have master-administrator permissions so either authorized person can continue managing the Studio if the other is unavailable.
 - Because both people use the same account, the system cannot reliably distinguish which person performed an action. Audit records will identify the shared account, not an individual. Separate permissions and individual attribution would require separate sign-in identities.
 - Email address is a configuration reference only. No password or authentication secret belongs in GitHub.
-- No Supabase Auth user has been created or invited yet.
+- The existing Supabase Auth account `littlecreativemindsllc@gmail.com` is being reused as the shared Studio identity; no duplicate account is needed.
 
 ## Confirmed repository facts
 
@@ -87,7 +87,10 @@ A user should be able to describe a desired change in plain language, upload ima
 - Added `site/studio/index.html`, a mobile-friendly sign-in shell using the existing public Supabase client configuration. It has no public sign-up, checks the signed-in user against `studio_admins`, and shows only private settings/version metadata after authorization.
 - The initial shell can save a seasonal preference to the private database, but explicitly does not apply that preference to the public website.
 - Enabled RLS on all new Studio tables. Membership rows cannot be created or modified by browser clients. Draft creation/editing is limited to authorized Studio members; published versions are immutable to browser clients.
-- The migration has NOT been applied to Supabase. No Studio Auth user has been created. No bucket or existing production policy was changed.
+- The user confirmed that the migration was successfully applied in Supabase.
+- The existing Auth user `littlecreativemindsllc@gmail.com` was reused; the user confirmed the account exists.
+- The user ran the administrator membership upsert and verified the row: role `master_admin`, `is_active = true`, and the email-confirmation timestamp is present.
+- No bucket or existing production policy was changed.
 
 ## First implementation decision
 
@@ -95,8 +98,8 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 
 ## Remaining setup information
 
-- Confirm Supabase Auth is enabled and inspect its signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
-- Test the new `/studio/` sign-in shell after the migration is applied and the shared Auth user is approved.
+- Confirm Supabase Auth signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
+- Test the new `/studio/` sign-in shell in a safe preview after the migration and shared administrator approval (both now confirmed by the user).
 - Confirm the existing storage buckets and policies before implementing image uploads.
 - Create the shared Auth user `littlecreativemindsllc@gmail.com` through the Supabase dashboard; then seed its user UUID into `public.studio_admins` after applying the migration. Do not share or commit the password.
 - Do not request or store user passwords in this repository.
