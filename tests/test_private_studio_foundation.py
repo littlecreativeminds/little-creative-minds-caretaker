@@ -55,7 +55,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
 
     def test_upload_ui_is_private_and_restricts_file_types(self):
         self.assertIn('id="studio-file"', self.html)
-        self.assertIn("image/jpeg,image/png,image/webp,image/gif,application/pdf", self.html)
+        self.assertIn("image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,application/pdf", self.html)
         self.assertIn("file.size > 10 * 1024 * 1024", self.html)
         self.assertIn(".from('studio-assets').upload(path, file", self.html)
         self.assertIn("createSignedUrls(visibleFiles.map(file => 'shared/' + file.name), 300)", self.html)
