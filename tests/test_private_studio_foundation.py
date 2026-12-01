@@ -8,6 +8,7 @@ STUDIO_MIGRATION = ROOT / "supabase" / "migrations" / "20261201010000_studio_ind
 STUDIO_PLAN = ROOT / "docs" / "PRIVATE_STUDIO_BUILD_PLAN.md"
 DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
+STUDIO_DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "studio-deploy.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
@@ -21,6 +22,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.plan = STUDIO_PLAN.read_text(encoding="utf-8")
         cls.deploy_workflow = DEPLOY_WORKFLOW.read_text(encoding="utf-8")
         cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
+        cls.studio_deploy_workflow = STUDIO_DEPLOY_WORKFLOW.read_text(encoding="utf-8")
         cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
@@ -316,6 +318,22 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("on conflict (id) do nothing", self.migration.lower())
         self.assertIn("raise exception 'the existing studio-assets bucket does not match", self.migration.lower())
         self.assertNotIn("on conflict (id) do update", self.migration.lower())
+
+
+    def test_private_studio_deploy_is_manual_main_only_dry_run_by_default_and_scoped(self):
+        workflow = self.studio_deploy_workflow
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("default: true", workflow)
+        self.assertIn('refs/heads/main', workflow)
+        self.assertIn("site/studio/index.html", workflow)
+        self.assertIn("REMOTE_STUDIO_DIR=", workflow)
+        self.assertIn('"/studio"', workflow)
+        self.assertIn("StrictHostKeyChecking=yes", workflow)
+        self.assertIn("SFTP_KNOWN_HOSTS", workflow)
+        self.assertIn("put *", workflow)
+        self.assertIn("No remote deletion", workflow)
+        self.assertNotIn("delete_remote_files: true", workflow)
+        self.assertNotIn("local_path: \"./site/*\"", workflow)
 
 if __name__ == "__main__":
     unittest.main()
