@@ -101,7 +101,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
 
     def test_studio_and_public_loader_theme_palettes_stay_in_sync(self):
         loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
-        theme_ids = re.findall(r"\\{id:'([a-z0-9-]+)',name:", self.page)
+        theme_ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
         for theme_id in theme_ids:
             self.assertIn(theme_id, loader)
         studio_colors = set(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", self.page))
