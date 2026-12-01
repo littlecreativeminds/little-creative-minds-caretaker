@@ -110,6 +110,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('id="draft-copy"', self.html)
         self.assertIn("editable_content", self.html)
         self.assertIn("pageSections", self.html)
+        self.assertIn('id="page-safety-note"', self.html)
+        self.assertIn("payment destinations are protected", self.html)
         self.assertIn("function openDraft(version)", self.html)
         self.assertIn("function resetDraftEditor()", self.html)
         self.assertIn("Update private draft", self.html)
