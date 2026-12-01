@@ -943,7 +943,7 @@
         document.body.append(link);
         link.click();
         link.remove();
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
         setStatus(studioStatus, 'Your Studio ideas backup was downloaded. Keep it somewhere private and safe. This is not a backup of the live website.', 'success');
       } catch (error) {
         setStatus(studioStatus, error?.message || 'The Studio backup could not be prepared. Nothing was changed.', 'error');
