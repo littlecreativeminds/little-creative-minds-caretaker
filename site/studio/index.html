@@ -114,7 +114,7 @@
           <form id="draft-form"><div class="studio-grid">
             <div class="field"><label for="draft-page">Which part of the website?</label><select id="draft-page"><option>Homepage</option><option>About us</option><option>Classes page (page content only)</option><option>Project gallery</option><option>Art Kits information (checkout protected)</option><option>FAQs</option><option>Contact page</option><option>Pricing information (owner review)</option><option>What to expect</option><option>Make-at-home projects</option><option>Drawing activities</option><option>Safety and policies (owner review)</option><option>Announcement or banner</option><option>Other</option></select></div>
             <div class="field"><label for="draft-kind">What would you like to do?</label><select id="draft-kind"><option>Refresh the design</option><option>Replace or add photos</option><option>Update wording</option><option>Add a seasonal feature</option><option>Create an announcement</option><option>Rearrange sections</option><option>Improve mobile appearance</option><option>Make it easier to read and use</option></select></div></div>
-            <div class="field"><label for="draft-section">Which section should be updated?</label><select id="draft-section"></select></div>
+            <div class="field"><label for="draft-section">Which section should be updated?</label><select id="draft-section"></select><p id="page-safety-note" class="hint">Only approved content suggestions are saved. Protected website features are not edited.</p></div>
             <div class="field"><label for="draft-title">Give your idea a name</label><input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: New spring homepage" required></div>
             <div class="field"><label for="draft-headline">New heading or title (optional)</label><input id="draft-headline" maxlength="180" placeholder="Type the heading you would like families to see"></div>
             <div class="field"><label for="draft-copy">New wording or description (optional)</label><textarea id="draft-copy" rows="3" maxlength="1200" placeholder="Write the new text here, or ask the AI assistant to help."></textarea></div>
@@ -182,10 +182,17 @@
       "Announcement or banner": ["Announcement headline","Announcement text"],
       "Other": ["Custom content idea"]
     };
+    const pageSafetyNotes = {
+      "Classes page (page content only)": "Page wording only. Live class dates, times, availability, registration links, and class records are protected.",
+      "Pricing information (owner review)": "Owner review only. Amounts, discounts, payment destinations, refunds, and purchase terms must not be changed here.",
+      "Safety and policies (owner review)": "Owner review only. Safety instructions, legal terms, privacy, refunds, and cancellation policies are protected.",
+      "Contact page": "Introductory wording only. Email, phone, forms, maps, and contact integrations are protected."
+    };
     function updateSectionOptions() {
       const select = $('draft-section');
       const choices = pageSections[$('draft-page').value] || ["Custom content idea"];
       select.replaceChildren(...choices.map(value => new Option(value, value)));
+      $('page-safety-note').textContent = pageSafetyNotes[$('draft-page').value] || "Only approved content suggestions are saved. Protected website features are not edited.";
     }
     const paletteBackgrounds = { 'soft-pastels':'linear-gradient(135deg,#fff0f4,#eaf7f3)', 'bright-playful':'linear-gradient(135deg,#fff0b8,#ffe1eb)', 'calm-nature':'linear-gradient(135deg,#eef6e9,#f4eedc)', 'ocean':'linear-gradient(135deg,#e7f7fa,#eceffd)', 'warm-cozy':'linear-gradient(135deg,#fff0df,#f6e5d6)' };
 
