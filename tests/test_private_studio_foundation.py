@@ -33,8 +33,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("image/jpeg,image/png,image/webp,image/gif,application/pdf", self.html)
         self.assertIn("file.size > 10 * 1024 * 1024", self.html)
         self.assertIn(".from('studio-assets').upload(path, file", self.html)
-        self.assertIn("createSignedUrl('shared/' + file.name, 300)", self.html)
+        self.assertIn("createSignedUrl(path, 300)", self.html)
         self.assertIn("It has not been added to the public website.", self.html)
+        self.assertIn('multiple', self.html)
+        self.assertIn('files.length > 8', self.html)
+        self.assertIn('Private upload preview:', self.html)
 
     def test_migration_only_adds_a_private_bucket_and_storage_policies(self):
         self.assertIn("'studio-assets',", self.migration)
@@ -46,6 +49,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertNotIn("on public.studio_admins", self.migration)
         self.assertNotIn("is_studio_master_admin", self.migration)
         self.assertIn("public.is_studio_admin()", self.migration)
+        self.assertIn("studio_settings_seasonal_theme_check", self.migration)
+        self.assertIn("back-to-school", self.migration)
 
     def test_storage_access_requires_active_studio_membership(self):
         self.assertIn("public.is_studio_admin()", self.migration)
@@ -68,6 +73,21 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("studio-preview", self.preview_workflow)
         self.assertIn("put *", self.preview_workflow)
         self.assertNotIn("delete_remote_files: true", self.preview_workflow)
+
+    def test_guided_creative_planner_captures_page_and_design_preferences(self):
+        self.assertIn('id="draft-page"', self.html)
+        self.assertIn('id="draft-kind"', self.html)
+        self.assertIn('id="color-palette"', self.html)
+        self.assertIn("creative_direction", self.html)
+        self.assertIn("AI design generation", self.html)
+
+    def test_original_foundation_migration_is_preserved_in_source_control(self):
+        base = ROOT / "supabase" / "migrations" / "20261130010000_studio_foundation.sql"
+        self.assertTrue(base.exists())
+        source = base.read_text(encoding="utf-8")
+        self.assertIn("create table if not exists public.studio_admins", source)
+        self.assertIn("public.is_studio_admin()", source)
+        self.assertIn("Studio admins can create drafts", source)
 
     def test_plan_documents_shared_account_audit_limitation_and_rollback(self):
         self.assertIn("cannot reliably distinguish which person", self.plan)
