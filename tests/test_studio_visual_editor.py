@@ -67,7 +67,7 @@ class StudioVisualEditorTests(unittest.TestCase):
 
     def test_live_publishing_is_disabled_until_release_pipeline_is_ready(self):
         self.assertIn('id="publish" disabled', self.editor)
-        self.assertIn("Publishing is intentionally disabled", self.editor)
+        self.assertIn("Publishing remains locked", self.editor)
         self.assertIn("backup, rollback and deployment pipeline", self.editor)
 
 
