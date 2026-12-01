@@ -45,11 +45,11 @@
     <section id="login-panel" class="studio-card" aria-labelledby="login-title">
       <p class="muted">PRIVATE ADMINISTRATOR ACCESS</p>
       <h1 id="login-title">Welcome to your Studio</h1>
-      <p class="muted">Sign in with your own individual Studio account. Each family member has a separate login and permissions approved by the owner.</p>
+      <p class="muted">Sign in with the existing shared Studio account used by the owner and her sister. Keep this email and account unchanged.</p>
       <form id="login-form">
         <div class="field">
           <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="username" placeholder="Your invited Studio email address" required>
+          <input id="email" name="email" type="email" autocomplete="username" value="littlecreativemindsllc@gmail.com" required>
         </div>
         <div class="field">
           <label for="password">Password</label>
@@ -58,7 +58,7 @@
         <button id="login-button" class="btn p" type="submit">Sign in securely</button>
       </form>
       <div id="login-status" class="status" role="status" aria-live="polite">Your Studio session is protected by Supabase authentication.</div>
-      <p class="muted"><small>There is no public sign-up. The owner invites each person separately; never share passwords.</small></p>
+      <p class="muted"><small>This is the existing shared Studio account. Keep its password private and use the account recovery options if needed.</small></p>
     </section>
 
     <section id="studio-panel" class="studio-card hidden" aria-labelledby="studio-title">
@@ -261,7 +261,7 @@
       button.disabled = false;
       $('password').value = '';
       if (error) {
-        setStatus(loginStatus, 'Sign-in failed. Check the email/password and confirm your individual account has been invited and approved by the owner.', 'error');
+        setStatus(loginStatus, 'Sign-in failed. Check the email/password and confirm your shared Studio account is active and approved.', 'error');
         return;
       }
       await authorizeSession(data.session);
