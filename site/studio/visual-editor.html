@@ -38,7 +38,8 @@
 <script src="/assets/config.js"></script><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);let db=null,user=null,selected=null,history=[],changes=[],assetUrls=[],activeDraftId=null;\nconst PUBLISHING_ENABLED=false;
+const $=id=>document.getElementById(id);let db=null,user=null,selected=null,history=[],changes=[],assetUrls=[],activeDraftId=null;
+const PUBLISHING_ENABLED=false;
 const SAFE_TAGS=new Set(['H1','H2','H3','H4','P','IMG','SECTION','ARTICLE','DIV','LI','BLOCKQUOTE']);
 const BLOCKED=/register|checkout|payment|cart|form|signature|schedule|class-data|customer|account|contact-form|policy|terms|privacy/i;
 function status(message,type=''){ $('status').textContent=message;$('status').className='status '+type; }
