@@ -9,7 +9,7 @@
     "/", "/about.html", "/classes.html", "/gallery.html", "/faq.html",
     "/what-to-expect.html", "/make-at-home.html", "/draw.html",
   ]);
-  const SELECTABLE = "h1,h2,h3,h4,p,img,section,article,div:not(.xl),li,blockquote,main";
+  const SELECTABLE = "h1,h2,h3,h4,p,img,section,article,div:not(.xl):not(.xl *),li,blockquote,main";
   const BLOCKED = /register|checkout|payment|cart|form|signature|schedule|class-data|customer|account|contact-form|policy|terms|privacy/i;
 
   function isProtected(el) {
