@@ -261,5 +261,15 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("safeButton.textContent = buttonLabel", self.html)
         self.assertIn("link.removeAttribute('href')", self.html)
 
+
+    def test_actual_page_preview_has_phone_tablet_and_desktop_sizes(self):
+        self.assertIn('id="preview-viewport"', self.html)
+        for viewport in ["phone", "tablet", "desktop"]:
+            self.assertIn('value="' + viewport + '"', self.html)
+            self.assertIn('data-viewport="' + viewport + '"', self.html)
+        self.assertIn("real-preview-frame[data-viewport=\"phone\"]", self.html)
+        self.assertIn("real-preview-frame[data-viewport=\"tablet\"]", self.html)
+        self.assertIn("real-preview-frame[data-viewport=\"desktop\"]", self.html)
+
 if __name__ == "__main__":
     unittest.main()
