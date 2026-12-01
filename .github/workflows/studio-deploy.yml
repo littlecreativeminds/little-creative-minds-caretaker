@@ -51,7 +51,7 @@ jobs:
           if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
             echo "::error::SFTP_REMOTE_DIR must be a simple path inside this account's One.com webroots directory."
             exit 1
-          fic
+          fi
       - name: Dry run complete - no upload
         if: ${{ inputs.dry_run }}
         run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
