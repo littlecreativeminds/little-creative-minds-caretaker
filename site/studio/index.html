@@ -318,8 +318,11 @@
       $('color-palette').querySelectorAll('button[data-color]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.color === selectedColor)));
       $('selected-color').textContent = 'Selected: ' + selectedColor.replace(/-/g, ' ');
       currentProposal = payload.ai_proposal || null;
-      aiConversation = [];
-      $('ai-chat-log').replaceChildren();
+      aiConversation = Array.isArray(payload.ai_conversation)
+        ? payload.ai_conversation.slice(-4).filter(item => item && typeof item.text === 'string')
+            .map(item => ({ role: item.role === 'assistant' ? 'assistant' : 'user', text: item.text.slice(0, 700) }))
+        : [];
+      renderAiConversation();
       if (currentProposal) {
         $('ai-summary').textContent = currentProposal.summary || '';
         $('ai-headline').textContent = currentProposal.headline || '';
@@ -583,7 +586,8 @@
           extra_notes: $('draft-notes').value.trim(),
           selected_photo: $('draft-photo').value || null,
           creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value, layout: $('design-layout').value, font_style: $('design-font').value, photo_placement: $('photo-placement').value },
-          ai_proposal: currentProposal
+          ai_proposal: currentProposal,
+          ai_conversation: aiConversation.slice(-4)
         };
       let saveResult;
       if (currentDraftId) {
