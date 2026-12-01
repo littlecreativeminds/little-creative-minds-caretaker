@@ -20,6 +20,9 @@ on:
       - "supabase/config.toml"
       - "site/studio/index.html"
       - ".github/workflows/studio-typecheck.yml"
+      - ".github/workflows/deploy.yml"
+      - ".github/workflows/studio-preview.yml"
+      - ".github/workflows/studio-deploy.yml"
 
 permissions:
   contents: read
