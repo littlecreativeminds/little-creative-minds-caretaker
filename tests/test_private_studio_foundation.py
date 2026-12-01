@@ -101,6 +101,9 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('id="draft-copy"', self.html)
         self.assertIn("editable_content", self.html)
         self.assertIn("pageSections", self.html)
+        self.assertIn('id="design-layout"', self.html)
+        self.assertIn('id="design-font"', self.html)
+        self.assertIn('id="photo-placement"', self.html)
 
     def test_ai_assistant_requires_authenticated_active_studio_membership(self):
         self.assertIn("/auth/v1/user", self.ai_function)
@@ -121,6 +124,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("Art Kit checkout", self.ai_function)
         self.assertIn("Pricing information (owner review)", self.ai_function)
         self.assertIn("Make-at-home projects", self.ai_function)
+        self.assertIn("Layout preference:", self.ai_function)
+        self.assertIn("Photo placement:", self.ai_function)
         self.assertIn("parent signatures", self.ai_function)
         self.assertIn("responseMimeType: \"application/json\"", self.ai_function)
         self.assertIn("maxOutputTokens: 900", self.ai_function)
