@@ -2,7 +2,16 @@
 -- The original Studio foundation migration already created studio_admins and its RLS
 -- policies. The existing shared Auth user remains master_admin; do not create a
 -- second account, change its email, or alter its membership in this migration.
--- This migration only adds a private Storage bucket and scoped Storage policies.
+-- This migration expands the safe seasonal preference list and adds a private Storage bucket with scoped policies.
+
+alter table public.studio_settings
+  drop constraint if exists studio_settings_seasonal_theme_check;
+alter table public.studio_settings
+  add constraint studio_settings_seasonal_theme_check
+  check (seasonal_theme in (
+    'none', 'spring', 'summer', 'back-to-school', 'fall', 'halloween',
+    'thanksgiving', 'christmas', 'fourth-of-july', 'valentines-day', 'custom'
+  ));
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (
