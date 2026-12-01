@@ -89,6 +89,10 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("AI design generation", self.html)
         self.assertIn("functions.invoke('studio-design-assistant'", self.html)
         self.assertIn("Your live website is not being changed.", self.html)
+        self.assertIn('id="preview-idea"', self.html)
+        self.assertIn('id="design-preview"', self.html)
+        self.assertIn("selected_photo", self.html)
+        self.assertIn("PRIVATE CONCEPT PREVIEW", self.html)
 
     def test_ai_assistant_requires_authenticated_active_studio_membership(self):
         self.assertIn("/auth/v1/user", self.ai_function)
