@@ -21,10 +21,24 @@ values (
   10485760,
   array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
 )
-on conflict (id) do update
-set public = false,
-    file_size_limit = 10485760,
-    allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf'];
+on conflict (id) do nothing;
+
+-- Never silently change a bucket that may already contain unrelated files.
+-- If an existing bucket with this reserved name is configured differently,
+-- stop and require a deliberate owner review instead of altering it.
+do $
+begin
+  if not exists (
+    select 1 from storage.buckets
+    where id = 'studio-assets'
+      and public = false
+      and file_size_limit = 10485760
+      and allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf']
+  ) then
+    raise exception 'The existing studio-assets bucket does not match the required private Studio settings; review it manually before continuing.';
+  end if;
+end;
+$;
 
 drop policy if exists "Studio members can read private assets" on storage.objects;
 create policy "Studio members can read private assets"
