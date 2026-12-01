@@ -167,7 +167,7 @@ Deno.serve(async (req: Request) => {
       const imageValue = change.value as Record<string, unknown> | null;
       const sourcePath = typeof imageValue?.path === "string" ? imageValue.path : "";
       if (!/^shared\/[A-Za-z0-9._/-]{1,240}$/.test(sourcePath) || sourcePath.includes("..")) {
-        return respond({ error: "A selected photo is not in the private Studio photo library." }, 400, origin);
+        throw new Error("A selected photo is not in the private Studio photo library.");
       }
       if (pathMap.has(sourcePath)) {
         change.value = { path: pathMap.get(sourcePath) };
