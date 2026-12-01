@@ -369,6 +369,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
             self.assertIn("A-Za-z0-9._/-", workflow)
             self.assertIn('"/../"', workflow)
             self.assertIn('*/..', workflow)
+            self.assertNotIn("          fic", workflow)
+            self.assertIn("          fi", workflow)
 
 
     def test_private_asset_delete_function_authenticates_and_checks_membership(self):
