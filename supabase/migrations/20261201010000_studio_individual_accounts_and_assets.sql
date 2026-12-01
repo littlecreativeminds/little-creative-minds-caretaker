@@ -130,3 +130,9 @@ create policy "Studio admins can create draft revisions"
   with check (public.is_studio_admin() and created_by = (select auth.uid()));
 
 -- Deliberately no update or delete policy: revision snapshots are immutable.
+
+-- Explicit API privileges: revisions are available only to authenticated Studio
+-- users, while the rate-limit ledger is accessible only inside its guarded RPC.
+revoke all on table public.studio_draft_revisions from anon;
+grant select, insert on table public.studio_draft_revisions to authenticated;
+revoke all on table public.studio_ai_rate_limits from anon, authenticated;
