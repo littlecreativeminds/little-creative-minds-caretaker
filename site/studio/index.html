@@ -95,6 +95,7 @@
             <button class="swatch" type="button" data-color="ocean" aria-label="Ocean" aria-pressed="false" style="background:linear-gradient(135deg,#7bc5d4 50%,#a6b5e8 50%)"></button>
             <button class="swatch" type="button" data-color="warm-cozy" aria-label="Warm and cozy" aria-pressed="false" style="background:linear-gradient(135deg,#d99b72 50%,#e8c98c 50%)"></button></div><p id="selected-color" class="hint">Selected: soft pastels</p></div>
           <div class="field"><label for="design-mood">Overall feeling</label><select id="design-mood"><option value="fun and playful">Fun and playful</option><option value="soft and welcoming">Soft and welcoming</option><option value="bright and energetic">Bright and energetic</option><option value="calm and natural">Calm and natural</option><option value="elegant and simple">Elegant and simple</option></select></div>
+          <div class="studio-grid"><div class="field"><label for="design-layout">Page layout</label><select id="design-layout"><option value="card">Soft rounded cards</option><option value="banner">Wide welcome banner</option><option value="split">Photo and text side by side</option><option value="gallery">Photo-focused layout</option><option value="simple">Clean and minimal</option></select></div><div class="field"><label for="design-font">Text style</label><select id="design-font"><option value="rounded">Friendly and rounded</option><option value="clean">Clean and simple</option><option value="bold">Bold headings</option></select></div><div class="field"><label for="photo-placement">Photo placement</label><select id="photo-placement"><option value="top">Above the wording</option><option value="left">To the left</option><option value="right">To the right</option></select></div></div>
           <button id="save-theme" class="btn p small-btn" type="button">Save my creative direction</button><p class="hint">Explore ideas safely; nothing is published.</p></article>
         <article class="studio-tile wide" id="creative-planner">
           <h2>What would you like to create?</h2><p class="muted">Explain your idea in everyday language. Save it privately for the visual editor build.</p>
@@ -333,7 +334,7 @@
           },
           extra_notes: $('draft-notes').value.trim(),
           selected_photo: $('draft-photo').value || null,
-          creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value },
+          creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value, layout: $('design-layout').value, font_style: $('design-font').value, photo_placement: $('photo-placement').value },
           ai_proposal: currentProposal
         },
         preview_snapshot: {}
@@ -345,7 +346,7 @@
       }
       $('draft-form').reset();
       $('draft-page').selectedIndex = 0; $('draft-kind').selectedIndex = 0; $('draft-notes').value = ''; $('draft-photo').value = ''; $('design-preview').classList.add('hidden');
-      currentProposal = null; $('ai-proposal').classList.add('hidden'); $('draft-headline').value = ''; $('draft-copy').value = ''; $('draft-button-label').value = ''; $('draft-alt-text').value = ''; updateSectionOptions();
+      currentProposal = null; $('ai-proposal').classList.add('hidden'); $('design-layout').value = 'card'; $('design-font').value = 'rounded'; $('photo-placement').value = 'top'; $('draft-headline').value = ''; $('draft-copy').value = ''; $('draft-button-label').value = ''; $('draft-alt-text').value = ''; updateSectionOptions();
       await loadWorkspace();
       setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
     });
@@ -360,7 +361,10 @@
       $('preview-page').textContent = $('draft-page').value + ' · ' + $('design-mood').value;
       $('preview-headline').textContent = headline;
       $('preview-copy').textContent = copy;
+      shell.className = 'preview-shell layout-' + $('design-layout').value + ' photo-' + $('photo-placement').value;
       shell.style.background = paletteBackgrounds[selectedColor] || paletteBackgrounds['soft-pastels'];
+      shell.style.fontFamily = $('design-font').value === 'rounded' ? 'Nunito, Arial, sans-serif' : $('design-font').value === 'bold' ? 'Arial, sans-serif' : 'system-ui, sans-serif';
+      $('preview-headline').style.fontWeight = $('design-font').value === 'bold' ? '800' : '700';
       const image = $('preview-photo');
       if (photoPath) {
         const { data, error } = await client.storage.from('studio-assets').createSignedUrl(photoPath, 300);
@@ -388,7 +392,7 @@
         body: {
           page: $('draft-page').value, change_type: $('draft-kind').value, request,
           season: $('seasonal-theme').value, color_palette: selectedColor,
-          mood: $('design-mood').value, notes: $('draft-notes').value.trim()
+          mood: $('design-mood').value, layout: $('design-layout').value, font_style: $('design-font').value, photo_placement: $('photo-placement').value, notes: $('draft-notes').value.trim()
         }
       });
       button.disabled = false; button.textContent = 'Ask the AI design assistant';
