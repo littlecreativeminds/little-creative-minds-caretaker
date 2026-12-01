@@ -450,24 +450,10 @@
         remove.addEventListener('click', async () => {
           if (!window.confirm('Remove this private file from the Studio library? This cannot be undone here. It will not affect the live website.')) return;
           remove.disabled = true;
-          const [draftUse, revisionUse] = await Promise.all([
-            client.from('studio_content_versions').select('id', { count: 'exact', head: true }).contains('change_payload', { selected_photo: filePath }),
-            client.from('studio_draft_revisions').select('id', { count: 'exact', head: true }).contains('change_payload', { selected_photo: filePath })
-          ]);
-          if (draftUse.error || revisionUse.error) {
+          const { data: removal, error: removeError } = await client.functions.invoke('studio-delete-asset', { body: { path: filePath } });
+          if (removeError || removal?.removed !== true) {
             remove.disabled = false;
-            setStatus(studioStatus, 'The Studio could not check whether this photo is used in a saved draft or backup, so it was not removed.', 'error');
-            return;
-          }
-          if ((draftUse.count || 0) > 0 || (revisionUse.count || 0) > 0) {
-            remove.disabled = false;
-            setStatus(studioStatus, 'This photo is still used in a saved draft or backup. Update those drafts first; the photo was not removed.', 'error');
-            return;
-          }
-          const { error: removeError } = await client.storage.from('studio-assets').remove([filePath]);
-          if (removeError) {
-            remove.disabled = false;
-            setStatus(studioStatus, 'That file could not be removed. Please try again after checking the private storage setup.', 'error');
+            setStatus(studioStatus, removal?.error || 'The Studio could not verify this file safely, so it was not removed.', 'error');
             return;
           }
           if ($('draft-photo').value === filePath) $('draft-photo').value = '';
