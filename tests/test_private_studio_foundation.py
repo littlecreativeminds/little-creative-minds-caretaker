@@ -42,7 +42,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("10485760", self.migration)
         self.assertIn("'application/pdf'", self.migration)
         self.assertNotIn("image/svg+xml", self.migration)
-        self.assertNotIn("studio_admins", self.migration)
+        self.assertNotIn("create table", self.migration.lower())
+        self.assertNotIn("on public.studio_admins", self.migration)
         self.assertNotIn("is_studio_master_admin", self.migration)
         self.assertIn("public.is_studio_admin()", self.migration)
 
