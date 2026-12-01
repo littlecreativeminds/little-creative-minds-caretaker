@@ -16,7 +16,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - The Studio preview workflow is manual, defaults to dry-run, blocks main, requires a verified SSH host key, and uploads only Studio files into the isolated studio-preview folder.
 - Never expose Supabase service-role keys, GitHub tokens, AI provider keys, SFTP passwords, or database credentials in browser code.
 - All permissions must be enforced by Supabase Row Level Security and server-side functions, not by hiding browser buttons.
-- AI output is an untrusted proposal. It must become a structured, allowlisted operation, be validated, shown as a diff/preview, and require an explicit publish action.
+- AI output is an untrusted proposal. The Studio design assistant must authenticate the signed-in Studio member server-side, return structured text/design suggestions only, never execute arbitrary code, and never publish. Any future editable operation must be allowlisted, validated, previewed, and explicitly approved.
 - Preserve class registration, live class data, payments, Art Kit checkout, parent signatures, legal pages, existing SEO metadata, and current integrations unless the owner approves a specific change.
 - Never let Studio AI execute arbitrary HTML, JavaScript, SQL, or shell commands.
 - Keep backups/version history and a tested rollback path for every published change.
@@ -56,6 +56,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Store draft operations separately from public files.
 
 ### M4 — AI assistant
+- An authenticated `studio-design-assistant` Edge Function validates the Supabase user and active Studio membership before calling Gemini.
+- The function returns a bounded, structured design proposal and never writes website content.
+- It requires `GEMINI_API_KEY` to be configured as a Supabase Edge Function secret; the existing GitHub Actions secret is not automatically shared.
 - Plain-language requests translated into a strict structured schema.
 - Assistant explains proposed changes, affected page/section, and risks in everyday language.
 - No arbitrary code execution or direct database writes from the browser.
@@ -79,6 +82,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Existing shared email is prefilled and unchanged.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails and temporary signed links.
 - Guided creative request builder captures target page, change type, notes, seasonal direction, color palette, and mood.
+- Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
