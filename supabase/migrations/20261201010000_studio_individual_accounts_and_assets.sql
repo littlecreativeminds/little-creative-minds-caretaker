@@ -86,3 +86,31 @@ $$;
 
 revoke all on function public.consume_studio_ai_rate_limit(integer) from public, anon;
 grant execute on function public.consume_studio_ai_rate_limit(integer) to authenticated;
+
+
+-- Immutable snapshots are captured before an existing draft is updated.
+-- These records support restoring an earlier draft without touching published pages.
+create table if not exists public.studio_draft_revisions (
+  id uuid primary key default gen_random_uuid(),
+  version_id uuid not null references public.studio_content_versions(id) on delete restrict,
+  created_by uuid not null references auth.users(id) on delete restrict,
+  title text not null check (length(trim(title)) between 1 and 160),
+  change_payload jsonb not null default '{}'::jsonb
+    check (jsonb_typeof(change_payload) = 'object'),
+  created_at timestamptz not null default now()
+);
+create index if not exists studio_draft_revisions_version_created_idx
+  on public.studio_draft_revisions (version_id, created_at desc);
+alter table public.studio_draft_revisions enable row level security;
+
+drop policy if exists "Studio admins can read draft revisions" on public.studio_draft_revisions;
+create policy "Studio admins can read draft revisions"
+  on public.studio_draft_revisions for select to authenticated
+  using (public.is_studio_admin());
+
+drop policy if exists "Studio admins can create draft revisions" on public.studio_draft_revisions;
+create policy "Studio admins can create draft revisions"
+  on public.studio_draft_revisions for insert to authenticated
+  with check (public.is_studio_admin() and created_by = (select auth.uid()));
+
+-- Deliberately no update or delete policy: revision snapshots are immutable.
