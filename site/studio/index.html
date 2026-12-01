@@ -292,7 +292,7 @@
         created_by: currentUser.id,
         title,
         status: 'draft',
-        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value }, ai_proposal: currentProposal },
+        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), selected_photo: $('draft-photo').value || null, creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value }, ai_proposal: currentProposal },
         preview_snapshot: {}
       });
       button.disabled = false;
@@ -301,7 +301,7 @@
         return;
       }
       $('draft-form').reset();
-      $('draft-page').selectedIndex = 0; $('draft-kind').selectedIndex = 0; $('draft-notes').value = '';
+      $('draft-page').selectedIndex = 0; $('draft-kind').selectedIndex = 0; $('draft-notes').value = ''; $('draft-photo').value = ''; $('design-preview').classList.add('hidden');
       currentProposal = null; $('ai-proposal').classList.add('hidden');
       await loadWorkspace();
       setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
