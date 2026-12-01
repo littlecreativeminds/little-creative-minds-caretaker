@@ -49,7 +49,8 @@
     method: 'POST',
     headers: {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'},
     body: '{}',
-    cache: 'no-store'
+    cache: 'no-store',
+    credentials: 'omit'
   }).then(function (response) {
     if (!response.ok) throw new Error('Theme setting unavailable');
     return response.json();
