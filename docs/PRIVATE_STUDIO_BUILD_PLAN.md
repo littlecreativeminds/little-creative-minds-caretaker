@@ -13,7 +13,8 @@ Build a private, phone-friendly website management workspace so a non-technical 
 
 ## Safety boundaries
 - Work on `studio/private-family-workspace`; do not deploy to the public site while developing.
-- Keep the existing public website deployment workflow and One.com root separate from the Studio preview.
+- The production deployment workflow explicitly excludes `site/studio/**` from both triggering deployment and the staged production upload.
+- The Studio preview workflow is manual, defaults to dry-run, blocks `main`, requires a verified SSH host key, and uploads only Studio files into the isolated `studio-preview` folder.
 - Never expose Supabase service-role keys, GitHub tokens, AI provider keys, SFTP passwords, or database credentials in browser code.
 - All permissions must be enforced by Supabase Row Level Security and server-side functions, not by hiding browser buttons.
 - AI output is an untrusted proposal. It must become a structured, allowlisted operation, be validated, shown as a diff/preview, and require an explicit publish action.
