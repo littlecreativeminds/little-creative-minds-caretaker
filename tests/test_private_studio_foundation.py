@@ -9,6 +9,7 @@ DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
+SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
 
 class PrivateStudioFoundationTests(unittest.TestCase):
     @classmethod
@@ -20,6 +21,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
         cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
+        cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
         self.assertIn('value="littlecreativemindsllc@gmail.com"', self.html)
@@ -123,6 +125,13 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("create table if not exists public.studio_admins", source)
         self.assertIn("public.is_studio_admin()", source)
         self.assertIn("Studio admins can create drafts", source)
+
+    def test_sister_guide_is_plain_language_and_documents_safety_boundaries(self):
+        self.assertIn("littlecreativemindsllc@gmail.com", self.sister_guide)
+        self.assertIn("Upload photos", self.sister_guide)
+        self.assertIn("Ask the AI design assistant", self.sister_guide)
+        self.assertIn("Protected parts of the website", self.sister_guide)
+        self.assertIn("Do not treat a concept preview or saved draft as a published change.", self.sister_guide)
 
     def test_plan_documents_shared_account_audit_limitation_and_rollback(self):
         self.assertIn("cannot reliably distinguish which person", self.plan)
