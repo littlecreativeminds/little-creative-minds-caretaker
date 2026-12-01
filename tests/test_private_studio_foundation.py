@@ -33,6 +33,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn(".from('studio_admins')", self.html)
         self.assertIn(".eq('user_id', session.user.id)", self.html)
         self.assertIn("!membership.is_active", self.html)
+        self.assertIn("resetPasswordForEmail", self.html)
+        self.assertIn("PASSWORD_RECOVERY", self.html)
+        self.assertIn("updateUser({ password })", self.html)
+        self.assertIn("password.length < 12", self.html)
+        self.assertIn("both the owner and her sister", self.html)
 
     def test_upload_ui_is_private_and_restricts_file_types(self):
         self.assertIn('id="studio-file"', self.html)
