@@ -164,7 +164,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("Upload photos", self.sister_guide)
         self.assertIn("Ask the AI design assistant", self.sister_guide)
         self.assertIn("Protected parts of the website", self.sister_guide)
-        self.assertIn("Do not treat a concept preview or saved draft as a published change.", self.sister_guide)
+        self.assertIn("Do not treat any preview or saved draft as a published change.", self.sister_guide)
 
     def test_plan_documents_shared_account_audit_limitation_and_rollback(self):
         self.assertIn("cannot reliably distinguish which person", self.plan)
