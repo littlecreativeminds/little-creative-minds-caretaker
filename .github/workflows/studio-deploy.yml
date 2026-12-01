@@ -59,8 +59,8 @@ jobs:
         if: ${{ inputs.dry_run == false }}
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
-          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+          SFTP_REMOTE_DIR: /customers/6/7/2/cdix206me/webroots/c9c0399e
+          SFTP_KNOWN_HOSTS: ssh.cdix206me.service.one ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqIQzp1R9ZzoL0Mw4ERjRBsiHP10j8LkY8ch8C/vtyt
         run: |
           set -euo pipefail
           sudo apt-get update -qq
