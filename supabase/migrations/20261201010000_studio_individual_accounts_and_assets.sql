@@ -51,11 +51,8 @@ create policy "Studio members can upload private assets"
   on storage.objects for insert to authenticated
   with check (bucket_id = 'studio-assets' and public.is_studio_admin());
 
-drop policy if exists "Studio members can update private assets" on storage.objects;
-create policy "Studio members can update private assets"
-  on storage.objects for update to authenticated
-  using (bucket_id = 'studio-assets' and public.is_studio_admin())
-  with check (bucket_id = 'studio-assets' and public.is_studio_admin());
+-- No browser UPDATE or DELETE policies are granted on private uploads.
+-- New uploads use unique object names; removal uses the guarded Edge Function.
 
 -- No direct client DELETE policy. File removal is handled by the authenticated
 -- Studio Edge Function, which checks draft/revision references before deletion.
