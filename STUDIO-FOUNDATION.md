@@ -87,6 +87,7 @@ A user should be able to describe a desired change in plain language, upload ima
 - Added `supabase/migrations/20261130010000_studio_foundation.sql` with private Studio administrator membership, seasonal settings, and draft/version history tables.
 - Added `site/studio/index.html`, a mobile-friendly sign-in shell using the existing public Supabase client configuration. It has no public sign-up, checks the signed-in user against `studio_admins`, and shows only private settings/version metadata after authorization.
 - The initial shell can save a seasonal preference to the private database, but explicitly does not apply that preference to the public website.
+- Added a private draft-request form. It saves a structured `design_request` record under the existing RLS-protected version table; it does not execute AI instructions or change the public website.
 - Enabled RLS on all new Studio tables. Membership rows cannot be created or modified by browser clients. Draft creation/editing is limited to authorized Studio members; published versions are immutable to browser clients.
 - The user confirmed that the migration was successfully applied in Supabase.
 - The existing Auth user `littlecreativemindsllc@gmail.com` was reused; the user confirmed the account exists.
