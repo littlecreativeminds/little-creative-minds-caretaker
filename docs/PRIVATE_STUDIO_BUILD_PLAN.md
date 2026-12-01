@@ -31,6 +31,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Private file bucket is added separately and is not publicly readable; its migration remains unapplied pending the owner's later Supabase step.
 - No Studio code has been merged to main or deployed to One.com as part of this work.
 
+## Website page catalog
+- `docs/PRIVATE_STUDIO_PAGE_CATALOG.md` inventories public pages and distinguishes safe content-only fields from protected registration, checkout, legal, privacy, safety, and technical surfaces. Reconcile it with the live host before enabling publishing.
+
 ## Milestones
 
 ### M0 — Foundation and inventory
