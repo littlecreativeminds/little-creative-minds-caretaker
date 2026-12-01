@@ -113,7 +113,7 @@ Deno.serve(async (req: Request) => {
   const requestText = safeText(payload.request, MAX_REQUEST_CHARS);
   const page = safeText(payload.page, 80);
   const changeType = safeText(payload.change_type, 100);
-  const allowedPages = new Set(["Homepage", "About us", "Classes and programs", "Class schedule", "Photo gallery", "Art Kits", "FAQs", "Contact page", "Announcement or banner", "Other"]);
+  const allowedPages = new Set(["Homepage", "About us", "Classes page (page content only)", "Project gallery", "Art Kits information (checkout protected)", "FAQs", "Contact page", "Pricing information (owner review)", "What to expect", "Make-at-home projects", "Drawing activities", "Safety and policies (owner review)", "Announcement or banner", "Other"]);
   if (!requestText || !allowedPages.has(page) || !changeType) {
     return respond({ error: "Choose a website area and describe the change you have in mind." }, 400, origin);
   }
