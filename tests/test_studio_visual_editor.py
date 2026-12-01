@@ -65,6 +65,11 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("Open this draft", self.editor)
         self.assertIn("loadPage(true)", self.editor)
 
+    def test_visual_editor_has_audited_publishing_history_and_rollback_controls(self):
+        self.assertIn('id="publish-history"', self.editor)
+        self.assertIn("restore_public_site_visual_content", self.editor)
+        self.assertIn("Restore the previous version", self.editor)
+
     def test_live_publishing_is_disabled_until_release_pipeline_is_ready(self):
         self.assertIn('id="publish" disabled', self.editor)
         self.assertIn("Publishing remains locked", self.editor)
