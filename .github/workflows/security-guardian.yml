@@ -30,7 +30,7 @@ jobs:
           persist-credentials: false
 
       - name: Scan repository for accidentally committed secrets
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITLEAKS_ENABLE_COMMENTS: "false"
@@ -61,7 +61,7 @@ jobs:
 
       - name: Save readable website security report
         if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: little-creative-minds-security-report
           path: security-website-report.md
