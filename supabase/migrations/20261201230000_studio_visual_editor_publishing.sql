@@ -107,7 +107,7 @@ begin
       using errcode = '22023';
   end if;
 
-  if v_payload->>'kind' <> 'visual_editor_draft' then
+  if coalesce(v_payload->>'kind', '') <> 'visual_editor_draft' then
     raise exception 'Only visual editor drafts can be published'
       using errcode = '22023';
   end if;
@@ -134,13 +134,13 @@ begin
     v_kind := v_change->>'kind';
     v_key := v_change->>'selector';
 
-    if v_key is null or v_key !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$' then
+    if v_key is null or v_key !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$' then
       raise exception 'Unsupported visual editor element reference'
         using errcode = '22023';
     end if;
 
     if v_kind = 'text' then
-      if jsonb_typeof(v_change->'value') <> 'string'
+      if coalesce(jsonb_typeof(v_change->'value'), '') <> 'string'
          or length(v_change->>'value') > 1500 then
         raise exception 'Text changes must be plain text up to 1500 characters'
           using errcode = '22023';
@@ -152,7 +152,7 @@ begin
           using errcode = '22023';
       end if;
     elsif v_kind = 'image' then
-      if jsonb_typeof(v_change->'value') <> 'object'
+      if coalesce(jsonb_typeof(v_change->'value'), '') <> 'object'
          or coalesce(v_change->'value'->>'path', '') !~ '^shared/[A-Za-z0-9._/-]{1,240}$'
          or position('..' in (v_change->'value'->>'path')) > 0
          or not exists (
@@ -165,10 +165,10 @@ begin
       end if;
     elsif v_kind = 'style' then
       v_style := v_change->'value';
-      if jsonb_typeof(v_style) <> 'object'
+      if coalesce(jsonb_typeof(v_style), '') <> 'object'
          or exists (
-           select 1 from jsonb_object_keys(v_style) as k
-           where k not in ('color','backgroundColor','fontSize','textAlign')
+           select 1 from jsonb_object_keys(v_style) as keys(key)
+           where key not in ('color','backgroundColor','fontSize','textAlign')
          ) then
         raise exception 'Unsupported visual style property'
           using errcode = '22023';
@@ -182,13 +182,13 @@ begin
       end if;
     elsif v_kind = 'order' then
       if jsonb_typeof(v_change->'value') <> 'object'
-         or coalesce(v_change->'value'->>'parent','') !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
-         or jsonb_typeof(v_change->'value'->'children') <> 'array'
+         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
+         or coalesce(jsonb_typeof(v_change->'value'->'children'), '') <> 'array'
          or jsonb_array_length(v_change->'value'->'children') > 30
          or exists (
-           select 1 from jsonb_array_elements(v_change->'value'->'children') as child
-           where jsonb_typeof(child) <> 'string'
-             or child #>> '{}' !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
+           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+           where jsonb_typeof(child.value) <> 'string'
+             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
          ) then
         raise exception 'Section rearrangement is outside the approved format'
           using errcode = '22023';
