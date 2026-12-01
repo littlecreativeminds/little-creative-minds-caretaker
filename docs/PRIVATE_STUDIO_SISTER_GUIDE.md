@@ -73,6 +73,13 @@ Do not use the creative editor or AI to change:
 
 The visual editor and publishing system must keep these areas protected. Pricing and policy wording always needs owner review.
 
+## If you cannot sign in
+1. On the sign-in screen, tap **Forgot password?**.
+2. Check the existing shared Studio email inbox for the recovery link.
+3. Open the link on the same website and choose a new password of at least 12 characters.
+4. This changes the password for both people who share the account. Tell the other person privately so they can sign in again.
+5. Never send the password or recovery link through a chat or add it to GitHub.
+
 ## Reopen an idea you already saved
 1. Go to **Saved ideas & change history**.
 2. Find the draft and tap **Continue editing**.
@@ -103,6 +110,6 @@ Do not treat a concept preview or saved draft as a published change.
 
 ## Continuity and recovery
 
-The owner should keep the account recovery email/phone current and securely available to the sister through a trusted password manager or other private method. Do not store credentials in this repository.
+The owner should keep the shared account's recovery email/phone current and securely available to the sister through a trusted password manager or other private method. The built-in **Forgot password?** flow sends a recovery link to the existing shared inbox; changing the password affects both people. Do not store credentials in this repository.
 
 The owner should also keep a current backup of the website and a copy of the Studio handover guide. Before the Studio is used for publishing, the backup and rollback process must be tested and documented with the sister.
