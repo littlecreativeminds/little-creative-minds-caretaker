@@ -103,9 +103,12 @@
             <div class="field"><label for="draft-title">Give your idea a name</label><input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: New spring homepage" required></div>
             <div class="field"><label for="draft-request">Describe what you have in mind</label><textarea id="draft-request" name="request" maxlength="2000" rows="5" placeholder="What should it look like? What should it say? Which photo should be used?" required></textarea></div>
             <div class="field"><label for="draft-notes">Anything else to keep in mind? (optional)</label><textarea id="draft-notes" rows="2" maxlength="800" placeholder="For example: keep class registration buttons exactly as they are."></textarea></div>
+            <div class="field"><label for="draft-photo">Use a photo from my library (optional)</label><select id="draft-photo"><option value="">No photo selected</option></select></div>
+            <button id="preview-idea" class="btn s small-btn" type="button">Preview my idea</button>
             <button id="ask-ai" class="btn s small-btn" type="button">Ask the AI design assistant</button>
             <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button></form>
           <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
+          <section id="design-preview" class="studio-tile hidden" aria-live="polite" aria-label="Private design concept preview"><span class="pill">PRIVATE CONCEPT PREVIEW · NOT LIVE</span><div id="preview-shell" class="preview-shell"><img id="preview-photo" class="hidden" alt="Selected private photo preview"><p class="muted" id="preview-page"></p><h3 id="preview-headline"></h3><p id="preview-copy"></p></div><p class="hint">This is a simple concept preview of your idea, not an exact copy of the live page. Nothing is published.</p></section>
           <p class="hint">The guided idea builder is ready. Secure AI design generation and direct visual page editing are still being built; this form does not pretend to generate AI designs yet.</p></article>
         <article class="studio-tile wide" id="photo-library">
           <h2>Your private photo & file library</h2><p class="muted">Upload several photos at once, see previews, and keep them ready for future page designs. Uploading never publishes a photo.</p>
@@ -134,6 +137,7 @@
     let currentUser = null;
     let selectedColor = 'soft-pastels';
     let currentProposal = null;
+    const paletteBackgrounds = { 'soft-pastels':'linear-gradient(135deg,#fff0f4,#eaf7f3)', 'bright-playful':'linear-gradient(135deg,#fff0b8,#ffe1eb)', 'calm-nature':'linear-gradient(135deg,#eef6e9,#f4eedc)', 'ocean':'linear-gradient(135deg,#e7f7fa,#eceffd)', 'warm-cozy':'linear-gradient(135deg,#fff0df,#f6e5d6)' };
 
     function setStatus(node, message, kind) {
       node.textContent = message;
@@ -208,6 +212,8 @@
         sortBy: { column: 'created_at', order: 'desc' }
       });
       list.replaceChildren();
+      const photoSelect = $('draft-photo');
+      if (photoSelect) photoSelect.replaceChildren(new Option('No photo selected', ''));
       if (error) {
         const li = document.createElement('li');
         li.textContent = 'The private file library is not configured yet.';
@@ -222,7 +228,9 @@
       }
       for (const file of data) {
         if (!file.name || file.name.startsWith('.')) continue;
-        const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl('shared/' + file.name, 300);
+        const filePath = 'shared/' + file.name;
+        const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl(filePath, 300);
+        if (photoSelect && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) photoSelect.add(new Option(file.name, filePath));
         const card = document.createElement('div'); card.className = 'asset-card';
         if (!linkError && signed?.signedUrl && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) {
           const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
@@ -297,6 +305,25 @@
       currentProposal = null; $('ai-proposal').classList.add('hidden');
       await loadWorkspace();
       setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
+    });
+
+    $('preview-idea').addEventListener('click', async () => {
+      const shell = $('preview-shell');
+      const photoPath = $('draft-photo').value;
+      const headline = currentProposal?.headline || $('draft-title').value.trim() || 'Your creative idea';
+      const copy = currentProposal?.suggested_copy || $('draft-request').value.trim() || 'Your new content will appear here.';
+      $('preview-page').textContent = $('draft-page').value + ' · ' + $('design-mood').value;
+      $('preview-headline').textContent = headline;
+      $('preview-copy').textContent = copy;
+      shell.style.background = paletteBackgrounds[selectedColor] || paletteBackgrounds['soft-pastels'];
+      const image = $('preview-photo');
+      if (photoPath) {
+        const { data, error } = await client.storage.from('studio-assets').createSignedUrl(photoPath, 300);
+        if (!error && data?.signedUrl) { image.src = data.signedUrl; image.classList.remove('hidden'); }
+        else { image.removeAttribute('src'); image.classList.add('hidden'); }
+      } else { image.removeAttribute('src'); image.classList.add('hidden'); }
+      $('design-preview').classList.remove('hidden');
+      $('design-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
     $('ask-ai').addEventListener('click', async () => {
