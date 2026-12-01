@@ -72,10 +72,23 @@
         change.value.children.length <= 30) {
       const parent = findTarget(change.value.parent);
       if (!parent || !["DIV", "MAIN", "SECTION", "ARTICLE"].includes(parent.tagName)) return;
-      for (const childSelector of change.value.children) {
-        const child = findTarget(childSelector);
-        if (child && child.parentElement === parent && ["SECTION", "ARTICLE"].includes(child.tagName)) parent.append(child);
-      }
+
+      // Reorder only the existing section/article slots. Preserve all other
+      // siblings (including bands, forms, and business-flow containers) in place.
+      const slots = [...parent.children].filter(child =>
+        ["SECTION", "ARTICLE"].includes(child.tagName) && !isProtected(child)
+      );
+      const requested = change.value.children.map(findTarget);
+      if (requested.length !== slots.length ||
+          requested.some(child => !child || child.parentElement !== parent || !slots.includes(child)) ||
+          new Set(requested).size !== slots.length) return;
+
+      const markers = slots.map((slot, index) => {
+        const marker = document.createComment("lcm-order-slot-" + index);
+        slot.replaceWith(marker);
+        return marker;
+      });
+      requested.forEach((child, index) => markers[index].replaceWith(child));
     }
   }
 
