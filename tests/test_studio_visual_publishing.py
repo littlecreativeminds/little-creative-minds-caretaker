@@ -13,6 +13,8 @@ class StudioVisualPublishingTests(unittest.TestCase):
         cls.renderer = (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8")
         cls.editor = (ROOT / "site/studio/visual-editor.html").read_text(encoding="utf-8")
         cls.config = (ROOT / "supabase/config.toml").read_text(encoding="utf-8")
+        cls.theme_migration = (ROOT / "supabase/migrations/20261201220000_public_seasonal_theme_activation.sql").read_text(encoding="utf-8")
+        cls.theme_loader = (ROOT / "site/assets/seasonal-theme.js").read_text(encoding="utf-8")
 
     def test_public_images_are_separate_from_private_upload_bucket(self):
         self.assertIn("studio-published-assets", self.migration)
@@ -73,6 +75,21 @@ class StudioVisualPublishingTests(unittest.TestCase):
     def test_draft_is_owner_scoped_before_private_images_are_copied(self):
         self.assertIn('created_by: "eq." + user.id', self.edge)
         self.assertIn('created_by: "eq." + authenticatedUser.id', self.edge)
+
+    def test_seasonal_theme_state_is_only_accessible_through_guarded_rpcs(self):
+        self.assertIn("alter table public.public_site_theme_state enable row level security", self.theme_migration)
+        self.assertIn("revoke all on table public.public_site_theme_state from public, anon, authenticated", self.theme_migration)
+        self.assertIn("grant execute on function public.get_public_site_theme() to anon, authenticated", self.theme_migration)
+        self.assertIn("grant execute on function public.set_public_site_theme(text) to authenticated", self.theme_migration)
+        self.assertIn("public.is_studio_admin()", self.theme_migration)
+
+    def test_seasonal_theme_loader_only_applies_allowlisted_visual_palettes(self):
+        self.assertIn("Object.prototype.hasOwnProperty.call(themes, id)", self.theme_loader)
+        self.assertIn("credentials: 'omit'", self.theme_loader)
+        self.assertIn("Fail closed to the protected everyday design", self.theme_loader)
+        self.assertNotIn("innerHTML", self.theme_loader)
+        self.assertNotIn("location.href", self.theme_loader)
+        self.assertNotIn("fetch(", self.theme_loader.split("fetch(url + '/rest/v1/rpc/get_public_site_theme'", 1)[0])
 
     def test_publish_failure_restores_draft_and_removes_copied_images(self):
         self.assertIn("change_payload: originalPayload", self.edge)
