@@ -311,5 +311,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("required family consent is in place", self.html)
         self.assertIn("Do not upload forms, addresses, private family records", self.html)
 
+
+    def test_private_storage_migration_never_overwrites_an_existing_bucket(self):
+        self.assertIn("on conflict (id) do nothing", self.migration.lower())
+        self.assertIn("raise exception 'the existing studio-assets bucket does not match", self.migration.lower())
+        self.assertNotIn("on conflict (id) do update", self.migration.lower())
+
 if __name__ == "__main__":
     unittest.main()
