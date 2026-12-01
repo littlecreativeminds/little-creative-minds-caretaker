@@ -104,8 +104,8 @@ This guide describes the current foundation and planned workflow. The following 
 - Allowlisting the production Studio and isolated preview URLs as Supabase Auth password-recovery redirect destinations
 - Configuring the Gemini key as a Supabase Edge Function secret
 - Testing real sign-in, uploads, and AI suggestions with the existing shared account
-- A true visual page editor that edits approved content sections
-- An exact private preview of the real page
+- Direct editing of approved content fields on the actual website page templates
+- A complete exact preview including live dynamic class information (the current safe preview intentionally disables dynamic data and interactive features)
 - Owner approval, safe publishing, version backups, and tested rollback
 - A practice session with the sister
 
