@@ -193,5 +193,25 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("Remove from library", self.sister_guide)
         self.assertIn("does not change the live website", self.sister_guide)
 
+
+    def test_actual_page_preview_is_allowlisted_and_disables_interactive_features(self):
+        self.assertIn("id=\"preview-real-page\"", self.html)
+        self.assertIn("'Homepage': '/'", self.html)
+        self.assertIn("'Project gallery': '/gallery.html'", self.html)
+        self.assertIn("parsed.querySelectorAll('script, iframe, object, embed')", self.html)
+        self.assertIn("parsed.querySelectorAll('a')", self.html)
+        self.assertIn("link.removeAttribute('href')", self.html)
+        self.assertIn("sandbox=\"allow-same-origin\"", self.html)
+        self.assertIn("PRIVATE PREVIEW · NOT PUBLISHED", self.html)
+        self.assertIn("No changes were made.", self.html)
+
+    def test_actual_page_preview_blocks_owner_review_and_dynamic_protected_pages(self):
+        start = self.html.index("const pageMap = {")
+        end = self.html.index("};", start) + 2
+        page_map = self.html[start:end]
+        for protected in ["Pricing information (owner review)", "Safety and policies (owner review)", "Art Kits information (checkout protected)", "Individual class", "Registration"]:
+            self.assertNotIn(protected, page_map)
+        self.assertIn("Classes page (page content only)", page_map)
+
 if __name__ == "__main__":
     unittest.main()
