@@ -85,6 +85,18 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("$('publish').disabled=true", self.editor)
         self.assertIn("studio-publish-visual-draft", self.editor)
 
+    def test_migration_has_one_complete_publish_and_restore_rpc(self):
+        self.assertEqual(self.migration.count("create or replace function public.publish_studio_visual_draft"), 1)
+        self.assertEqual(self.migration.count("create or replace function public.restore_public_site_visual_content"), 1)
+        self.assertIn("published/[A-Za-z0-9._/-]{1,240}$", self.migration)
+        self.assertIn("version.created_by = v_user_id", self.migration)
+
+    def test_editor_preview_preserves_form_layout_but_disables_actions(self):
+        self.assertIn("parsed.querySelectorAll('form').forEach", self.editor)
+        self.assertIn("x.disabled=true", self.editor)
+        self.assertNotIn("querySelectorAll('script,form')", self.editor)
+        self.assertNotIn("\\n$('apply-text')", self.editor)
+
 
 if __name__ == "__main__":
     unittest.main()
