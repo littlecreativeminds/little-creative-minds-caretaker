@@ -22,6 +22,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Never let Studio AI execute arbitrary HTML, JavaScript, SQL, or shell commands.
 - Keep backups/version history and a tested rollback path for every published change.
 
+## Later owner setup
+- Use `docs/PRIVATE_STUDIO_OWNER_GO_LIVE_CHECKLIST.md` for the later owner-approved Supabase migration, Edge Function configuration, Auth redirects, private tests, One.com preview, and isolated `/studio/` upload. The checklist is preparation only; no live setup or upload has been performed.
+
 ## Existing foundation
 - The original `20261130010000_studio_foundation.sql` migration was previously applied by the owner in Supabase; its source is now restored to this repository so the schema history is documented and reproducible.
 - The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, expanded seasonal options, a database-backed per-user AI rate limit, and immutable draft revision snapshots. It still requires review and application in Supabase before uploads/settings will work.
