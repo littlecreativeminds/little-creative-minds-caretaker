@@ -335,5 +335,13 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertNotIn("delete_remote_files: true", workflow)
         self.assertNotIn("local_path: \"./site/*\"", workflow)
 
+
+    def test_private_asset_library_batches_short_lived_signed_preview_links(self):
+        self.assertIn("createSignedUrls(visibleFiles.map(file => 'shared/' + file.name), 300)", self.html)
+        self.assertIn("signedUrls.set(item.path, item.signedUrl)", self.html)
+        self.assertIn("const signedUrl = signedUrls.get(filePath)", self.html)
+        self.assertNotIn("createSignedUrl(filePath, 300)", self.html)
+        self.assertIn("const isImage = /^image\\\\/(jpeg|png|webp|gif)$/i", self.html)
+
 if __name__ == "__main__":
     unittest.main()
