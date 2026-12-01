@@ -5,7 +5,6 @@ const ALLOWED_ORIGINS = new Set([
 const MAX_BODY_BYTES = 12_000;
 const MAX_REQUEST_CHARS = 3_000;
 const TIMEOUT_MS = 18_000;
-const recentRequests = new Map<string, number[]>();
 
 const baseHeaders = {
   "Content-Type": "application/json; charset=utf-8",
@@ -39,13 +38,18 @@ async function fetchTimed(url: string, init: RequestInit = {}) {
   }
 }
 
-function withinRateLimit(userId: string): boolean {
-  const now = Date.now();
-  const recent = (recentRequests.get(userId) ?? []).filter((stamp) => now - stamp < 60_000);
-  if (recent.length >= 8) return false;
-  recent.push(now);
-  recentRequests.set(userId, recent);
-  return true;
+async function consumePersistentRateLimit(baseUrl: string, anonKey: string, token: string): Promise<boolean> {
+  const response = await fetchTimed(baseUrl + "/rest/v1/rpc/consume_studio_ai_rate_limit", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      apikey: anonKey,
+      Authorization: "Bearer " + token,
+    },
+    body: JSON.stringify({ p_max_requests: 8 }),
+  });
+  if (!response.ok) throw new Error("Studio AI rate limit is unavailable");
+  return await response.json() === true;
 }
 
 async function authorizeStudioUser(baseUrl: string, anonKey: string, token: string) {
@@ -124,7 +128,7 @@ Deno.serve(async (req: Request) => {
   try {
     const user = await authorizeStudioUser(supabaseUrl, anonKey, token);
     if (!user) return respond({ error: "Your account is not authorized for the Private Studio." }, 403, origin);
-    if (!withinRateLimit(user.id)) return respond({ error: "Please wait a minute before asking for another design idea." }, 429, origin);
+    if (!await consumePersistentRateLimit(supabaseUrl, anonKey, token)) return respond({ error: "Please wait a minute before asking for another design idea." }, 429, origin);
 
     const prompt = [
       "Website area: " + page,
