@@ -446,7 +446,7 @@
       if (!email) { setStatus(loginStatus, 'Enter the shared Studio email first.', 'error'); return; }
       const button = $('forgot-password'); button.disabled = true;
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/studio/'
+        redirectTo: window.location.origin + window.location.pathname
       });
       button.disabled = false;
       setStatus(loginStatus, error
