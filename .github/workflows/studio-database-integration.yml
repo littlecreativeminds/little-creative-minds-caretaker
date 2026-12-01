@@ -42,6 +42,8 @@ jobs:
       PGDATABASE: studio_test
     steps:
       - uses: actions/checkout@v7
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
       - name: Apply minimal Supabase-compatible fixture
         run: psql -v ON_ERROR_STOP=1 -f tests/sql/supabase-fixture.sql
       - name: Apply Studio migrations in order
