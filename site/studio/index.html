@@ -70,9 +70,21 @@
           <input id="password" name="password" type="password" autocomplete="current-password" required>
         </div>
         <button id="login-button" class="btn p" type="submit">Sign in securely</button>
+        <button id="forgot-password" class="btn s small-btn" type="button">Forgot password?</button>
       </form>
       <div id="login-status" class="status" role="status" aria-live="polite">Your Studio session is protected by Supabase authentication.</div>
       <p class="muted"><small>This is the existing shared Studio account. Keep its password private and use the account recovery options if needed.</small></p>
+    </section>
+
+    <section id="recovery-panel" class="studio-card hidden" aria-labelledby="recovery-title">
+      <p class="muted">ACCOUNT RECOVERY</p><h1 id="recovery-title">Choose a new password</h1>
+      <p class="muted">This changes the shared Studio password for both the owner and her sister. Please let the other person know through your usual private method.</p>
+      <form id="recovery-form">
+        <div class="field"><label for="new-password">New password (at least 12 characters)</label><input id="new-password" type="password" autocomplete="new-password" minlength="12" required></div>
+        <div class="field"><label for="confirm-password">Confirm new password</label><input id="confirm-password" type="password" autocomplete="new-password" minlength="12" required></div>
+        <button id="recovery-button" class="btn p" type="submit">Update shared password</button>
+      </form>
+      <div id="recovery-status" class="status" role="status" aria-live="polite">Use the secure link sent to the shared email inbox.</div>
     </section>
 
     <section id="studio-panel" class="studio-card hidden" aria-labelledby="studio-title">
@@ -140,6 +152,8 @@
     const studioPanel = $('studio-panel');
     const loginStatus = $('login-status');
     const studioStatus = $('studio-status');
+    const recoveryPanel = $('recovery-panel');
+    const recoveryStatus = $('recovery-status');
     let client = null;
     let currentUser = null;
     let selectedColor = 'soft-pastels';
@@ -174,6 +188,7 @@
     }
     function showLogin(message, kind) {
       studioPanel.classList.add('hidden');
+      recoveryPanel.classList.add('hidden');
       loginPanel.classList.remove('hidden');
       if (message) setStatus(loginStatus, message, kind || '');
     }
@@ -393,11 +408,16 @@
       client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
-      const { data: { session } } = await client.auth.getSession();
-      await authorizeSession(session);
-      client.auth.onAuthStateChange((_event, session) => {
-        if (session) setTimeout(() => authorizeSession(session), 0);
-        else showLogin();
+      client.auth.onAuthStateChange((event, session) => {
+        if (event === 'PASSWORD_RECOVERY') {
+          loginPanel.classList.add('hidden');
+          studioPanel.classList.add('hidden');
+          recoveryPanel.classList.remove('hidden');
+          setStatus(recoveryStatus, 'You are using a secure recovery link. Choose a new password for the shared Studio account.');
+          return;
+        }
+        if (session) setTimeout(() => authorizeSession(session).catch(() => showLogin('Studio sign-in could not be verified. Please try again.', 'error')), 0);
+        else { currentUser = null; showLogin(); }
       });
     }
 
@@ -417,7 +437,40 @@
         setStatus(loginStatus, 'Sign-in failed. Check the email/password and confirm your shared Studio account is active and approved.', 'error');
         return;
       }
-      await authorizeSession(data.session);
+      setStatus(loginStatus, 'Sign-in successful. Opening your Studio…', 'success');
+    });
+
+    $('forgot-password').addEventListener('click', async () => {
+      if (!client) return;
+      const email = $('email').value.trim();
+      if (!email) { setStatus(loginStatus, 'Enter the shared Studio email first.', 'error'); return; }
+      const button = $('forgot-password'); button.disabled = true;
+      const { error } = await client.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + '/studio/'
+      });
+      button.disabled = false;
+      setStatus(loginStatus, error
+        ? 'The recovery email could not be sent. Please try again or use the account recovery options in Supabase.'
+        : 'If this account is active, a password recovery link has been sent to the shared Studio inbox. Check that inbox and open the link on this website.', error ? 'error' : 'success');
+    });
+
+    $('recovery-form').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!client) return;
+      const password = $('new-password').value;
+      if (password.length < 12 || password !== $('confirm-password').value) {
+        setStatus(recoveryStatus, password.length < 12 ? 'Choose a password with at least 12 characters.' : 'The two passwords do not match.', 'error');
+        return;
+      }
+      const button = $('recovery-button'); button.disabled = true;
+      const { error } = await client.auth.updateUser({ password });
+      button.disabled = false;
+      $('new-password').value = ''; $('confirm-password').value = '';
+      if (error) { setStatus(recoveryStatus, 'The password could not be updated. The recovery link may have expired; request a new one.', 'error'); return; }
+      recoveryPanel.classList.add('hidden');
+      setStatus(loginStatus, 'The shared password was updated. Both people using this account need the new password.', 'success');
+      const { data: { session } } = await client.auth.getSession();
+      if (session) await authorizeSession(session);
     });
 
     $('draft-form').addEventListener('submit', async (event) => {
