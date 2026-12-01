@@ -42,7 +42,7 @@
     .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;margin-top:14px}
     .asset-card{min-width:0;border:1px solid #e4dbe9;border-radius:12px;padding:8px;background:#fff}
     .asset-card img{width:100%;height:92px;object-fit:cover;border-radius:8px}
-    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.seo-snippet{border:1px solid #d8cddd;border-radius:12px;padding:14px;margin-top:12px;background:#fff}.seo-snippet strong{display:block;color:#1a0dab;font-size:1.05rem;font-weight:500}.seo-snippet p{color:#006621;font-size:.82rem;margin:4px 0}.seo-snippet span{color:#4d5156;font-size:.9rem}.real-preview-frame{display:block;width:100%;height:72vh;min-height:520px;border:1px solid #d8cddd;border-radius:14px;background:#fff;margin-top:12px}.real-preview-frame.hidden{display:none}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
+    .asset-card a,.asset-card small{display:block;overflow-wrap:anywhere;font-size:.82rem}.asset-remove{margin-top:8px;width:100%;font-size:.78rem}.seo-snippet{border:1px solid #d8cddd;border-radius:12px;padding:14px;margin-top:12px;background:#fff}.seo-snippet strong{display:block;color:#1a0dab;font-size:1.05rem;font-weight:500}.seo-snippet p{color:#006621;font-size:.82rem;margin:4px 0}.seo-snippet span{color:#4d5156;font-size:.9rem}.real-preview-frame{display:block;width:100%;height:72vh;min-height:520px;border:1px solid #d8cddd;border-radius:14px;background:#fff;margin-top:12px}.real-preview-frame.hidden{display:none}.real-preview-frame[data-viewport="phone"]{width:390px;max-width:100%;height:760px;margin:12px auto}.real-preview-frame[data-viewport="tablet"]{width:768px;max-width:100%;height:850px;margin:12px auto}.real-preview-frame[data-viewport="desktop"]{width:100%;height:72vh;margin:12px auto}.asset-file-icon{display:flex;min-height:92px;align-items:center;justify-content:center;background:#f7f2f8;border-radius:8px;font-weight:700;color:#665b70}
     .hint{font-size:.88rem;color:#665b70}
     @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
@@ -133,6 +133,7 @@
             <h3>Preview on the real website design</h3>
             <p class="hint">Loads the current public page design and places your draft heading, wording, and selected gallery photo into a private, non-interactive preview. Live forms, buttons, class data, and scripts are disabled. This is still a preview—not a published change.</p>
             <button id="preview-real-page" class="btn s small-btn" type="button">Preview this idea on the website</button>
+            <div class="field"><label for="preview-viewport">Preview size</label><select id="preview-viewport"><option value="phone">Phone</option><option value="tablet">Tablet</option><option value="desktop">Computer</option></select></div>
             <div id="real-preview-status" class="hint" role="status" aria-live="polite">Your live website stays unchanged.</div>
             <iframe id="real-preview-frame" class="real-preview-frame hidden" title="Private website page preview" sandbox="allow-same-origin" loading="lazy"></iframe>
           </section>
@@ -633,6 +634,11 @@
       $('design-preview').classList.remove('hidden');
       $('design-preview').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
+
+    $('preview-viewport').addEventListener('change', () => {
+      $('real-preview-frame').dataset.viewport = $('preview-viewport').value;
+    });
+    $('real-preview-frame').dataset.viewport = $('preview-viewport').value;
 
     $('preview-real-page').addEventListener('click', async () => {
       const button = $('preview-real-page');
