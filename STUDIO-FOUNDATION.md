@@ -83,6 +83,7 @@ A user should be able to describe a desired change in plain language, upload ima
 ### Completed on `studio-foundation`
 - Confirmed the website's public Supabase project reference from `site/assets/config.js`: `jnvojxtmjmiacifwznfo`.
 - Confirmed the public site deploy workflow only deploys `site/**` after changes reach `main`; Studio branch changes do not deploy.
+- Added `.github/workflows/studio-preview.yml`, a separate manual-only preview workflow. It runs the repository safety tests and defaults to a dry run; an explicit workflow input is required before it uploads only `site/studio/*` to the isolated One.com `/studio-preview/` folder. It never uploads the rest of the website or deletes remote files.
 - Added `supabase/migrations/20261130010000_studio_foundation.sql` with private Studio administrator membership, seasonal settings, and draft/version history tables.
 - Added `site/studio/index.html`, a mobile-friendly sign-in shell using the existing public Supabase client configuration. It has no public sign-up, checks the signed-in user against `studio_admins`, and shows only private settings/version metadata after authorization.
 - The initial shell can save a seasonal preference to the private database, but explicitly does not apply that preference to the public website.
@@ -99,7 +100,7 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 ## Remaining setup information
 
 - Confirm Supabase Auth signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
-- Test the new `/studio/` sign-in shell in a safe preview. The migration and shared administrator membership have already been confirmed by the user.
+- Run the Studio Preview workflow once with its default dry-run setting, then deliberately enable its isolated preview upload and test the shared `/studio-preview/` sign-in shell. The migration and shared administrator membership have already been confirmed by the user.
 - Confirm the existing storage buckets and policies before implementing image uploads.
 - Do not create another Auth user or repeat the administrator membership upsert; the shared account and `master_admin` membership are already in place.
 - Do not request or store user passwords in this repository.
