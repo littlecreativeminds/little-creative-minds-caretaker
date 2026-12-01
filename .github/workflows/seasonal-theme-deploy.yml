@@ -12,6 +12,11 @@ on:
         type: boolean
         required: true
         default: false
+      confirm_visual_editor_migration_applied:
+        description: "Confirm the reviewed visual-editor publishing migration has been tested and applied to production Supabase"
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -30,7 +35,8 @@ jobs:
         if: ${{ inputs.dry_run == false }}
         run: |
           set -euo pipefail
-          test "${{ inputs.confirm_database_migration_applied }}" = "true" || { echo "::error::Apply and verify the reviewed Supabase migration before uploading the public theme loader."; exit 1; }
+          test "${{ inputs.confirm_database_migration_applied }}" = "true" || { echo "::error::Apply and verify the reviewed seasonal-theme Supabase migration before uploading public theme assets."; exit 1; }
+          test "${{ inputs.confirm_visual_editor_migration_applied }}" = "true" || { echo "::error::Test and apply the reviewed visual-editor publishing migration before uploading the public visual renderer."; exit 1; }
       - name: Check out main
         uses: actions/checkout@v7
       - name: Set up Python
@@ -45,11 +51,15 @@ jobs:
         run: |
           set -euo pipefail
           test -f site/assets/seasonal-theme.js
+          test -f site/assets/visual-content.js
           for page in 404.html about.html class.html classes.html contact.html draw.html faq.html gallery.html index.html make-at-home.html pricing.html privacy.html referral-card.html register.html safety.html terms.html what-to-expect.html; do
             test -f "site/$page"
             grep -q '/assets/seasonal-theme.js' "site/$page"
           done
-          echo "Verified 17 public HTML pages plus the single allowlisted theme loader."
+          for page in index.html about.html classes.html gallery.html faq.html what-to-expect.html make-at-home.html draw.html; do
+            grep -q '/assets/visual-content.js' "site/$page"
+          done
+          echo "Verified 17 public HTML pages, the seasonal theme loader, and the visual renderer on its 8 allowlisted pages."
       - name: Validate verified One.com settings
         if: ${{ inputs.dry_run == false }}
         env:
@@ -91,6 +101,7 @@ jobs:
               printf 'put %s %s\n' "site/$page" "$page"
             done
             printf 'put site/assets/seasonal-theme.js assets/seasonal-theme.js\n'
+            printf 'put site/assets/visual-content.js assets/visual-content.js\n'
           } > "$RUNNER_TEMP/seasonal-theme-deploy.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/seasonal-theme-deploy.sftp" cdix206me_ssh@ssh.cdix206me.service.one
-          echo "Uploaded only the allowlisted public theme loader and HTML pages. No Studio files or remote deletions were performed."
+          echo "Uploaded only allowlisted public HTML pages and the seasonal-theme and visual-content renderers. No Studio files or remote deletions were performed."
