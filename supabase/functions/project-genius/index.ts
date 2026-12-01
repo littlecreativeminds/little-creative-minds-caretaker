@@ -2,7 +2,10 @@
 // Deploy:  supabase functions deploy project-genius --no-verify-jwt
 
 const GEMINI_KEY = (Deno.env.get('GENIUS_GEMINI_KEY') || '').trim();
-const GEMINI_MODEL = (Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash').trim();
+const CONFIGURED_GEMINI_MODEL = (Deno.env.get('GEMINI_MODEL') || '').trim();
+const GEMINI_MODEL = !CONFIGURED_GEMINI_MODEL || CONFIGURED_GEMINI_MODEL === 'gemini-2.5-flash'
+  ? 'gemini-3.8-flash'
+  : CONFIGURED_GEMINI_MODEL;
 const GROQ_KEY = (Deno.env.get('GROQ_API_KEY') || '').trim();
 const GROQ_MODEL = (Deno.env.get('GROQ_MODEL') || 'llama-3.3-70b-versatile').trim();
 const ORIGINS = ['https://littlecreativemindsfl.com', 'https://www.littlecreativemindsfl.com'];
