@@ -192,7 +192,13 @@
       const select = $('draft-section');
       const choices = pageSections[$('draft-page').value] || ["Custom content idea"];
       select.replaceChildren(...choices.map(value => new Option(value, value)));
-      $('page-safety-note').textContent = pageSafetyNotes[$('draft-page').value] || "Only approved content suggestions are saved. Protected website features are not edited.";
+      const selectedSection = select.value || "";
+      const sectionNote = selectedSection.includes("Art Kits")
+        ? "Owner review required. Promotional wording only; checkout, orders, prices, and payment processing are protected."
+        : selectedSection.includes("pricing")
+          ? "Owner review required. Amounts and payment destinations are protected."
+          : "";
+      $('page-safety-note').textContent = sectionNote || pageSafetyNotes[$('draft-page').value] || "Only approved content suggestions are saved. Protected website features are not edited.";
     }
     const paletteBackgrounds = { 'soft-pastels':'linear-gradient(135deg,#fff0f4,#eaf7f3)', 'bright-playful':'linear-gradient(135deg,#fff0b8,#ffe1eb)', 'calm-nature':'linear-gradient(135deg,#eef6e9,#f4eedc)', 'ocean':'linear-gradient(135deg,#e7f7fa,#eceffd)', 'warm-cozy':'linear-gradient(135deg,#fff0df,#f6e5d6)' };
 
