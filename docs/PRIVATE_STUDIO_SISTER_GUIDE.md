@@ -1,0 +1,99 @@
+# Little Creative Minds Private Studio — Family Guide
+
+This guide is written for the person maintaining the website, not a web developer.
+
+## What the Studio is for
+
+The Studio is a private workspace for planning safe improvements to the Little Creative Minds website. It is designed to work on a phone or computer.
+
+The owner and her sister continue using the existing shared Studio account:
+- Email: littlecreativemindsllc@gmail.com
+- The account and its master-admin membership must remain unchanged.
+- Never put the password, recovery codes, or security codes in this guide, GitHub, or a chat.
+
+Because the owner and sister share one sign-in, the Studio can record that the shared account made a change, but it cannot reliably tell which person was using it.
+
+## What you can do in the current Studio build
+
+### 1. Sign in
+1. Open the private Studio page supplied by the owner.
+2. Sign in with the existing shared Studio account.
+3. If access is denied, stop and ask the owner to check the account. Do not create a new account or change its email.
+
+### 2. Upload photos
+1. Open **Photo library**.
+2. Tap the file picker and choose up to 8 JPG, PNG, WEBP, GIF, or PDF files.
+3. Each file must be 10 MB or smaller.
+4. Tap **Upload selected files privately**.
+5. Wait for the result and check the thumbnails.
+
+Uploads stay in private storage. Uploading a photo does not add it to a public page. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
+
+### 3. Choose a creative direction
+1. Open **Creative looks**.
+2. Pick a season or occasion.
+3. Pick a color direction and overall feeling.
+4. Save the preference.
+
+These choices are planning preferences only until a future publishing workflow is completed.
+
+### 4. Plan a page change
+1. Open **Create a change**.
+2. Select the page you want to improve.
+3. Choose the type of change.
+4. Give the idea a short name.
+5. Describe what you want in ordinary words.
+6. Add any extra instructions, such as keeping an existing button or link unchanged.
+7. Optionally choose a photo from the private library.
+8. Use **Preview my idea** for a simple concept preview. It is not an exact copy of the live website.
+
+### 5. Ask the AI design assistant
+1. Describe your idea first.
+2. Tap **Ask the AI design assistant**.
+3. Read the summary, suggested wording, visual direction, photo guidance, and accessibility tips.
+4. If the suggestion is useful, tap **Add these ideas to my draft**.
+5. Review everything and tap **Save my idea privately**.
+
+The AI assistant only suggests ideas. It cannot publish, edit the live site, or change business records. If it says the assistant is not connected, save your idea as a private draft and ask the owner to complete the secure Supabase configuration.
+
+### 6. Save a private draft
+Tap **Save my idea privately**. A saved draft is a request for a future website change. It does not alter the live website.
+
+## Protected parts of the website
+
+Do not use the creative editor or AI to change:
+- Class dates, schedules, available places, or live class records
+- Registration forms or class sign-up links
+- Payments, checkout, or Art Kit purchase processing
+- Parent signatures, consent forms, or other submitted forms
+- Legal notices, privacy, safety, refund, or cancellation policies
+- Supabase data, account access, or website integrations
+
+The visual editor and publishing system must keep these areas protected. Pricing and policy wording always needs owner review.
+
+## If something goes wrong
+
+- If an upload fails, check the file type and size and try again once.
+- If the private library is unavailable, the storage setup may not yet be finished. Do not try to upload files to the public website instead.
+- If the AI assistant is unavailable, save the idea privately. Do not paste passwords or API keys into the Studio.
+- If you see anything that looks like a live website change, stop and contact the owner before continuing.
+- Never change DNS, hosting settings, GitHub settings, Supabase project settings, or payment settings as part of ordinary website editing.
+
+## Current limitations — important
+
+This guide describes the current foundation and planned workflow. The following still require implementation and real testing before the Studio is ready for independent day-to-day website management:
+- Applying the private storage/theme/rate-limit migration in Supabase
+- Configuring the Gemini key as a Supabase Edge Function secret
+- Testing real sign-in, uploads, and AI suggestions with the existing shared account
+- A true visual page editor that edits approved content sections
+- An exact private preview of the real page
+- Owner approval, safe publishing, version backups, and tested rollback
+- A practice session with the sister
+
+Do not treat a concept preview or saved draft as a published change.
+
+## Continuity and recovery
+
+The owner should keep the account recovery email/phone current and securely available to the sister through a trusted password manager or other private method. Do not store credentials in this repository.
+
+The owner should also keep a current backup of the website and a copy of the Studio handover guide. Before the Studio is used for publishing, the backup and rollback process must be tested and documented with the sister.
