@@ -23,7 +23,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 
 ## Existing foundation
 - The original `20261130010000_studio_foundation.sql` migration was previously applied by the owner in Supabase; its source is now restored to this repository so the schema history is documented and reproducible.
-- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, and expanded seasonal options. It still requires review and application in Supabase before uploads/settings will work.
+- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, expanded seasonal options, and a database-backed per-user AI rate limit. It still requires review and application in Supabase before uploads/settings will work.
 - Private Studio shell at site/studio/index.html.
 - Supabase Auth sign-in and active Studio membership check.
 - Existing migration creates studio_admins, studio_settings, and studio_content_versions with RLS.
