@@ -7,7 +7,7 @@ const GEMINI_MODEL = !CONFIGURED_GEMINI_MODEL || CONFIGURED_GEMINI_MODEL === 'ge
   ? 'gemini-3.8-flash'
   : CONFIGURED_GEMINI_MODEL;
 const GROQ_KEY = (Deno.env.get('GROQ_API_KEY') || '').trim();
-const GROQ_MODEL = (Deno.env.get('GROQ_MODEL') || 'llama-3.3-70b-versatile').trim();
+const GROQ_MODEL = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
 const ORIGINS = ['https://littlecreativemindsfl.com', 'https://www.littlecreativemindsfl.com'];
 const TIMES = [15, 30, 45, 60, 90, 120];
 const SKILLS = ['fine motor', 'creativity', 'STEM', 'language', 'sensory play', 'problem solving', 'gross motor', 'color and design', 'math', 'nature'];
