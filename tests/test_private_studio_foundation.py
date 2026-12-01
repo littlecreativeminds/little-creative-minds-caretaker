@@ -103,6 +103,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("Your live website is not being changed.", self.html)
         self.assertIn('id="preview-idea"', self.html)
         self.assertIn('id="design-preview"', self.html)
+        self.assertIn('id="preview-phone"', self.html)
+        self.assertIn('id="preview-desktop"', self.html)
         self.assertIn("selected_photo", self.html)
         self.assertIn("PRIVATE CONCEPT PREVIEW", self.html)
         self.assertIn('id="draft-section"', self.html)
