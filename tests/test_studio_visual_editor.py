@@ -26,8 +26,10 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn('sandbox="allow-same-origin"', self.editor)
         self.assertNotIn("allow-scripts", self.editor)
 
-    def test_preview_removes_scripts_forms_and_embedded_frames(self):
-        self.assertIn("script,iframe,form,object,embed", self.editor)
+    def test_preview_removes_scripts_and_embedded_frames_but_preserves_disabled_forms(self):
+        self.assertIn("script,iframe,object,embed", self.editor)
+        self.assertIn("parsed.querySelectorAll('form').forEach", self.editor)
+        self.assertIn("x.disabled=true", self.editor)
         self.assertIn("credentials:'same-origin'", self.editor)
 
     def test_editable_content_is_limited_to_safe_text_photo_and_section_targets(self):
