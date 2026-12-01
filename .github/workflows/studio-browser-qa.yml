@@ -46,5 +46,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: studio-mobile-preview
-          path: /tmp/studio-mobile-themes.png
+          path: |
+            /tmp/studio-mobile-dashboard.png
+            /tmp/studio-mobile-themes.png
           if-no-files-found: ignore
