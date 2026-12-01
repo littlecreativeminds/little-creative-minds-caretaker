@@ -271,5 +271,10 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("real-preview-frame[data-viewport=\"tablet\"]", self.html)
         self.assertIn("real-preview-frame[data-viewport=\"desktop\"]", self.html)
 
+
+    def test_production_deploy_installs_the_repository_pinned_requirements(self):
+        self.assertIn("run: pip install -r requirements.txt", self.deploy_workflow)
+        self.assertNotIn("pip install requests==2.32.3", self.deploy_workflow)
+
 if __name__ == "__main__":
     unittest.main()
