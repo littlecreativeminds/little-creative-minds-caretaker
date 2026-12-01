@@ -57,7 +57,7 @@ class StudioVisualPublishingTests(unittest.TestCase):
     def test_publish_failure_restores_draft_and_removes_copied_images(self):
         self.assertIn("change_payload: originalPayload", self.edge)
         self.assertIn("method: \"DELETE\"", self.edge)
-        self.assertIn("The live page was not changed", self.edge)
+        self.assertIn("live page was not changed", self.edge)
 
     def test_public_renderer_fails_closed_and_uses_safe_dom_apis(self):
         self.assertIn("get_public_site_visual_content", self.renderer)
