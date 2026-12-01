@@ -76,7 +76,7 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
         run: |
           set -euo pipefail
-          printf '%s\n' "pwd" "ls -ld $SFTP_REMOTE_DIR" > "$RUNNER_TEMP/studio-readonly-check.sftp"
+          printf '%s\n' "pwd" "ls -l $SFTP_REMOTE_DIR" > "$RUNNER_TEMP/studio-readonly-check.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \
             -oBatchMode=no \
             -P "$SFTP_PORT" \
