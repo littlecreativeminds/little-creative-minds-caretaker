@@ -1,0 +1,75 @@
+name: Deploy private Studio to One.com (manual only)
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run checks only; do not connect to One.com or upload files"
+        type: boolean
+        required: true
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: studio-production-upload
+  cancel-in-progress: false
+jobs:
+  deploy-studio:
+    name: Validate and optionally deploy the private Studio only
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main branch
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main" || { echo "::error::The private Studio can be deployed only from main after the PR is reviewed and merged."; exit 1; }
+      - name: Check out main
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install pinned project dependencies
+        run: pip install -r requirements.txt
+      - name: Run repository safety tests
+        run: python -m unittest discover -s tests -v
+      - name: Verify isolated Studio deployment scope
+        run: |
+          set -euo pipefail
+          test -f site/studio/index.html || { echo "::error::Studio entry page is missing."; exit 1; }
+          test -d site/studio || { echo "::error::Studio directory is missing."; exit 1; }
+          echo "Verified: only site/studio/* is eligible for this deployment."
+      - name: Validate One.com settings
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
+          test -n "$SFTP_REMOTE_DIR" || { echo "::error::Missing Actions variable SFTP_REMOTE_DIR."; exit 1; }
+          test -n "$SFTP_KNOWN_HOSTS" || { echo "::error::Missing Actions variable SFTP_KNOWN_HOSTS."; exit 1; }
+          if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
+            echo "::error::SFTP_REMOTE_DIR must be a simple path inside this account's One.com webroots directory."
+            exit 1
+          fi
+      - name: Dry run complete - no upload
+        if: ${{ inputs.dry_run }}
+        run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
+      - name: Upload only private Studio files to /studio/
+        if: ${{ inputs.dry_run == false }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y sshpass
+          : "${SFTP_KNOWN_HOSTS:?Missing verified One.com SSH host key.}"
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          REMOTE_STUDIO_DIR="${SFTP_REMOTE_DIR%/}/studio"
+          printf '%s\n' "-mkdir $REMOTE_STUDIO_DIR" "cd $REMOTE_STUDIO_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-deploy.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-deploy.sftp" cdix206me_ssh@ssh.cdix206me.service.one
+          echo "Only Studio files were uploaded to /studio/. No public-root files were uploaded and no remote deletion was performed."

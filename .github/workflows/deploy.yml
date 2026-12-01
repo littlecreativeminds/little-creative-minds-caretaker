@@ -2,7 +2,9 @@ name: Deploy to One.com (SFTP)
 on:
   push:
     branches: [main]
-    paths: ["site/**"]
+    paths:
+    - "site/**"
+    - "!site/studio/**"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -21,9 +23,16 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install test dependency
-        run: pip install requests==2.32.3
+        run: pip install -r requirements.txt
       - name: Run safety tests before deployment
         run: python -m unittest discover -s tests -v
+      - name: Require main branch for manual production uploads
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production uploads are allowed only from the main branch. Use the separate Studio preview workflow for test uploads."
+            exit 1
+          fi
       - name: Validate SFTP settings
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         env:
@@ -38,14 +47,23 @@ jobs:
             echo "::error::Missing repository variable SFTP_REMOTE_DIR. Set it to the exact One.com website folder."
             exit 1
           fi
-          case "$SFTP_REMOTE_DIR" in
-            /customers/6/7/2/cdix206me/webroots/*) ;;
-            *) echo "::error::SFTP_REMOTE_DIR must be inside this account's One.com webroots directory."; exit 1 ;;
-          esac
+          if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
+            echo "::error::SFTP_REMOTE_DIR must be a simple path inside this account's One.com webroots directory."
+            exit 1
+          fi
       - name: Dry run - no files uploaded
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: echo "Dry run complete. Safety tests passed. No connection or file upload was attempted."
-      - name: Upload website over SFTP
+      - name: Prepare production-only website files (exclude private Studio)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        run: |
+          set -euo pipefail
+          mkdir -p ".production-site"
+          rsync -a --exclude='/studio/' site/ ".production-site/"
+          test ! -e ".production-site/studio"
+          echo "Private Studio directory excluded from production deployment."
+
+      - name: Upload production website over SFTP
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
@@ -53,7 +71,7 @@ jobs:
           username: cdix206me_ssh
           port: 22
           password: ${{ secrets.SFTP_PASSWORD }}
-          local_path: "./site/*"
+          local_path: "./.production-site/*"
           remote_path: ${{ vars.SFTP_REMOTE_DIR }}
           sftp_only: true
           delete_remote_files: false
