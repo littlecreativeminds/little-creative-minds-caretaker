@@ -79,7 +79,7 @@ async function authorizeStudioUser(baseUrl: string, anonKey: string, token: stri
 
 const systemPrompt = `You are the creative website assistant for Little Creative Minds.
 Help a nontechnical family website manager turn an everyday-language request into a practical, friendly design proposal.
-Return ONLY a JSON object with these exact string fields: summary, headline, suggested_copy, visual_direction, photo_guidance, accessibility_notes, protected_features.
+Return ONLY a JSON object with these exact string fields: summary, headline, suggested_copy, seo_title, seo_description, visual_direction, photo_guidance, accessibility_notes, protected_features.
 Do not return HTML, CSS, JavaScript, SQL, markdown fences, URLs, code, or instructions to execute code.
 Never claim you changed the website, uploaded a photo, previewed, published, saved, or contacted anyone.
 Only propose content/design ideas. Never modify or suggest removing class registration, schedules, payment links, Art Kit checkout, parent signatures, forms, legal notices, Supabase data/integrations, navigation, or existing safety features.
@@ -164,7 +164,7 @@ Deno.serve(async (req: Request) => {
     const cleanProposal = {
       summary: safeText(proposal.summary, 500),
       headline: safeText(proposal.headline, 180),
-      suggested_copy: safeText(proposal.suggested_copy, 1_200),
+      suggested_copy: safeText(proposal.suggested_copy, 1_200),\n      seo_title: safeText(proposal.seo_title, 60),\n      seo_description: safeText(proposal.seo_description, 160),
       visual_direction: safeText(proposal.visual_direction, 800),
       photo_guidance: safeText(proposal.photo_guidance, 500),
       accessibility_notes: safeText(proposal.accessibility_notes, 500),
