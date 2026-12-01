@@ -687,7 +687,7 @@
           }
         }
 
-        parsed.querySelectorAll('script, iframe, object, embed').forEach(node => node.remove());
+        parsed.querySelectorAll('script, iframe, object, embed, meta[http-equiv="refresh"]').forEach(node => node.remove());
         parsed.querySelectorAll('*').forEach(node => {
           Array.from(node.attributes).forEach(attribute => {
             if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name);
