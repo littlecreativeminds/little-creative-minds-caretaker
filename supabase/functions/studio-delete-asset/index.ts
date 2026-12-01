@@ -112,7 +112,7 @@ Deno.serve(async (req: Request) => {
     return respond({ error: "Content-Type must be application/json" }, 415, origin);
   }
 
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\\s+/i, "").trim();
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
   if (!token || token.length > 8_000) return respond({ error: "Please sign in to manage Studio files." }, 401, origin);
 
   let payload: Record<string, unknown>;
@@ -125,11 +125,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const path = typeof payload.path === "string" ? payload.path.trim() : "";
-  if (!/^shared\\/[a-z0-9._-]+$/i.test(path) || path.includes("..")) {
+  if (!/^shared\/[a-z0-9._-]+$/i.test(path) || path.includes("..")) {
     return respond({ error: "Only files inside the private Studio library can be removed." }, 400, origin);
   }
 
-  const baseUrl = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\\/$/, "");
+  const baseUrl = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
   if (!baseUrl || !anonKey || !serviceRoleKey) {
