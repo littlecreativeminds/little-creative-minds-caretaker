@@ -162,6 +162,7 @@ Deno.serve(async (req: Request) => {
     const versionQuery = new URLSearchParams({
       select: "id,title,status,change_payload",
       id: "eq." + versionId,
+      created_by: "eq." + user.id,
       status: "eq.draft",
       limit: "1",
     });
