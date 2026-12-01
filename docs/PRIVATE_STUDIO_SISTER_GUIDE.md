@@ -83,6 +83,14 @@ The visual editor and publishing system must keep these areas protected. Pricing
 4. This changes the password for both people who share the account. Tell the other person privately so they can sign in again.
 5. Never send the password or recovery link through a chat or add it to GitHub.
 
+## Download a copy of your saved Studio ideas
+
+1. Open **Saved ideas & change history**.
+2. Tap **Download a backup of my saved ideas**.
+3. Keep the downloaded JSON file somewhere private and safe, such as the business's secure cloud folder.
+
+This export contains saved Studio ideas, earlier draft versions, and design preferences. It does not include the public website files, original uploaded photos, class records, payments, parent forms, or signatures. It is an extra copy of Studio planning work, not a full website backup.
+
 ## Reopen an idea you already saved
 1. Go to **Saved ideas & change history**.
 2. Find the draft and tap **Continue editing**.
