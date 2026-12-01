@@ -36,6 +36,38 @@ const assert = require("node:assert/strict");
       await page.close();
     }
 
+    // Exercise the actual family dashboard shell in a signed-in visual state.
+    // Authentication is intentionally not bypassed in production; this is a local layout-only test.
+    for (const width of [320, 375, 390, 768, 1440]) {
+      const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.route("**/*", route => {
+        const url = new URL(route.request().url());
+        if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return route.continue();
+        return route.abort();
+      });
+      await page.goto("http://127.0.0.1:4173/studio/", { waitUntil: "domcontentloaded" });
+      await page.evaluate(() => {
+        document.querySelector("#login-panel")?.classList.add("hidden");
+        document.querySelector("#studio-panel")?.classList.remove("hidden");
+        const status = document.querySelector("#studio-status");
+        if (status) status.textContent = "Visual layout test only — no account session.";
+      });
+      await page.locator(".studio-welcome").waitFor();
+      assert.equal(await page.locator(".studio-launchers a").count(), 6);
+      for (const href of ["/studio/visual-editor.html", "/studio/themes.html", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history"]) {
+        assert.equal(await page.locator(`.studio-launchers a[href="${href}"]`).count(), 1, `Missing dashboard shortcut: ${href}`);
+      }
+      const overflow = await page.evaluate(() => ({
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        body: document.body.scrollWidth
+      }));
+      assert.ok(overflow.document <= width && overflow.body <= width,
+        `Private Studio dashboard overflows at ${width}px: ${JSON.stringify(overflow)}`);
+      if (width === 390) await page.screenshot({ path: "/tmp/studio-mobile-dashboard.png", fullPage: true });
+      await page.close();
+    }
+
     for (const width of [320, 390, 768, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       await page.route("**/*", route => {
@@ -54,7 +86,7 @@ const assert = require("node:assert/strict");
       await page.close();
     }
 
-    console.log("Browser QA passed: 14 theme cards, safe preview sandbox, locked live controls, and responsive widths 320/375/390/768/1440px.");
+    console.log("Browser QA passed: family dashboard shortcuts and responsive widths 320/375/390/768/1440px; 14 theme cards, safe preview sandbox, locked live controls; public homepage responsive widths 320/390/768/1440px.");
   } finally {
     await browser.close();
   }
