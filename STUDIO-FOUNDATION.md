@@ -84,6 +84,8 @@ A user should be able to describe a desired change in plain language, upload ima
 - Confirmed the website's public Supabase project reference from `site/assets/config.js`: `jnvojxtmjmiacifwznfo`.
 - Confirmed the public site deploy workflow only deploys `site/**` after changes reach `main`; Studio branch changes do not deploy.
 - Added `supabase/migrations/20261130010000_studio_foundation.sql` with private Studio administrator membership, seasonal settings, and draft/version history tables.
+- Added `site/studio/index.html`, a mobile-friendly sign-in shell using the existing public Supabase client configuration. It has no public sign-up, checks the signed-in user against `studio_admins`, and shows only private settings/version metadata after authorization.
+- The initial shell can save a seasonal preference to the private database, but explicitly does not apply that preference to the public website.
 - Enabled RLS on all new Studio tables. Membership rows cannot be created or modified by browser clients. Draft creation/editing is limited to authorized Studio members; published versions are immutable to browser clients.
 - The migration has NOT been applied to Supabase. No Studio Auth user has been created. No bucket or existing production policy was changed.
 
@@ -94,6 +96,7 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 ## Remaining setup information
 
 - Confirm Supabase Auth is enabled and inspect its signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
+- Test the new `/studio/` sign-in shell after the migration is applied and the shared Auth user is approved.
 - Confirm the existing storage buckets and policies before implementing image uploads.
 - Create the shared Auth user `littlecreativemindsllc@gmail.com` through the Supabase dashboard; then seed its user UUID into `public.studio_admins` after applying the migration. Do not share or commit the password.
 - Do not request or store user passwords in this repository.
