@@ -111,5 +111,16 @@ class StudioThemeLibraryTests(unittest.TestCase):
         public_colors = set(re.findall(r"#[0-9A-Fa-f]{6}", loader))
         self.assertEqual(studio_colors, public_colors)
 
+
+    def test_custom_theme_builder_saves_private_palettes_but_cannot_bypass_activation_allowlist(self):
+        self.assertIn('id="custom-name"', self.page)
+        self.assertIn('id="start-custom"', self.page)
+        for key in ("pink", "purple", "turq", "yellow", "coral", "lpink", "white", "ink"):
+            self.assertIn('id="color-' + key + '"', self.page)
+        self.assertIn("Custom design created in the Private Studio.", self.page)
+        self.assertIn("!THEMES.some(t=>t.id===selected.id)", self.page)
+        self.assertIn("p:p.palette", self.page)
+        self.assertIn('id="custom-motif"', self.page)
+
 if __name__ == "__main__":
     unittest.main()
