@@ -662,10 +662,15 @@
         'Homepage': {
           'Main welcome heading': { heading: '.hero h1' },
           'Homepage introduction': { copy: '.hero p:not(.hq)' },
+          'Featured activity section': { heading: '#classes h2' },
           'Main call-to-action button wording (destination protected)': { button: true },
           'Photo captions': { photo: true }
         },
-        'About us': { 'About heading': { heading: 'h1' } },
+        'About us': {
+          'About heading': { heading: 'h1' },
+          'Our story': { copy: '.w > div.c:first-of-type > p' },
+          'Our mission': { copy: '.w > div.c:nth-of-type(2) p:nth-of-type(5)' }
+        },
         'Classes page (page content only)': {
           'Classes page heading': { heading: 'h1' },
           'Classes introduction': { copy: 'p.in' }
