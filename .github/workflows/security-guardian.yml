@@ -27,6 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Scan repository for accidentally committed secrets
         uses: gitleaks/gitleaks-action@v2
@@ -52,14 +53,14 @@ jobs:
       - name: Compile Python source files
         run: python -m compileall -q caretaker hub tests
 
-      # External checks run only for trusted main/scheduled/manual executions,
-      # never for pull-request validation.
+      # Public-site checks are restricted to the trusted default branch.
+      # Pull-request and manually dispatched non-main branches never contact production.
       - name: Check public website availability and security headers
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         run: python caretaker/security_check.py --output security-website-report.md
 
       - name: Save readable website security report
-        if: always() && github.event_name != 'pull_request'
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: little-creative-minds-security-report
