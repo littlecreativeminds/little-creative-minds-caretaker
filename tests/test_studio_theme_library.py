@@ -23,7 +23,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("new-years", ids)
 
     def test_palette_values_are_hex_colors(self):
-        palette_objects = re.findall(r"p:\\{([^}]+)\\}", self.page)
+        palette_objects = re.findall(r"p:\{([^}]+)\}", self.page)
         self.assertEqual(len(palette_objects), 14)
         palette_values = []
         for palette in palette_objects:
