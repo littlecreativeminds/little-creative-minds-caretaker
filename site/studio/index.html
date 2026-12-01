@@ -318,7 +318,24 @@
         created_by: currentUser.id,
         title,
         status: 'draft',
-        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), selected_photo: $('draft-photo').value || null, creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value }, ai_proposal: currentProposal },
+        change_payload: {
+          schema_version: 1,
+          kind: 'design_request',
+          page: $('draft-page').value,
+          section: $('draft-section').value,
+          change_type: $('draft-kind').value,
+          request,
+          editable_content: {
+            headline: $('draft-headline').value.trim(),
+            body_copy: $('draft-copy').value.trim(),
+            button_label: $('draft-button-label').value.trim(),
+            image_alt_text: $('draft-alt-text').value.trim()
+          },
+          extra_notes: $('draft-notes').value.trim(),
+          selected_photo: $('draft-photo').value || null,
+          creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value },
+          ai_proposal: currentProposal
+        },
         preview_snapshot: {}
       });
       button.disabled = false;
@@ -363,7 +380,7 @@
         'Requested wording: ' + $('draft-copy').value.trim(),
         'Button wording only: ' + $('draft-button-label').value.trim(),
         'Photo alt text: ' + $('draft-alt-text').value.trim()
-      ].filter(Boolean).join('\\n');
+      ].filter(Boolean).join('\n');
       if (request.length < 8) { setStatus(studioStatus, 'Describe your idea first so the assistant can help.', 'error'); return; }
       const button = $('ask-ai'); button.disabled = true; button.textContent = 'Creating your idea…';
       setStatus(studioStatus, 'The assistant is preparing a suggestion. Your live website is not being changed.');
