@@ -444,9 +444,6 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("does not yet publish", self.owner_checklist)
         self.assertIn("Never paste passwords", self.owner_checklist)
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_ai_assistant_supports_safe_multi_turn_refinement(self):
         self.assertIn('id="ai-chat-log"', self.html)
         self.assertIn('id="ai-followup"', self.html)
@@ -464,3 +461,5 @@ if __name__ == "__main__":
         self.assertIn("payload.ai_conversation.slice(-4)", self.html)
         self.assertIn("renderAiConversation()", self.html)
 
+if __name__ == "__main__":
+    unittest.main()
