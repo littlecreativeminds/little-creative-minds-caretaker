@@ -45,7 +45,16 @@ jobs:
       - name: Dry run - no files uploaded
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: echo "Dry run complete. Safety tests passed. No connection or file upload was attempted."
-      - name: Upload website over SFTP
+      - name: Prepare production-only website files (exclude private Studio)
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lcm-production-site"
+          rsync -a --exclude='/studio/' site/ "$RUNNER_TEMP/lcm-production-site/"
+          test ! -e "$RUNNER_TEMP/lcm-production-site/studio"
+          echo "Private Studio directory excluded from production deployment."
+
+      - name: Upload production website over SFTP
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         uses: wlixcc/SFTP-Deploy-Action@v1.2.6
         with:
@@ -53,7 +62,7 @@ jobs:
           username: cdix206me_ssh
           port: 22
           password: ${{ secrets.SFTP_PASSWORD }}
-          local_path: "./site/*"
+          local_path: "${{ runner.temp }}/lcm-production-site/*"
           remote_path: ${{ vars.SFTP_REMOTE_DIR }}
           sftp_only: true
           delete_remote_files: false
