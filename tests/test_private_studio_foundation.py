@@ -343,5 +343,12 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertNotIn("createSignedUrl(filePath, 300)", self.html)
         self.assertIn("const isImage = /^image\\\\/(jpeg|png|webp|gif)$/i", self.html)
 
+
+    def test_all_one_com_deploy_workflows_reject_unsafe_remote_paths(self):
+        for workflow in [self.deploy_workflow, self.preview_workflow, self.studio_deploy_workflow]:
+            self.assertIn("A-Za-z0-9._/-", workflow)
+            self.assertIn('"/../"', workflow)
+            self.assertIn('*/..', workflow)
+
 if __name__ == "__main__":
     unittest.main()
