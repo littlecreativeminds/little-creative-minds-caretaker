@@ -103,7 +103,9 @@
             <div class="field"><label for="draft-title">Give your idea a name</label><input id="draft-title" name="title" type="text" maxlength="160" placeholder="Example: New spring homepage" required></div>
             <div class="field"><label for="draft-request">Describe what you have in mind</label><textarea id="draft-request" name="request" maxlength="2000" rows="5" placeholder="What should it look like? What should it say? Which photo should be used?" required></textarea></div>
             <div class="field"><label for="draft-notes">Anything else to keep in mind? (optional)</label><textarea id="draft-notes" rows="2" maxlength="800" placeholder="For example: keep class registration buttons exactly as they are."></textarea></div>
+            <button id="ask-ai" class="btn s small-btn" type="button">Ask the AI design assistant</button>
             <button id="save-draft" class="btn p small-btn" type="submit">Save my idea privately</button></form>
+          <section id="ai-proposal" class="studio-tile hidden" aria-live="polite" aria-label="AI design proposal"><h3>Your design idea</h3><p id="ai-summary"></p><p><strong>Suggested headline</strong><br><span id="ai-headline"></span></p><p><strong>Suggested wording</strong><br><span id="ai-copy"></span></p><p><strong>Visual direction</strong><br><span id="ai-visual"></span></p><p><strong>Photo ideas</strong><br><span id="ai-photos"></span></p><p><strong>Accessibility tips</strong><br><span id="ai-accessibility"></span></p><p><strong>Protected website features</strong><br><span id="ai-protected"></span></p><button id="use-ai-proposal" class="btn p small-btn" type="button">Add these ideas to my draft</button><p class="hint">This is a suggestion only. It has not changed or published your website.</p></section>
           <p class="hint">The guided idea builder is ready. Secure AI design generation and direct visual page editing are still being built; this form does not pretend to generate AI designs yet.</p></article>
         <article class="studio-tile wide" id="photo-library">
           <h2>Your private photo & file library</h2><p class="muted">Upload several photos at once, see previews, and keep them ready for future page designs. Uploading never publishes a photo.</p>
@@ -131,6 +133,7 @@
     let client = null;
     let currentUser = null;
     let selectedColor = 'soft-pastels';
+    let currentProposal = null;
 
     function setStatus(node, message, kind) {
       node.textContent = message;
@@ -281,7 +284,7 @@
         created_by: currentUser.id,
         title,
         status: 'draft',
-        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value } },
+        change_payload: { schema_version: 1, kind: 'design_request', page: $('draft-page').value, change_type: $('draft-kind').value, request, extra_notes: $('draft-notes').value.trim(), creative_direction: { season: $('seasonal-theme').value, color_palette: selectedColor, mood: $('design-mood').value }, ai_proposal: currentProposal },
         preview_snapshot: {}
       });
       button.disabled = false;
@@ -291,8 +294,55 @@
       }
       $('draft-form').reset();
       $('draft-page').selectedIndex = 0; $('draft-kind').selectedIndex = 0; $('draft-notes').value = '';
+      currentProposal = null; $('ai-proposal').classList.add('hidden');
       await loadWorkspace();
       setStatus(studioStatus, 'Private draft saved. Nothing has changed on the public website.', 'success');
+    });
+
+    $('ask-ai').addEventListener('click', async () => {
+      if (!currentUser || !client) { setStatus(studioStatus, 'Please sign in first.', 'error'); return; }
+      const request = $('draft-request').value.trim();
+      if (request.length < 8) { setStatus(studioStatus, 'Describe your idea first so the assistant can help.', 'error'); return; }
+      const button = $('ask-ai'); button.disabled = true; button.textContent = 'Creating your idea…';
+      setStatus(studioStatus, 'The assistant is preparing a suggestion. Your live website is not being changed.');
+      const { data, error } = await client.functions.invoke('studio-design-assistant', {
+        body: {
+          page: $('draft-page').value, change_type: $('draft-kind').value, request,
+          season: $('seasonal-theme').value, color_palette: selectedColor,
+          mood: $('design-mood').value, notes: $('draft-notes').value.trim()
+        }
+      });
+      button.disabled = false; button.textContent = 'Ask the AI design assistant';
+      if (error || !data?.proposal) {
+        setStatus(studioStatus, data?.error || 'The AI assistant is not connected yet. You can still save your idea as a private draft.', 'error');
+        return;
+      }
+      currentProposal = data.proposal;
+      $('ai-summary').textContent = data.proposal.summary || '';
+      $('ai-headline').textContent = data.proposal.headline || 'No headline suggested';
+      $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';
+      $('ai-visual').textContent = data.proposal.visual_direction || '';
+      $('ai-photos').textContent = data.proposal.photo_guidance || '';
+      $('ai-accessibility').textContent = data.proposal.accessibility_notes || '';
+      $('ai-protected').textContent = data.proposal.protected_features || '';
+      $('ai-proposal').classList.remove('hidden');
+      setStatus(studioStatus, 'Your AI suggestion is ready. Review it and choose whether to add it to your private draft.', 'success');
+    });
+
+    $('use-ai-proposal').addEventListener('click', () => {
+      if (!currentProposal) return;
+      const details = [
+        'AI DESIGN SUGGESTION',
+        currentProposal.summary,
+        'Headline: ' + currentProposal.headline,
+        'Suggested wording: ' + currentProposal.suggested_copy,
+        'Visual direction: ' + currentProposal.visual_direction,
+        'Photo guidance: ' + currentProposal.photo_guidance,
+        'Accessibility: ' + currentProposal.accessibility_notes,
+        'Protected features: ' + currentProposal.protected_features
+      ].filter(Boolean).join('\\n\\n');
+      $('draft-notes').value = ($('draft-notes').value.trim() + '\\n\\n' + details).trim();
+      setStatus(studioStatus, 'Added to your private draft notes. Save the draft when you are ready.', 'success');
     });
 
     $('upload-file').addEventListener('click', async () => {
