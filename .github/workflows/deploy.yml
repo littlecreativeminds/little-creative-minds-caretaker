@@ -49,9 +49,9 @@ jobs:
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         run: |
           set -euo pipefail
-          mkdir -p "$RUNNER_TEMP/lcm-production-site"
-          rsync -a --exclude='/studio/' site/ "$RUNNER_TEMP/lcm-production-site/"
-          test ! -e "$RUNNER_TEMP/lcm-production-site/studio"
+          mkdir -p ".production-site"
+          rsync -a --exclude='/studio/' site/ ".production-site/"
+          test ! -e ".production-site/studio"
           echo "Private Studio directory excluded from production deployment."
 
       - name: Upload production website over SFTP
@@ -62,7 +62,7 @@ jobs:
           username: cdix206me_ssh
           port: 22
           password: ${{ secrets.SFTP_PASSWORD }}
-          local_path: "${{ runner.temp }}/lcm-production-site/*"
+          local_path: "./.production-site/*"
           remote_path: ${{ vars.SFTP_REMOTE_DIR }}
           sftp_only: true
           delete_remote_files: false
