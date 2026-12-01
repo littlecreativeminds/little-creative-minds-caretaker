@@ -39,6 +39,7 @@ begin
 end
 $assert$;
 
+reset role;
 insert into public.studio_content_versions (
   created_by, title, status, change_payload, preview_snapshot
 ) values (
@@ -52,6 +53,7 @@ reset role;
 
 -- Capture the draft ID as psql variable while connected as the database owner.
 select id as draft_id from public.studio_content_versions where title = 'Migration smoke test' \gset
+select set_config('test.draft_id', :'draft_id', false);
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
@@ -95,7 +97,7 @@ select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222
 do $assert$
 begin
   begin
-    perform public.publish_studio_visual_draft(:'draft_id'::uuid);
+    perform public.publish_studio_visual_draft(current_setting('test.draft_id')::uuid);
     raise exception 'cross-user draft publishing unexpectedly succeeded';
   exception when sqlstate '22023' then
     null;
