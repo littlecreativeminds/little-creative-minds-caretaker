@@ -104,7 +104,10 @@ class StudioThemeLibraryTests(unittest.TestCase):
         theme_ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
         for theme_id in theme_ids:
             self.assertIn(theme_id, loader)
-        studio_colors = set(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", self.page))
+        palette_objects = re.findall(r"p:\\{([^}]+)\\}", self.page)
+        studio_colors = set()
+        for palette in palette_objects:
+            studio_colors.update(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
         public_colors = set(re.findall(r"#[0-9A-Fa-f]{6}", loader))
         self.assertEqual(studio_colors, public_colors)
 
