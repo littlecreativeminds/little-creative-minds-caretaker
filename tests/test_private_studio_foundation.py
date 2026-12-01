@@ -56,7 +56,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
 
 
     def test_public_deployment_excludes_private_studio_directory(self):
-        self.assertIn("rsync -a --delete --exclude='/studio/' site/ .production-site/", self.deploy_workflow)
+        self.assertIn("rsync -a --exclude='/studio/' site/ .production-site/", self.deploy_workflow)
         self.assertIn('local_path: "./.production-site/*"', self.deploy_workflow)
         self.assertNotIn('local_path: "./site/*"', self.deploy_workflow)
         self.assertIn('    - "!site/studio/**"', self.deploy_workflow)
