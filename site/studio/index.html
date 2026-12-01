@@ -118,9 +118,9 @@
           <p class="hint">The guided idea builder is ready. Secure AI design generation and direct visual page editing are still being built; this form does not pretend to generate AI designs yet.</p></article>
         <article class="studio-tile wide" id="photo-library">
           <h2>Your private photo & file library</h2><p class="muted">Upload several photos at once, see previews, and keep them ready for future page designs. Uploading never publishes a photo.</p>
-          <div class="field"><label for="studio-file">Choose photos or PDFs (up to 8 files, 10 MB each)</label><input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple></div>
+          <div class="field"><label for="asset-category">What will you use these files for?</label><select id="asset-category"><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="studio-file">Choose photos or PDFs (up to 8 files, 10 MB each)</label><input id="studio-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple></div>
           <button id="upload-file" class="btn p small-btn" type="button">Upload selected files privately</button>
-          <p id="upload-progress" class="hint" aria-live="polite">JPG, PNG, WEBP, GIF and PDF are supported. Private files only.</p><div id="asset-list" class="asset-grid"><p class="hint">Your private files will appear here.</p></div></article>
+          <p id="upload-progress" class="hint" aria-live="polite">JPG, PNG, WEBP, GIF and PDF are supported. Private files only.</p><div class="studio-grid"><div class="field"><label for="asset-filter">Show collection</label><select id="asset-filter"><option value="all">All files</option><option value="general">General</option><option value="homepage">Homepage</option><option value="gallery">Project gallery</option><option value="classes">Classes page</option><option value="art-kits">Art Kits</option><option value="seasonal">Seasonal designs</option></select></div><div class="field"><label for="asset-search">Find a file</label><input id="asset-search" type="search" placeholder="Search file names"></div></div><div id="asset-list" class="asset-grid"><p class="hint">Your private files will appear here.</p></div></article>
         <article class="studio-tile wide" id="change-history">
           <h2>Saved ideas & change history</h2>
           <p class="muted">Open a saved draft to keep working on it. Published versions will appear when safe publishing is enabled.</p>
@@ -331,8 +331,13 @@
         list.append(li);
         return;
       }
+      const categoryFilter = $('asset-filter')?.value || 'all';
+      const searchTerm = ($('asset-search')?.value || '').trim().toLowerCase();
       for (const file of data) {
         if (!file.name || file.name.startsWith('.')) continue;
+        const category = file.name.split('__')[0];
+        if (categoryFilter !== 'all' && category !== categoryFilter) continue;
+        if (searchTerm && !file.name.toLowerCase().includes(searchTerm)) continue;
         const filePath = 'shared/' + file.name;
         const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl(filePath, 300);
         if (photoSelect && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) photoSelect.add(new Option(file.name, filePath));
@@ -340,7 +345,8 @@
         if (!linkError && signed?.signedUrl && /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '')) {
           const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
         } else { const label = document.createElement('span'); label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
-        const name = document.createElement('small'); name.textContent = file.name; card.append(name);
+        const categoryLabel = document.createElement('span'); categoryLabel.className = 'pill'; categoryLabel.textContent = category.replace(/-/g, ' '); card.append(categoryLabel);
+        const name = document.createElement('small'); name.textContent = file.name.split('__').slice(2).join('__') || file.name; card.append(name);
         if (!linkError && signed?.signedUrl) { const link = document.createElement('a'); link.href = signed.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
         list.append(card);
       }
@@ -516,7 +522,7 @@
       for (const file of files) {
         progress.textContent = 'Uploading ' + (uploaded + failed + 1) + ' of ' + files.length + ': ' + file.name;
         const safeName = file.name.normalize('NFKC').replace(/[^a-zA-Z0-9._-]/g, '-').slice(-100) || 'upload';
-        const path = 'shared/' + crypto.randomUUID() + '-' + safeName;
+        const path = 'shared/' + $('asset-category').value + '__' + crypto.randomUUID() + '__' + safeName;
         const { error } = await client.storage.from('studio-assets').upload(path, file, { cacheControl: '3600', contentType: file.type, upsert: false });
         if (error) failed++; else uploaded++;
       }
@@ -527,6 +533,9 @@
 
     $('draft-page').addEventListener('change', updateSectionOptions);
     updateSectionOptions();
+
+    $('asset-filter').addEventListener('change', loadAssets);
+    $('asset-search').addEventListener('input', loadAssets);
 
     $('color-palette').addEventListener('click', (event) => {
       const swatch = event.target.closest('button[data-color]'); if (!swatch) return;
