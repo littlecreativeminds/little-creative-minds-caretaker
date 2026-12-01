@@ -285,5 +285,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("readLimitedBody(req, MAX_BODY_BYTES)", self.ai_function)
         self.assertNotIn("const raw = await req.text()", self.ai_function)
 
+
+    def test_real_page_preview_supports_safe_about_story_mission_and_homepage_section(self):
+        self.assertIn("'Our story': { copy: '.w > div.c:first-of-type > p' }", self.html)
+        self.assertIn("'Our mission': { copy: '.w > div.c:nth-of-type(2) p:nth-of-type(5)' }", self.html)
+        self.assertIn("'Featured activity section': { heading: '#classes h2' }", self.html)
+
 if __name__ == "__main__":
     unittest.main()
