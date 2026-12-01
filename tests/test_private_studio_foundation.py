@@ -57,7 +57,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('id="studio-file"', self.html)
         self.assertIn("image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,application/pdf", self.html)
         self.assertIn("file.size > 10 * 1024 * 1024", self.html)
-        self.assertIn(".from('studio-assets').upload(path, file", self.html)
+        self.assertIn(".from('studio-assets').upload(path, uploadFile", self.html)
         self.assertIn("createSignedUrls(visibleFiles.map(file => 'shared/' + file.name), 300)", self.html)
         self.assertIn("signedUrls.get(filePath)", self.html)
         self.assertIn("Nothing was published.", self.html)
