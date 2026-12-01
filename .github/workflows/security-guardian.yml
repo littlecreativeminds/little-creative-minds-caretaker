@@ -37,19 +37,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Audit pinned Python requirements when present
-        shell: bash
+      - name: Install project dependencies and audit tool
         run: |
-          mapfile -t manifests < <(find . -maxdepth 3 -type f -name 'requirements*.txt' -not -path './.venv/*' | sort)
-          if [ "${#manifests[@]}" -eq 0 ]; then
-            echo "No requirements*.txt files found; Python dependency audit skipped."
-            exit 0
-          fi
-          python -m pip install --disable-pip-version-check pip-audit
-          for manifest in "${manifests[@]}"; do
-            echo "Auditing $manifest"
-            pip-audit -r "$manifest"
-          done
+          python -m pip install --disable-pip-version-check -r requirements.txt pip-audit
+
+      - name: Audit pinned Python requirements
+        run: pip-audit -r requirements.txt
 
       - name: Run existing safety tests
         run: python -m unittest discover -s tests -v
