@@ -42,6 +42,11 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertRegex(self.page, r'<iframe[^>]*sandbox="allow-same-origin"')
         self.assertNotRegex(self.page, r'<iframe[^>]*sandbox="[^"]*allow-scripts')
 
+    def test_saved_theme_preview_uses_validated_palette_not_untrusted_saved_object(self):
+        self.assertIn("if(selected){let style=f.contentDocument.createElement('style')", self.page)
+        self.assertIn("style.textContent=themeCss(selected)", self.page)
+        self.assertIn("/^#[0-9A-Fa-f]{6}$/.test(v)", self.page)
+
     def test_live_activation_is_guarded_until_production_services_are_available(self):
         self.assertIn("Live activation and one-tap restoration remain unavailable", self.page)
         self.assertIn("activation service has not been installed yet", self.page)
