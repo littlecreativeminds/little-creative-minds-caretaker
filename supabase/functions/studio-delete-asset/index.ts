@@ -1,3 +1,4 @@
+// Supabase Edge Function name: studio-delete-asset (JWT verification is configured in supabase/config.toml).
 const ALLOWED_ORIGINS = new Set([
   "https://littlecreativemindsfl.com",
   "https://www.littlecreativemindsfl.com",
