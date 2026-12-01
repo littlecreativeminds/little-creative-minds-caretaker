@@ -71,6 +71,12 @@ Do not use the creative editor or AI to change:
 
 The visual editor and publishing system must keep these areas protected. Pricing and policy wording always needs owner review.
 
+## Reopen an idea you already saved
+1. Go to **Saved ideas & change history**.
+2. Find the draft and tap **Continue editing**.
+3. Make your changes and tap **Update private draft**.
+4. To work on something different, tap **Start a new idea**.
+
 ## If something goes wrong
 
 - If an upload fails, check the file type and size and try again once.
