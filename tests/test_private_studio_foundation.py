@@ -460,3 +460,7 @@ if __name__ == "__main__":
         self.assertIn("safeText(item?.text, 700)", self.ai_function)
         self.assertIn("The public website is not being changed", self.html)
 
+        self.assertIn("ai_conversation: aiConversation.slice(-4)", self.html)
+        self.assertIn("payload.ai_conversation.slice(-4)", self.html)
+        self.assertIn("renderAiConversation()", self.html)
+
