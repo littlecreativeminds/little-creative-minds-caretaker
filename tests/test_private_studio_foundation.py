@@ -177,6 +177,9 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn(".from('studio-assets').remove([filePath])", self.html)
         self.assertIn("The public website was not changed.", self.html)
         self.assertIn("asset-remove", self.html)
+        self.assertIn("draftUse.count", self.html)
+        self.assertIn("revisionUse.count", self.html)
+        self.assertIn("photo is still used in a saved draft or backup", self.html)
 
     def test_private_asset_removal_does_not_touch_public_site_files(self):
         start = self.html.index("remove.addEventListener('click'")
@@ -185,6 +188,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn(".storage.from('studio-assets').remove([filePath])", removal)
         self.assertNotIn("studio_content_versions", removal)
         self.assertNotIn("fetch(", removal)
+        self.assertIn("studio_draft_revisions", removal)
+        self.assertIn("studio_content_versions", removal)
 
 
     def test_page_catalog_covers_public_pages_and_protected_business_flows(self):
