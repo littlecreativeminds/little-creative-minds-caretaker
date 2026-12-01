@@ -90,7 +90,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
 - Saved drafts can be reopened, edited, and updated without creating duplicate draft records.
 - Before a saved draft is updated, the previous title and structured payload are copied to an immutable revision table. The Studio can restore one of the last ten saved snapshots; the current state is backed up before restoration is saved.
-- Private concept preview supports optional photo selection, page layout, and phone/desktop widths; it clearly states that it is not an exact live-page preview.
+- Private concept preview supports optional photo selection, page layout, and phone/desktop widths.
+- A second, isolated real-page preview loads the current public template for nine allowlisted content pages, applies the proposed heading/introduction and supported homepage/gallery photo locally, removes scripts and interactive destinations, disables controls, and renders in a sandboxed iframe. Pricing, safety, registration, and other protected pages are blocked.
+- The real-page preview does not yet apply every structured field or dynamic data; complete field-by-field preview remains a later milestone.
 - Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
