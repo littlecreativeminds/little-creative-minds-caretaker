@@ -395,5 +395,14 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("published: false", self.delete_function)
         self.assertNotIn("public: true", self.delete_function)
 
+
+    def test_private_storage_uploads_are_append_only_from_the_browser(self):
+        self.assertIn('create policy "Studio members can read private assets"', self.migration)
+        self.assertIn('create policy "Studio members can upload private assets"', self.migration)
+        self.assertNotIn('create policy "Studio members can update private assets"', self.migration)
+        self.assertNotIn('create policy "Studio members can remove private assets"', self.migration)
+        self.assertIn("No browser UPDATE or DELETE policies", self.migration)
+        self.assertIn("studio-delete-asset", self.delete_function)
+
 if __name__ == "__main__":
     unittest.main()
