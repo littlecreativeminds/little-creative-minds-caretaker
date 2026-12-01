@@ -420,24 +420,32 @@
       }
       const categoryFilter = $('asset-filter')?.value || 'all';
       const searchTerm = ($('asset-search')?.value || '').trim().toLowerCase();
-      for (const file of data) {
-        if (!file.name || file.name.startsWith('.')) continue;
+      const visibleFiles = data.filter(file => {
+        if (!file.name || file.name.startsWith('.')) return false;
         const prefix = file.name.split('__')[0];
         const category = ['general', 'homepage', 'gallery', 'classes', 'art-kits', 'seasonal'].includes(prefix) ? prefix : 'general';
-        if (categoryFilter !== 'all' && category !== categoryFilter) continue;
-        if (searchTerm && !file.name.toLowerCase().includes(searchTerm)) continue;
+        return (categoryFilter === 'all' || category === categoryFilter) && (!searchTerm || file.name.toLowerCase().includes(searchTerm));
+      });
+      const signedUrls = new Map();
+      if (visibleFiles.length) {
+        const { data: signedFiles, error: signedError } = await client.storage.from('studio-assets').createSignedUrls(visibleFiles.map(file => 'shared/' + file.name), 300);
+        if (!signedError) for (const item of signedFiles || []) if (item.path && item.signedUrl) signedUrls.set(item.path, item.signedUrl);
+      }
+      for (const file of visibleFiles) {
+        const prefix = file.name.split('__')[0];
+        const category = ['general', 'homepage', 'gallery', 'classes', 'art-kits', 'seasonal'].includes(prefix) ? prefix : 'general';
         const filePath = 'shared/' + file.name;
-        const isImage = /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '');
-        const { data: signed, error: linkError } = await client.storage.from('studio-assets').createSignedUrl(filePath, 300);
+        const isImage = /^image\\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '');
+        const signedUrl = signedUrls.get(filePath);
         if (photoSelect && isImage) photoSelect.add(new Option(file.name.split('__').slice(2).join('__') || file.name, filePath));
         const card = document.createElement('div'); card.className = 'asset-card';
-        if (!linkError && signed?.signedUrl && isImage) {
-          const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
+        if (signedUrl && isImage) {
+          const img = document.createElement('img'); img.src = signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
         } else { const label = document.createElement('span'); label.className = 'asset-file-icon'; label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
         const categoryLabel = document.createElement('span'); categoryLabel.className = 'pill'; categoryLabel.textContent = category.replace(/-/g, ' '); card.append(categoryLabel);
         const name = document.createElement('small'); name.textContent = category === prefix ? (file.name.split('__').slice(2).join('__') || file.name) : file.name; card.append(name);
         const details = document.createElement('small'); details.className = 'hint'; details.textContent = file.metadata?.size ? (file.metadata.size / 1024 / 1024).toFixed(1) + ' MB' : 'Private file'; card.append(details);
-        if (!linkError && signed?.signedUrl) { const link = document.createElement('a'); link.href = signed.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
+        if (signedUrl) { const link = document.createElement('a'); link.href = signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn s small-btn asset-remove'; remove.textContent = 'Remove from library'; remove.setAttribute('aria-label', 'Remove ' + file.name + ' from private library');
         remove.addEventListener('click', async () => {
           if (!window.confirm('Remove this private file from the Studio library? This cannot be undone here. It will not affect the live website.')) return;
