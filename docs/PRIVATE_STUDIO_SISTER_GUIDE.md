@@ -98,7 +98,8 @@ The visual editor and publishing system must keep these areas protected. Pricing
 ## Current limitations — important
 
 This guide describes the current foundation and planned workflow. The following still require implementation and real testing before the Studio is ready for independent day-to-day website management:
-- Applying the private storage/theme/rate-limit migration in Supabase
+- Applying the private storage/theme/rate-limit/draft-revision migration in Supabase
+- Allowlisting the production Studio and isolated preview URLs as Supabase Auth password-recovery redirect destinations
 - Configuring the Gemini key as a Supabase Edge Function secret
 - Testing real sign-in, uploads, and AI suggestions with the existing shared account
 - A true visual page editor that edits approved content sections
