@@ -420,7 +420,8 @@
       const searchTerm = ($('asset-search')?.value || '').trim().toLowerCase();
       for (const file of data) {
         if (!file.name || file.name.startsWith('.')) continue;
-        const category = file.name.split('__')[0];
+        const prefix = file.name.split('__')[0];
+        const category = ['general', 'homepage', 'gallery', 'classes', 'art-kits', 'seasonal'].includes(prefix) ? prefix : 'general';
         if (categoryFilter !== 'all' && category !== categoryFilter) continue;
         if (searchTerm && !file.name.toLowerCase().includes(searchTerm)) continue;
         const filePath = 'shared/' + file.name;
@@ -432,7 +433,7 @@
           const img = document.createElement('img'); img.src = signed.signedUrl; img.alt = 'Private upload preview: ' + file.name; img.loading = 'lazy'; card.append(img);
         } else { const label = document.createElement('span'); label.className = 'asset-file-icon'; label.textContent = (file.metadata?.mimetype || '').includes('pdf') ? 'PDF document' : 'Private file'; card.append(label); }
         const categoryLabel = document.createElement('span'); categoryLabel.className = 'pill'; categoryLabel.textContent = category.replace(/-/g, ' '); card.append(categoryLabel);
-        const name = document.createElement('small'); name.textContent = file.name.split('__').slice(2).join('__') || file.name; card.append(name);
+        const name = document.createElement('small'); name.textContent = category === prefix ? (file.name.split('__').slice(2).join('__') || file.name) : file.name; card.append(name);
         const details = document.createElement('small'); details.className = 'hint'; details.textContent = file.metadata?.size ? (file.metadata.size / 1024 / 1024).toFixed(1) + ' MB' : 'Private file'; card.append(details);
         if (!linkError && signed?.signedUrl) { const link = document.createElement('a'); link.href = signed.signedUrl; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Open file'; card.append(link); }
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'btn s small-btn asset-remove'; remove.textContent = 'Remove from library'; remove.setAttribute('aria-label', 'Remove ' + file.name + ' from private library');
