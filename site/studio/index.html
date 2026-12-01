@@ -146,6 +146,8 @@
         <article class="studio-tile wide" id="change-history">
           <h2>Saved ideas & change history</h2>
           <p class="muted">Open a saved draft to keep working on it. Published versions will appear when safe publishing is enabled.</p>
+          <button id="export-studio-backup" class="btn s small-btn" type="button">Download a backup of my saved ideas</button>
+          <p class="hint">This backup includes your private ideas, previous draft versions, and saved design preferences. It does not back up the public website, uploaded photo files, class records, payments, or forms.</p>
           <ul id="version-list" class="history"><li>No saved versions yet.</li></ul>
         </article>
       </div>
@@ -909,6 +911,45 @@
       button.disabled = false; input.value = ''; await loadAssets();
       progress.textContent = uploaded + ' uploaded privately' + (failed ? ' · ' + failed + ' could not be uploaded: ' + failures.slice(0, 2).join(' · ') : '') + '. Nothing was published.';
       setStatus(studioStatus, failed ? 'Some files could not be uploaded. Check the note beside the photo picker and try those files again.' : 'All selected files were uploaded privately. They have not been added to the public website.', failed ? 'error' : 'success');
+    });
+
+    $('export-studio-backup').addEventListener('click', async () => {
+      if (!currentUser || !client) { setStatus(studioStatus, 'Please sign in first.', 'error'); return; }
+      const button = $('export-studio-backup');
+      button.disabled = true;
+      setStatus(studioStatus, 'Preparing a private backup of your saved Studio ideas…');
+      try {
+        const [versions, revisions, settings] = await Promise.all([
+          client.from('studio_content_versions').select('id,title,status,change_payload,preview_snapshot,created_at,published_at').order('created_at', { ascending: false }).limit(500),
+          client.from('studio_draft_revisions').select('id,version_id,title,change_payload,created_at').order('created_at', { ascending: false }).limit(2000),
+          client.from('studio_settings').select('seasonal_theme,updated_at').eq('id', true).maybeSingle()
+        ]);
+        if (versions.error || revisions.error || settings.error) throw new Error('The backup could not read every Studio record. Finish the database setup and try again.');
+        const backup = {
+          format: 'little-creative-minds-studio-backup',
+          format_version: 1,
+          exported_at: new Date().toISOString(),
+          account: 'littlecreativemindsllc@gmail.com',
+          scope: 'Private Studio drafts, draft revisions, and design preferences only; not a public website or business-data backup.',
+          settings: settings.data || null,
+          drafts_and_versions: versions.data || [],
+          draft_revisions: revisions.data || []
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'little-creative-minds-studio-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        setStatus(studioStatus, 'Your Studio ideas backup was downloaded. Keep it somewhere private and safe. This is not a backup of the live website.', 'success');
+      } catch (error) {
+        setStatus(studioStatus, error?.message || 'The Studio backup could not be prepared. Nothing was changed.', 'error');
+      } finally {
+        button.disabled = false;
+      }
     });
 
     $('draft-seo-title').addEventListener('input', updateSeoSnippet);
