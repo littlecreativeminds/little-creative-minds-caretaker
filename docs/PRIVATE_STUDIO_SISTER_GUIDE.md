@@ -76,8 +76,9 @@ The visual editor and publishing system must keep these areas protected. Pricing
 ## Reopen an idea you already saved
 1. Go to **Saved ideas & change history**.
 2. Find the draft and tap **Continue editing**.
-3. Make your changes and tap **Update private draft**.
-4. To work on something different, tap **Start a new idea**.
+3. Make your changes and tap **Update private draft**. The Studio saves a backup of the previous draft before updating it.
+4. To restore an earlier saved version, choose **Restore this version** in the draft's history, review it, and tap **Update private draft**. The current draft is backed up first.
+5. To work on something different, tap **Start a new idea**.
 
 ## If something goes wrong
 
