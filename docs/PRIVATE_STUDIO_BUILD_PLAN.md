@@ -85,7 +85,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Added `docs/PRIVATE_STUDIO_SISTER_GUIDE.md`, a plain-language guide covering sign-in, uploads, creative ideas, AI proposals, protected website features, limitations, and continuity/recovery.
 - Existing shared email is prefilled and unchanged; a built-in recovery flow sends a reset link to the existing shared inbox and updates the shared password for both people.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails, five-minute signed links, collection labels, filtering, search, and confirmed removal of private uploads.
-- Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection.
+- Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, optional Google page title and search description, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection. A Google-style text snippet updates as SEO draft fields are typed.
 - Page choices cover homepage, about, classes page content, gallery, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
 - Saved drafts can be reopened, edited, and updated without creating duplicate draft records.
@@ -93,7 +93,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Private concept preview supports optional photo selection, page layout, and phone/desktop widths.
 - A second, isolated real-page preview loads the current public template for nine allowlisted content pages, applies the proposed heading/introduction and supported homepage/gallery photo locally, removes scripts and interactive destinations, disables controls, and renders in a sandboxed iframe. Pricing, safety, registration, and other protected pages are blocked.
 - The real-page preview does not yet apply every structured field or dynamic data; complete field-by-field preview remains a later milestone.
-- Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
+- Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design plus bounded SEO title/description suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
