@@ -640,9 +640,9 @@
         if (copy && copyTarget) copyTarget.textContent = copy;
 
         const selectedPhoto = $('draft-photo').value;
-        if (selectedPhoto && page === 'Project gallery') {
+        if (selectedPhoto && (page === 'Project gallery' || page === 'Homepage')) {
           const { data: signed, error: photoError } = await client.storage.from('studio-assets').createSignedUrl(selectedPhoto, 300);
-          const targetImage = main.querySelector('.cl img, .gal img');
+          const targetImage = page === 'Homepage' ? main.querySelector('.ph2 figure img') : main.querySelector('.cl img, .gal img');
           if (!photoError && signed?.signedUrl && targetImage) {
             targetImage.src = signed.signedUrl;
             targetImage.removeAttribute('srcset');
