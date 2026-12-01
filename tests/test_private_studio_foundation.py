@@ -7,6 +7,7 @@ STUDIO_MIGRATION = ROOT / "supabase" / "migrations" / "20261201010000_studio_ind
 STUDIO_PLAN = ROOT / "docs" / "PRIVATE_STUDIO_BUILD_PLAN.md"
 DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
+STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
 
 class PrivateStudioFoundationTests(unittest.TestCase):
     @classmethod
@@ -16,6 +17,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.plan = STUDIO_PLAN.read_text(encoding="utf-8")
         cls.deploy_workflow = DEPLOY_WORKFLOW.read_text(encoding="utf-8")
         cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
+        cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
         self.assertIn('value="littlecreativemindsllc@gmail.com"', self.html)
@@ -80,6 +82,23 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('id="color-palette"', self.html)
         self.assertIn("creative_direction", self.html)
         self.assertIn("AI design generation", self.html)
+
+    def test_ai_assistant_requires_authenticated_active_studio_membership(self):
+        self.assertIn("/auth/v1/user", self.ai_function)
+        self.assertIn("/rest/v1/studio_admins?", self.ai_function)
+        self.assertIn('membership.is_active !== true', self.ai_function)
+        self.assertIn('["master_admin", "editor"]', self.ai_function)
+        self.assertIn("GEMINI_API_KEY", self.ai_function)
+        self.assertNotIn("service_role", self.ai_function.lower())
+
+    def test_ai_assistant_returns_proposals_only_and_protects_business_flows(self):
+        self.assertIn("saved: false, published: false", self.ai_function)
+        self.assertIn("Never return HTML, CSS, JavaScript, SQL", self.ai_function)
+        self.assertIn("class registration", self.ai_function)
+        self.assertIn("Art Kit checkout", self.ai_function)
+        self.assertIn("parent signatures", self.ai_function)
+        self.assertIn("responseMimeType: \"application/json\"", self.ai_function)
+        self.assertIn("maxOutputTokens: 900", self.ai_function)
 
     def test_original_foundation_migration_is_preserved_in_source_control(self):
         base = ROOT / "supabase" / "migrations" / "20261130010000_studio_foundation.sql"
