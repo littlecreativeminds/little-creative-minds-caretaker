@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-  const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
+  const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? Deno.env.get("GENIUS_GEMINI_KEY") ?? "";
   if (!supabaseUrl || !anonKey || !geminiKey) {
     return respond({ error: "The Studio assistant is not connected yet. Your idea is safe; please save it as a private draft for now." }, 503, origin);
   }
