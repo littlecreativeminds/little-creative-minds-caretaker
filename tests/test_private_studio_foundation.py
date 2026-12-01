@@ -10,6 +10,7 @@ PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
+PAGE_CATALOG = ROOT / "docs" / "PRIVATE_STUDIO_PAGE_CATALOG.md"
 
 class PrivateStudioFoundationTests(unittest.TestCase):
     @classmethod
@@ -22,6 +23,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
+        cls.page_catalog = PAGE_CATALOG.read_text(encoding="utf-8")
 
     def test_studio_preserves_the_confirmed_shared_login_email(self):
         self.assertIn('value="littlecreativemindsllc@gmail.com" readonly required', self.html)
@@ -179,6 +181,17 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn(".storage.from('studio-assets').remove([filePath])", removal)
         self.assertNotIn("studio_content_versions", removal)
         self.assertNotIn("fetch(", removal)
+
+
+    def test_page_catalog_covers_public_pages_and_protected_business_flows(self):
+        for page in ["index.html", "about.html", "classes.html", "class.html", "register.html", "contact.html", "draw.html", "faq.html", "gallery.html", "make-at-home.html", "pricing.html", "privacy.html", "referral-card.html", "safety.html", "terms.html", "what-to-expect.html", "404.html", "robots.txt", "sitemap.xml"]:
+            self.assertIn(page, self.page_catalog)
+        for protected in ["class registration", "Art Kit", "parent signatures", "Supabase", "payments", "privacy", "terms", "rollback"]:
+            self.assertIn(protected.lower(), self.page_catalog.lower())
+
+    def test_sister_guide_explains_safe_private_file_removal(self):
+        self.assertIn("Remove from library", self.sister_guide)
+        self.assertIn("does not change the live website", self.sister_guide)
 
 if __name__ == "__main__":
     unittest.main()
