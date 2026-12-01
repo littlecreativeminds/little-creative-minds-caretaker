@@ -82,7 +82,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Added `docs/PRIVATE_STUDIO_SISTER_GUIDE.md`, a plain-language guide covering sign-in, uploads, creative ideas, AI proposals, protected website features, limitations, and continuity/recovery.
 - Existing shared email is prefilled and unchanged.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails and temporary signed links.
-- Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, notes, seasonal direction, color palette, mood, and optional photo selection.
+- Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection.
 - Page choices cover homepage, about, classes page content, gallery, Art Kits information, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
 - Private concept preview supports optional photo selection and clearly states that it is not an exact live-page preview.
