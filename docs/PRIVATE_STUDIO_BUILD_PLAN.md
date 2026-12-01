@@ -40,7 +40,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 
 ### M1 — Secure dashboard
 - Preserve the existing shared master-admin account and email.
-- No public sign-up; sign-in/out, session handling, clear error states, and recovery instructions.
+- No public sign-up; sign-in/out, session handling, clear error states, and a built-in password recovery flow for the existing shared account (recovery changes the password for both users).
 - Phone-friendly dashboard with plain-language explanations.
 - Test the existing account and permissions before preview.
 
@@ -80,7 +80,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 
 ## Current implementation on this branch
 - Added `docs/PRIVATE_STUDIO_SISTER_GUIDE.md`, a plain-language guide covering sign-in, uploads, creative ideas, AI proposals, protected website features, limitations, and continuity/recovery.
-- Existing shared email is prefilled and unchanged.
+- Existing shared email is prefilled and unchanged; a built-in recovery flow sends a reset link to the existing shared inbox and updates the shared password for both people.
 - Private multi-file upload UI for JPG/PNG/WEBP/GIF/PDF, with thumbnails, five-minute signed links, collection labels, filtering, and search.
 - Guided creative request builder captures target page, section, editable text fields, button wording, photo alt text, notes, seasonal direction, color palette, mood, layout, text style, photo placement, and optional photo selection.
 - Page choices cover homepage, about, classes page content, gallery, Art Kits information, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
