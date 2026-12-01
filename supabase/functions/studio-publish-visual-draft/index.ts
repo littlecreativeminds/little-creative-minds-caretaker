@@ -10,6 +10,26 @@ const MAX_BODY_BYTES = 4_000;
 const MAX_CHANGES = 100;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
+function hasValidImageSignature(blob: Blob, contentType: string): Promise<boolean> {
+  return blob.slice(0, 12).arrayBuffer().then(buffer => {
+    const bytes = new Uint8Array(buffer);
+    const starts = (...signature: number[]) =>
+      signature.every((byte, index) => bytes[index] === byte);
+    if (contentType === "image/jpeg") return starts(0xff, 0xd8, 0xff);
+    if (contentType === "image/png") return starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+    if (contentType === "image/gif") {
+      return starts(0x47, 0x49, 0x46, 0x38) &&
+        (bytes[4] === 0x37 || bytes[4] === 0x39) && bytes[5] === 0x61;
+    }
+    if (contentType === "image/webp") {
+      return starts(0x52, 0x49, 0x46, 0x46) &&
+        bytes[8] === 0x57 && bytes[9] === 0x45 &&
+        bytes[10] === 0x42 && bytes[11] === 0x50;
+    }
+    return false;
+  });
+}
+
 const HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -181,7 +201,8 @@ Deno.serve(async (req: Request) => {
       if (!download.ok) throw new Error("A selected private photo could not be read.");
       const blob = await download.blob();
       const contentType = (download.headers.get("content-type") ?? blob.type).split(";")[0].trim().toLowerCase();
-      if (!IMAGE_TYPES.has(contentType) || blob.size < 1 || blob.size > MAX_IMAGE_BYTES) {
+      if (!IMAGE_TYPES.has(contentType) || blob.size < 12 || blob.size > MAX_IMAGE_BYTES ||
+          !(await hasValidImageSignature(blob, contentType))) {
         throw new Error("A selected photo is not a supported image or exceeds the upload limit.");
       }
 
