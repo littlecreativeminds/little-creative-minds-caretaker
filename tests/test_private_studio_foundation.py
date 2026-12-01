@@ -164,5 +164,21 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("cannot reliably distinguish which person", self.plan)
         self.assertIn("rollback", self.plan.lower())
 
+
+    def test_private_asset_library_can_remove_only_a_confirmed_private_upload(self):
+        self.assertIn("Remove from library", self.html)
+        self.assertIn("window.confirm('Remove this private file from the Studio library?", self.html)
+        self.assertIn(".from('studio-assets').remove([filePath])", self.html)
+        self.assertIn("The public website was not changed.", self.html)
+        self.assertIn("asset-remove", self.html)
+
+    def test_private_asset_removal_does_not_touch_public_site_files(self):
+        start = self.html.index("remove.addEventListener('click'")
+        end = self.html.index("card.append(remove)", start)
+        removal = self.html[start:end]
+        self.assertIn(".storage.from('studio-assets').remove([filePath])", removal)
+        self.assertNotIn("studio_content_versions", removal)
+        self.assertNotIn("fetch(", removal)
+
 if __name__ == "__main__":
     unittest.main()
