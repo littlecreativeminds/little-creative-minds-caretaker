@@ -186,9 +186,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         end = self.html.index("card.append(remove)", start)
         removal = self.html[start:end]
         self.assertIn(".storage.from('studio-assets').remove([filePath])", removal)
-        self.assertNotIn("studio_content_versions", removal)
+        self.assertIn(".from('studio_content_versions').select('id'", removal)
+        self.assertIn(".from('studio_draft_revisions').select('id'", removal)
+        self.assertNotIn(".from('studio_content_versions').update", removal)
+        self.assertNotIn(".from('studio_draft_revisions').delete", removal)
         self.assertNotIn("fetch(", removal)
-        self.assertIn("studio_draft_revisions", removal)
         self.assertIn("studio_content_versions", removal)
 
 
