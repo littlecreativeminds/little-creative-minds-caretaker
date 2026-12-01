@@ -435,7 +435,7 @@
         const prefix = file.name.split('__')[0];
         const category = ['general', 'homepage', 'gallery', 'classes', 'art-kits', 'seasonal'].includes(prefix) ? prefix : 'general';
         const filePath = 'shared/' + file.name;
-        const isImage = /^image\\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '');
+        const isImage = /^image\/(jpeg|png|webp|gif)$/i.test(file.metadata?.mimetype || '');
         const signedUrl = signedUrls.get(filePath);
         if (photoSelect && isImage) photoSelect.add(new Option(file.name.split('__').slice(2).join('__') || file.name, filePath));
         const card = document.createElement('div'); card.className = 'asset-card';
