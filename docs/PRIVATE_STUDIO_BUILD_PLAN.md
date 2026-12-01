@@ -102,4 +102,5 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
+- A downloadable JSON export preserves private Studio drafts, immutable draft revisions, and saved design preferences. It clearly states that this is not a full backup of the public website, uploaded photos, or business data.
 - Draft requests remain inert records. AI editing, live website editing, and publishing are intentionally not enabled yet.
