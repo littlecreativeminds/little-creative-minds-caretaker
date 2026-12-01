@@ -38,14 +38,15 @@ Every security pull request should explain the finding, affected files or depend
 
 Do not publish passwords, API keys, customer information, or exploit details in an issue. Report suspected vulnerabilities privately to the repository owner.
 
-
 ## Public website observation checks
 
-The scheduled/manual Guardian workflow performs one read-only HTTPS request to the public homepage. It records the HTTP response status, whether redirects remain on the approved HTTPS domain, and the presence of common browser security headers (HSTS, CSP, X-Content-Type-Options, Referrer-Policy, and framing protection).
+The scheduled/manual Guardian workflow performs a read-only homepage check. It follows redirects only when every redirect remains HTTPS on one of the explicitly approved Little Creative Minds hostnames, using the standard HTTPS port. A redirect to another host, a non-HTTPS URL, or a non-standard port is blocked before it is followed.
 
 - The check does not crawl pages, submit forms, authenticate, or attempt exploitation.
-- Pull-request validation does not contact the live website; external checks run only on trusted main, scheduled, or manually dispatched workflow executions.
+- Pull-request validation does not contact the live website.
+- Public website checks and report uploads run only on the trusted `main` branch. Manually dispatching the workflow against another branch will not contact production.
 - Missing headers are reported for review. They do not automatically fail the check or prove compromise.
-- A failed homepage request, non-HTTPS redirect, or redirect away from the approved domain fails the website observation step.
+- A failed homepage request or blocked/unapproved redirect fails the website observation step.
 - A Markdown report is saved as a GitHub Actions artifact for up to 30 days.
 - Do not automatically add or change response headers. In particular, Content Security Policy and HSTS changes require compatibility review and owner approval.
+- This is a basic availability/header observation, not a penetration test or complete security audit.
