@@ -23,7 +23,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("new-years", ids)
 
     def test_palette_values_are_hex_colors(self):
-        palette_objects = re.findall(r"p:\{([^}]+)\}", self.page)
+        theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
+        palette_objects = re.findall(r"p:\{([^}]+)\}", theme_catalog)
         self.assertEqual(len(palette_objects), 14)
         palette_values = []
         for palette in palette_objects:
@@ -104,7 +105,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         theme_ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
         for theme_id in theme_ids:
             self.assertIn(theme_id, loader)
-        palette_objects = re.findall(r"p:\{([^}]+)\}", self.page)
+        theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
+        palette_objects = re.findall(r"p:\{([^}]+)\}", theme_catalog)
         studio_colors = set()
         for palette in palette_objects:
             studio_colors.update(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
