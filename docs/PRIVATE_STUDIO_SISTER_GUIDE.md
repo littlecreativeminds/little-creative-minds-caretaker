@@ -28,7 +28,7 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 5. Tap **Upload selected files privately**.
 6. Wait for the result and check the thumbnails. Use the collection filter or search box to find an upload later.
 
-Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. This permanently removes that private upload from Studio storage; it does not change the live website. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
+Uploads stay in private storage. Uploading a photo does not add it to a public page. File deletion is intentionally not enabled yet so a photo cannot be accidentally lost before the backup process is finished. If you upload the wrong file, ask the owner before trying to remove it. Do not upload sensitive information, private family records, or photos unless you have permission to use them.
 
 ### 3. Choose a creative direction
 1. Open **Creative looks**.
