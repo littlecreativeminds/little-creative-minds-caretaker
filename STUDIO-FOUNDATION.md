@@ -18,7 +18,7 @@ A user should be able to describe a desired change in plain language, upload ima
 - The shared account will have master-administrator permissions so either authorized person can continue managing the Studio if the other is unavailable.
 - Because both people use the same account, the system cannot reliably distinguish which person performed an action. Audit records will identify the shared account, not an individual. Separate permissions and individual attribution would require separate sign-in identities.
 - Email address is a configuration reference only. No password or authentication secret belongs in GitHub.
-- The existing Supabase Auth account `littlecreativemindsllc@gmail.com` is being reused as the shared Studio identity; no duplicate account is needed.
+- The existing Supabase Auth account `littlecreativemindsllc@gmail.com` has been reused as the shared Studio identity; no duplicate account is needed.
 
 ## Confirmed repository facts
 
@@ -99,7 +99,7 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 ## Remaining setup information
 
 - Confirm Supabase Auth signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
-- Test the new `/studio/` sign-in shell in a safe preview after the migration and shared administrator approval (both now confirmed by the user).
+- Test the new `/studio/` sign-in shell in a safe preview. The migration and shared administrator membership have already been confirmed by the user.
 - Confirm the existing storage buckets and policies before implementing image uploads.
-- Create the shared Auth user `littlecreativemindsllc@gmail.com` through the Supabase dashboard; then seed its user UUID into `public.studio_admins` after applying the migration. Do not share or commit the password.
+- Do not create another Auth user or repeat the administrator membership upsert; the shared account and `master_admin` membership are already in place.
 - Do not request or store user passwords in this repository.
