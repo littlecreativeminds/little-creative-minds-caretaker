@@ -89,6 +89,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn('local_path: "./.production-site/*"', self.deploy_workflow)
         self.assertNotIn('local_path: "./site/*"', self.deploy_workflow)
         self.assertIn('    - "!site/studio/**"', self.deploy_workflow)
+        self.assertIn('GITHUB_REF" != "refs/heads/main', self.deploy_workflow)
+        self.assertIn("Production uploads are allowed only from the main branch", self.deploy_workflow)
 
     def test_preview_upload_is_manual_branch_only_and_host_verified(self):
         self.assertIn("workflow_dispatch:", self.preview_workflow)
