@@ -255,5 +255,11 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("seo_description: safeText(proposal.seo_description, 160)", self.ai_function)
         self.assertIn("seo_title, seo_description", self.ai_function)
 
+
+    def test_homepage_button_label_preview_changes_text_without_changing_destination(self):
+        self.assertIn("main.querySelector('.hero a.btn')", self.html)
+        self.assertIn("safeButton.textContent = buttonLabel", self.html)
+        self.assertIn("link.removeAttribute('href')", self.html)
+
 if __name__ == "__main__":
     unittest.main()
