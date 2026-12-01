@@ -98,5 +98,15 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertNotRegex(workflow, r"(?im)^\s*(?:rm|remove|delete)\b")
         self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
 
+
+    def test_studio_and_public_loader_theme_palettes_stay_in_sync(self):
+        loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
+        theme_ids = re.findall(r"\\{id:'([a-z0-9-]+)',name:", self.page)
+        for theme_id in theme_ids:
+            self.assertIn(theme_id, loader)
+        studio_colors = set(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", self.page))
+        public_colors = set(re.findall(r"#[0-9A-Fa-f]{6}", loader))
+        self.assertEqual(studio_colors, public_colors)
+
 if __name__ == "__main__":
     unittest.main()
