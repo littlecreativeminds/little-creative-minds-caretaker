@@ -26,6 +26,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run safety tests before deployment
         run: python -m unittest discover -s tests -v
+      - name: Require main branch for manual production uploads
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false }}
+        run: |
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Production uploads are allowed only from the main branch. Use the separate Studio preview workflow for test uploads."
+            exit 1
+          fi
       - name: Validate SFTP settings
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}
         env:
