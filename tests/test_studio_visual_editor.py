@@ -55,6 +55,15 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("createSignedUrl(item.value.path,300)", self.editor)
         self.assertIn("['SECTION','ARTICLE'].includes(child.tagName)", self.editor)
 
+    def test_preview_excludes_entire_generated_holiday_decoration_from_element_keys(self):
+        self.assertIn("div:not(.xl):not(.xl *)", self.editor)
+        self.assertIn("div:not(.xl):not(.xl *)", (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8"))
+
+    def test_preview_section_reordering_preserves_other_siblings(self):
+        self.assertIn("const slots=[...parent.children]", self.editor)
+        self.assertIn("markers[index].replaceWith(child)", self.editor)
+        self.assertNotIn("parent.append(child)", self.editor)
+
     def test_visual_edits_are_saved_as_private_drafts(self):
         self.assertIn("kind:'visual_editor_draft'", self.editor)
         self.assertIn("publish_state:'draft_only'", self.editor)
