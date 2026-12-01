@@ -10,6 +10,7 @@ DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "deploy.yml"
 PREVIEW_WORKFLOW = ROOT / ".github" / "workflows" / "studio-preview.yml"
 STUDIO_DEPLOY_WORKFLOW = ROOT / ".github" / "workflows" / "studio-deploy.yml"
 STUDIO_AI_FUNCTION = ROOT / "supabase" / "functions" / "studio-design-assistant" / "index.ts"
+STUDIO_DELETE_FUNCTION = ROOT / "supabase" / "functions" / "studio-delete-asset" / "index.ts"
 DELETE_ASSET_FUNCTION = ROOT / "supabase" / "functions" / "studio-delete-asset" / "index.ts"
 SUPABASE_CONFIG = ROOT / "supabase" / "config.toml"
 SISTER_GUIDE = ROOT / "docs" / "PRIVATE_STUDIO_SISTER_GUIDE.md"
@@ -25,6 +26,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         cls.preview_workflow = PREVIEW_WORKFLOW.read_text(encoding="utf-8")
         cls.studio_deploy_workflow = STUDIO_DEPLOY_WORKFLOW.read_text(encoding="utf-8")
         cls.ai_function = STUDIO_AI_FUNCTION.read_text(encoding="utf-8")
+        cls.delete_function = STUDIO_DELETE_FUNCTION.read_text(encoding="utf-8")
         cls.supabase_config = SUPABASE_CONFIG.read_text(encoding="utf-8")
         cls.sister_guide = SISTER_GUIDE.read_text(encoding="utf-8")
         cls.page_catalog = PAGE_CATALOG.read_text(encoding="utf-8")
@@ -87,6 +89,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("bucket_id = 'studio-assets'", self.migration)
         self.assertIn("on storage.objects for select", self.migration)
         self.assertIn("on storage.objects for insert", self.migration)
+        self.assertNotIn("create policy \"Studio members can remove private assets\"", self.migration)
 
     def test_public_deployment_excludes_private_studio_directory(self):
         self.assertIn("rsync -a --exclude='/studio/' site/ \".production-site/\"", self.deploy_workflow)
@@ -164,6 +167,23 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("responseMimeType: \"application/json\"", self.ai_function)
         self.assertIn("maxOutputTokens: 900", self.ai_function)
 
+    def test_asset_delete_function_checks_membership_and_draft_references_server_side(self):
+        self.assertIn("/auth/v1/user", self.delete_function)
+        self.assertIn("/rest/v1/studio_admins?", self.delete_function)
+        self.assertIn("studio_content_versions", self.delete_function)
+        self.assertIn("studio_draft_revisions", self.delete_function)
+        self.assertIn("SUPABASE_SERVICE_ROLE_KEY", self.delete_function)
+        self.assertIn("storage/v1/object/studio-assets/", self.delete_function)
+        self.assertIn("Only files inside the private Studio library can be removed", self.delete_function)
+        self.assertNotIn("service_role", self.html.lower())
+
+    def test_asset_delete_function_requires_jwt_and_fails_closed_on_reference_checks(self):
+        self.assertIn("[functions.studio-delete-asset]", self.supabase_config)
+        self.assertIn("verify_jwt = true", self.supabase_config)
+        self.assertIn("if (!response.ok) throw new Error", self.delete_function)
+        self.assertIn("draftReferenced || revisionReferenced", self.delete_function)
+        self.assertIn("The file was not removed", self.delete_function)
+
     def test_original_foundation_migration_is_preserved_in_source_control(self):
         base = ROOT / "supabase" / "migrations" / "20261130010000_studio_foundation.sql"
         self.assertTrue(base.exists())
@@ -187,24 +207,20 @@ class PrivateStudioFoundationTests(unittest.TestCase):
     def test_private_asset_library_can_remove_only_a_confirmed_private_upload(self):
         self.assertIn("Remove from library", self.html)
         self.assertIn("window.confirm('Remove this private file from the Studio library?", self.html)
-        self.assertIn(".from('studio-assets').remove([filePath])", self.html)
+        self.assertIn("functions.invoke('studio-delete-asset'", self.html)
         self.assertIn("The public website was not changed.", self.html)
         self.assertIn("asset-remove", self.html)
-        self.assertIn("draftUse.count", self.html)
-        self.assertIn("revisionUse.count", self.html)
-        self.assertIn("photo is still used in a saved draft or backup", self.html)
+        self.assertNotIn(".storage.from('studio-assets').remove([filePath])", self.html)
 
     def test_private_asset_removal_does_not_touch_public_site_files(self):
         start = self.html.index("remove.addEventListener('click'")
         end = self.html.index("card.append(remove)", start)
         removal = self.html[start:end]
-        self.assertIn(".storage.from('studio-assets').remove([filePath])", removal)
-        self.assertIn(".from('studio_content_versions').select('id'", removal)
-        self.assertIn(".from('studio_draft_revisions').select('id'", removal)
-        self.assertNotIn(".from('studio_content_versions').update", removal)
-        self.assertNotIn(".from('studio_draft_revisions').delete", removal)
+        self.assertIn("functions.invoke('studio-delete-asset'", removal)
+        self.assertNotIn(".storage.from('studio-assets').remove", removal)
+        self.assertNotIn("studio_content_versions", removal)
+        self.assertNotIn("studio_draft_revisions", removal)
         self.assertNotIn("fetch(", removal)
-        self.assertIn("studio_content_versions", removal)
 
 
     def test_page_catalog_covers_public_pages_and_protected_business_flows(self):
