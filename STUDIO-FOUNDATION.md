@@ -11,13 +11,14 @@ Build a private, phone-friendly Studio inside the existing website. It is a guid
 
 A user should be able to describe a desired change in plain language, upload images, select a page/section, see a real preview, and publish only after validation and explicit approval.
 
-## Confirmed account roles
+## Confirmed login arrangement
 
-- Owner / master administrator: `Flwinterpark@gmail.com`
-- Sister / editor: `littlecreativemindsllc@gmail.com`
-- These are separate identities. The owner account will have full Studio administration and final publishing authority. The editor account will be limited to approved content and design workflows; protected actions and publishing require owner approval.
-- Email addresses are configuration references only. No passwords or authentication secrets belong in GitHub.
-- No Supabase Auth users have been created or invited yet.
+- Use one shared Studio login email for both the owner and sister: `littlecreativemindsllc@gmail.com`.
+- Do not create a second Studio login for `Flwinterpark@gmail.com`.
+- The shared account will have master-administrator permissions so either authorized person can continue managing the Studio if the other is unavailable.
+- Because both people use the same account, the system cannot reliably distinguish which person performed an action. Audit records will identify the shared account, not an individual. Separate permissions and individual attribution would require separate sign-in identities.
+- Email address is a configuration reference only. No password or authentication secret belongs in GitHub.
+- No Supabase Auth user has been created or invited yet.
 
 ## Confirmed repository facts
 
@@ -38,6 +39,7 @@ A user should be able to describe a desired change in plain language, upload ima
 6. Preserve registration forms, payment URLs, checkout, parent signatures, class data, legal pages, navigation, and current SEO metadata unless an owner explicitly approves a specific change.
 7. Keep a versioned backup/audit record and provide rollback for every published content/design change.
 8. Do not expose the Studio route publicly until authentication and authorization are implemented and tested.
+9. Protect the shared mailbox with strong unique authentication and recovery options, since access to it controls the shared Studio identity.
 
 ## Planned milestones
 
@@ -50,7 +52,7 @@ A user should be able to describe a desired change in plain language, upload ima
 ### M1 — Secure Studio shell
 - Add a private `/studio/` interface matching the existing Nunito font and brand palette.
 - Supabase Auth sign-in and sign-out.
-- Owner/editor roles enforced by database policies and server-side checks.
+- Shared master-administrator account enforced server-side.
 - Mobile-first dashboard and safe empty states.
 
 ### M2 — Safe content controls
