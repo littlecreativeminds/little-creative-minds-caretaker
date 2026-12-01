@@ -176,30 +176,38 @@ begin
       end if;
     elsif v_kind = 'style' then
       v_style := v_change->'value';
-      if jsonb_typeof(v_style) is distinct from 'object'
-         or exists (
-           select 1 from jsonb_object_keys(v_style) as keys(key)
-           where key not in ('color','backgroundColor','fontSize','textAlign')
-         ) then
+      if jsonb_typeof(v_style) is distinct from 'object' then
+        raise exception 'Visual style value must be an object' using errcode = '22023';
+      end if;
+      if exists (
+        select 1 from jsonb_object_keys(v_style) as keys(key)
+        where key not in ('color','backgroundColor','fontSize','textAlign')
+      ) then
         raise exception 'Unsupported visual style property' using errcode = '22023';
       end if;
-      if (v_style ? 'color' and (v_style->>'color' <> '' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}$'))
-         or (v_style ? 'backgroundColor' and (v_style->>'backgroundColor' <> '' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$'))
-         or (v_style ? 'fontSize' and v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem'))
-         or (v_style ? 'textAlign' and v_style->>'textAlign' not in ('','left','center','right')) then
+      if (v_style ? 'color' and (v_style->>'color' is null or (v_style->>'color' <> '' and v_style->>'color' !~ '^#[0-9A-Fa-f]{6}$')))
+         or (v_style ? 'backgroundColor' and (v_style->>'backgroundColor' is null or (v_style->>'backgroundColor' <> '' and v_style->>'backgroundColor' !~ '^#[0-9A-Fa-f]{6}$')))
+         or (v_style ? 'fontSize' and (v_style->>'fontSize' is null or v_style->>'fontSize' not in ('','0.9rem','1rem','1.15rem','1.35rem','1.7rem')))
+         or (v_style ? 'textAlign' and (v_style->>'textAlign' is null or v_style->>'textAlign' not in ('','left','center','right'))) then
         raise exception 'Visual style value is outside the approved choices' using errcode = '22023';
       end if;
     elsif v_kind = 'order' then
-      if jsonb_typeof(v_change->'value') is distinct from 'object'
-         or coalesce(v_change->'value'->>'parent','') !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
-         or jsonb_typeof(v_change->'value'->'children') is distinct from 'array'
-         or jsonb_array_length(v_change->'value'->'children') > 30
-         or exists (
-           select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
-           where jsonb_typeof(child.value) <> 'string'
-             or child.value #>> '{}' !~ '^\[data-lcm-editor-key="[0-9]{1,5}"\]$'
-         ) then
-        raise exception 'Section rearrangement is outside the approved format' using errcode = '22023';
+      if jsonb_typeof(v_change->'value') is distinct from 'object' then
+        raise exception 'Section rearrangement must be an object' using errcode = '22023';
+      end if;
+      if coalesce(v_change->'value'->>'parent','') !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
+         or jsonb_typeof(v_change->'value'->'children') is distinct from 'array' then
+        raise exception 'Section rearrangement references are invalid' using errcode = '22023';
+      end if;
+      if jsonb_array_length(v_change->'value'->'children') > 30 then
+        raise exception 'Too many sections in rearrangement' using errcode = '22023';
+      end if;
+      if exists (
+        select 1 from jsonb_array_elements(v_change->'value'->'children') as child(value)
+        where jsonb_typeof(child.value) <> 'string'
+          or child.value #>> '{}' !~ '^\\[data-lcm-editor-key="[0-9]{1,5}"\\]$'
+      ) then
+        raise exception 'Section rearrangement child references are invalid' using errcode = '22023';
       end if;
     else
       raise exception 'Unsupported visual editor change type' using errcode = '22023';
