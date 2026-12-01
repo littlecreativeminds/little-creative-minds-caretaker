@@ -734,7 +734,8 @@
         'Requested wording: ' + $('draft-copy').value.trim(),
         'Button wording only: ' + $('draft-button-label').value.trim(),
         'Photo alt text: ' + $('draft-alt-text').value.trim(),
-        'SEO title: ' + $('draft-seo-title').value.trim(),\n        'SEO description: ' + $('draft-seo-description').value.trim()
+        'SEO title: ' + $('draft-seo-title').value.trim(),
+        'SEO description: ' + $('draft-seo-description').value.trim()
       ].filter(Boolean).join('\n');
       if (request.length < 8) { setStatus(studioStatus, 'Describe your idea first so the assistant can help.', 'error'); return; }
       const button = $('ask-ai'); button.disabled = true; button.textContent = 'Creating your idea…';
@@ -755,7 +756,8 @@
       $('ai-summary').textContent = data.proposal.summary || '';
       $('ai-headline').textContent = data.proposal.headline || 'No headline suggested';
       $('ai-copy').textContent = data.proposal.suggested_copy || 'No wording suggested';
-      $('ai-seo-title').textContent = data.proposal.seo_title || 'No title suggested';\n      $('ai-seo-description').textContent = data.proposal.seo_description || 'No description suggested';
+      $('ai-seo-title').textContent = data.proposal.seo_title || 'No title suggested';
+      $('ai-seo-description').textContent = data.proposal.seo_description || 'No description suggested';
       $('ai-visual').textContent = data.proposal.visual_direction || '';
       $('ai-photos').textContent = data.proposal.photo_guidance || '';
       $('ai-accessibility').textContent = data.proposal.accessibility_notes || '';
@@ -770,7 +772,8 @@
         'AI DESIGN SUGGESTION',
         currentProposal.summary,
         'Headline: ' + currentProposal.headline,
-        'SEO title: ' + currentProposal.seo_title,\n        'SEO description: ' + currentProposal.seo_description,
+        'SEO title: ' + currentProposal.seo_title,
+        'SEO description: ' + currentProposal.seo_description,
         'Suggested wording: ' + currentProposal.suggested_copy,
         'Visual direction: ' + currentProposal.visual_direction,
         'Photo guidance: ' + currentProposal.photo_guidance,
