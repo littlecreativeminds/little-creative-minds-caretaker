@@ -169,7 +169,7 @@
     let currentProposal = null;
     let currentDraftId = null;
     const pageSections = {
-      "Homepage": ["Main welcome heading","Homepage introduction","Featured activity section","Announcement banner","Photo captions"],
+      "Homepage": ["Main welcome heading","Homepage introduction","Main call-to-action button wording (destination protected)","Featured activity section","Announcement banner","Photo captions"],
       "About us": ["About heading","Our story","Our mission"],
       "Classes page (page content only)": ["Classes page heading","Classes introduction","Category descriptions"],
       "Project gallery": ["Gallery heading","Gallery introduction","Photo captions and descriptions"],
@@ -660,7 +660,9 @@
       const previewFields = {
         'Homepage': {
           'Main welcome heading': { heading: '.hero h1' },
-          'Homepage introduction': { copy: '.hero p:not(.hq)' }
+          'Homepage introduction': { copy: '.hero p:not(.hq)' },
+          'Main call-to-action button wording (destination protected)': { button: true },
+          'Photo captions': { photo: true }
         },
         'About us': { 'About heading': { heading: 'h1' } },
         'Classes page (page content only)': {
@@ -669,7 +671,8 @@
         },
         'Project gallery': {
           'Gallery heading': { heading: 'h1' },
-          'Gallery introduction': { copy: 'p.in' }
+          'Gallery introduction': { copy: 'p.in' },
+          'Photo captions and descriptions': { photo: true }
         },
         'FAQs': { 'FAQ introduction': { heading: 'h1' } },
         'Contact page': {
