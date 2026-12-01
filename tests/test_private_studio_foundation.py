@@ -59,6 +59,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("rsync -a --delete --exclude='/studio/' site/ .production-site/", self.deploy_workflow)
         self.assertIn('local_path: "./.production-site/*"', self.deploy_workflow)
         self.assertNotIn('local_path: "./site/*"', self.deploy_workflow)
+        self.assertIn('    - "!site/studio/**"', self.deploy_workflow)
 
     def test_plan_requires_separate_owner_and_sister_identities(self):
         self.assertIn("separate Supabase Auth identity", self.plan)
