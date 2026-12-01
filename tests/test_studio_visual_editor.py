@@ -16,7 +16,7 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn('href="/studio/visual-editor.html">Visual editor</a>', self.index)
 
     def test_editor_requires_authenticated_active_studio_admin(self):
-        self.assertIn("client.auth.getSession()", self.editor)
+        self.assertIn("db.auth.getSession()", self.editor)
         self.assertIn("from('studio_admins')", self.editor)
         self.assertIn("is_active", self.editor)
         self.assertIn("master_admin", self.editor)
