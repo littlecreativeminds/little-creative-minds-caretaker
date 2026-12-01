@@ -241,6 +241,8 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("seo_title: $('draft-seo-title').value.trim()", self.html)
         self.assertIn("seo_description: $('draft-seo-description').value.trim()", self.html)
         self.assertIn("function updateSeoSnippet()", self.html)
+        self.assertIn("currentProposal.seo_title.slice(0, 60)", self.html)
+        self.assertIn("currentProposal.seo_description.slice(0, 160)", self.html)
         self.assertIn("seo_title: safeText(proposal.seo_title, 60)", self.ai_function)
         self.assertIn("seo_description: safeText(proposal.seo_description, 160)", self.ai_function)
         self.assertIn("seo_title, seo_description", self.ai_function)
