@@ -23,7 +23,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 
 ## Existing foundation
 - The original `20261130010000_studio_foundation.sql` migration was previously applied by the owner in Supabase; its source is now restored to this repository so the schema history is documented and reproducible.
-- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, expanded seasonal options, and a database-backed per-user AI rate limit. It still requires review and application in Supabase before uploads/settings will work.
+- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, expanded seasonal options, a database-backed per-user AI rate limit, and immutable draft revision snapshots. It still requires review and application in Supabase before uploads/settings will work.
 - Private Studio shell at site/studio/index.html.
 - Supabase Auth sign-in and active Studio membership check.
 - Existing migration creates studio_admins, studio_settings, and studio_content_versions with RLS.
@@ -86,6 +86,7 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Page choices cover homepage, about, classes page content, gallery, Art Kits information, FAQs, contact, pricing information, what to expect, make-at-home projects, drawing activities, safety/policies, and announcements. Live class data, payment/checkout links, parent forms/signatures, and policy details remain protected.
 - Structured editable fields are saved as private draft data only; they do not write to public page files.
 - Saved drafts can be reopened, edited, and updated without creating duplicate draft records.
+- Before a saved draft is updated, the previous title and structured payload are copied to an immutable revision table. The Studio can restore one of the last ten saved snapshots; the current state is backed up before restoration is saved.
 - Private concept preview supports optional photo selection and clearly states that it is not an exact live-page preview.
 - Secure AI design assistant added as a Supabase Edge Function; it checks the signed-in user and active Studio membership, and returns text/design suggestions only. It requires a Supabase `GEMINI_API_KEY` secret before live testing.
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
