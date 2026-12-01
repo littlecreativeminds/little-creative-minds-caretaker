@@ -83,7 +83,7 @@ A user should be able to describe a desired change in plain language, upload ima
 ### Completed on `studio-foundation`
 - Confirmed the website's public Supabase project reference from `site/assets/config.js`: `jnvojxtmjmiacifwznfo`.
 - Confirmed the public site deploy workflow only deploys `site/**` after changes reach `main`; Studio branch changes do not deploy.
-- Added `.github/workflows/studio-preview.yml`, a separate manual-only preview workflow. It runs the repository safety tests and defaults to a dry run; an explicit workflow input is required before it uploads only `site/studio/*` to the isolated One.com `/studio-preview/` folder. It never uploads the rest of the website or deletes remote files.
+- Added an isolated preview mode to the existing `.github/workflows/deploy.yml`. When manually run against the `studio-foundation` branch, it defaults to a dry run; only if `dry_run` is turned off and `preview_only` is turned on does it upload `site/studio/*` to the separate One.com `/studio-preview/` folder. That mode never uploads the rest of the website or deletes remote files. Normal production deployment behavior remains unchanged.
 - Added `supabase/migrations/20261130010000_studio_foundation.sql` with private Studio administrator membership, seasonal settings, and draft/version history tables.
 - Added `site/studio/index.html`, a mobile-friendly sign-in shell using the existing public Supabase client configuration. It has no public sign-up, checks the signed-in user against `studio_admins`, and shows only private settings/version metadata after authorization.
 - The initial shell can save a seasonal preference to the private database, but explicitly does not apply that preference to the public website.
@@ -100,7 +100,7 @@ Continue with the authenticated Studio shell and server-side authorization. Do n
 ## Remaining setup information
 
 - Confirm Supabase Auth signup/email-confirmation settings in project `jnvojxtmjmiacifwznfo`.
-- Run the Studio Preview workflow once with its default dry-run setting, then deliberately enable its isolated preview upload and test the shared `/studio-preview/` sign-in shell. The migration and shared administrator membership have already been confirmed by the user.
+- Run `Deploy to One.com (SFTP)` from GitHub Actions with branch `studio-foundation` and the default dry-run setting first. After the dry run succeeds, run it again with `dry_run` off and `preview_only` on to upload only the Studio shell to `/studio-preview/`, then test the shared sign-in. Do not run a production upload.
 - Confirm the existing storage buckets and policies before implementing image uploads.
 - Do not create another Auth user or repeat the administrator membership upsert; the shared account and `master_admin` membership are already in place.
 - Do not request or store user passwords in this repository.
