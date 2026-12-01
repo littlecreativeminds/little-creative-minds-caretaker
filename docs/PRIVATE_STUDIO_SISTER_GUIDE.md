@@ -110,7 +110,7 @@ This guide describes the current foundation and planned workflow. The following 
 - Owner approval, safe publishing, version backups, and tested rollback
 - A practice session with the sister
 
-The real-page preview currently applies only selected heading, introductory wording, and supported image changes; it is not a complete preview of every editable field. Do not treat any preview or saved draft as a published change.
+The real-page preview currently applies only selected heading, introductory wording, homepage button wording (link destination unchanged), and supported image changes; it is not a complete preview of every editable field. Do not treat any preview or saved draft as a published change.
 
 ## Continuity and recovery
 
