@@ -60,7 +60,7 @@ jobs:
           count = 0
           for html_path in sorted(Path("site/studio").glob("*.html")):
               html = html_path.read_text(encoding="utf-8")
-              scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html)
+              scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html)
               for index, script in enumerate(scripts):
                   if not script.strip():
                       continue
