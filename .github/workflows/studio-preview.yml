@@ -51,7 +51,7 @@ jobs:
               assert asset in page, f"Theme page is not using preview-local asset path: {asset}"
           print("Verified all 14 theme definitions, 14 illustrations, manifest, and preview-local shared assets.")
           PY
-          echo "Verified: only the private Studio preview, its isolated theme assets, and a /studio/ redirect to the preview are eligible for upload."
+          echo "No production-root upload. Verified: only the private Studio preview, its isolated theme assets, and a /studio/ redirect to the preview are eligible for upload."
       - name: Validate One.com settings
         if: ${{ inputs.dry_run == false }}
         env:
