@@ -4,7 +4,7 @@ This guide is written for the person maintaining the website, not a web develope
 
 ## What the Studio is for
 
-The Studio is a private workspace for planning safe improvements to the Little Creative Minds website. It is designed to work on a phone or computer.
+The Studio is a private workspace for planning safe improvements to the Little Creative Minds website. It is designed to work on a phone or computer. The intended address is `https://littlecreativemindsfl.com/studio-preview/`. The new takeover pages described below are in a review branch and are not live until the owner approves and runs the isolated preview deployment.
 
 The owner and her sister continue using the existing shared Studio account:
 - Email: littlecreativemindsllc@gmail.com
@@ -30,13 +30,15 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 
 Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. The Studio first checks whether a saved idea or backup still uses the photo. If it does, it will keep the photo and ask you to update that idea first. Once it is no longer referenced, removal permanently deletes the private upload from Studio storage; it does not change the live website. Only upload photos you have permission to use and for which required family consent is in place. Do not upload forms, addresses, private family records, or other sensitive information.
 
-### 3. Choose a creative direction
-1. Open **Creative looks**.
-2. Pick a season or occasion.
-3. Pick a color direction and overall feeling.
-4. Save the preference.
+### 3. Explore the seasonal theme library
+1. Open **Holiday themes**.
+2. Choose one of the 14 seasonal or holiday designs.
+3. Preview the actual website pages, not just a generic sample.
+4. Switch between phone, tablet, and desktop preview widths.
+5. Adjust effect speed, intensity, size, frequency, placement, pause, or reset controls.
+6. Save a private theme draft.
 
-These choices are planning preferences only until a future publishing workflow is completed.
+The theme preview is read-only. Choosing a theme does not change the live website. Live theme activation remains locked until the staging database migration and release checks are completed.
 
 ### 4. Plan a page change
 1. Open **Create a change**.
@@ -60,7 +62,18 @@ These choices are planning preferences only until a future publishing workflow i
 
 The AI assistant can have a short, multi-turn design conversation and refine its proposal. It only suggests ideas and fills your private draft when you choose to add them. It cannot publish, edit the live site, or change business records. If it says the assistant is not connected, save your idea as a private draft and ask the owner to complete the secure Supabase configuration.
 
-### 6. Save a private draft
+### 6. Use Project Genius
+1. Open **Project Genius** from the Studio dashboard.
+2. Give the project a name and choose a seasonal campaign, class promotion, landing-page concept, Art Kit promotion, or special event.
+3. Choose the actual website page to preview, then describe your goal and audience.
+4. Ask Project Genius to create a structured idea. It uses the secure Studio AI service and saves nothing until you choose to save.
+5. Refine the wording or direction in the follow-up box.
+6. Preview the suggestion on the selected real website page. The preview disables scripts, forms, buttons, and live links.
+7. Save the project privately. Each save creates a new version, preserving earlier versions.
+
+Project Genius creates a project concept and copy proposal. It does not create or publish a new public page by itself.
+
+### 7. Save a private draft
 Tap **Save my idea privately**. A saved draft is a request for a future website change. It does not alter the live website.
 
 The full page-by-page editing boundaries are recorded in `PRIVATE_STUDIO_PAGE_CATALOG.md`. It lists each website page and explains which content may eventually be editable and which areas must stay protected.
@@ -83,6 +96,12 @@ The visual editor and publishing system must keep these areas protected. Pricing
 3. Open the link on the same website and choose a new password of at least 12 characters.
 4. This changes the password for both people who share the account. Tell the other person privately so they can sign in again.
 5. Never send the password or recovery link through a chat or add it to GitHub.
+
+## Publish, restore, and version history
+
+Open **Publish & Restore** or **Backups & Version History** to see the Release Center. It shows saved Studio versions and, when the required database setup is installed, page-level visual-content and seasonal-theme history. A page-level restore affects only that page's approved visual overlay; a theme restore affects only theme settings. Neither is a full website restore.
+
+Live publishing and a complete website backup/full-site restore are deliberately disabled until a separate staging project, complete host-file backup, release process, and tested rollback are available. Do not treat the disabled controls as an error or try to bypass them.
 
 ## Download a copy of your saved Studio ideas
 
@@ -119,7 +138,7 @@ This guide describes the current foundation and planned workflow. The following 
 - Owner approval, safe publishing, version backups, and tested rollback
 - A practice session with the sister
 
-The real-page preview currently applies selected headings, introductory wording, supported About-page story/mission text, the homepage featured-section heading, homepage button wording (link destination unchanged), gallery captions, and supported image changes; it is not a complete preview of every editable field. Do not treat any preview or saved draft as a published change.
+The real-page preview currently applies supported headings and introductory wording to the selected page. Project Genius uses the same read-only approach for its proposal preview. Neither is a complete preview of every editable field or dynamic data. Do not treat any preview or saved draft as a published change. The takeover pages and 14 original theme illustrations are still in the review branch and have not been deployed.
 
 ## Continuity and recovery
 
