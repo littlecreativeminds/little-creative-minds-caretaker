@@ -27,7 +27,11 @@ API_ROOT = "https://searchconsole.googleapis.com/webmasters/v3"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 SITE_HOST = "littlecreativemindsfl.com"
 SITE_BASE = "https://" + SITE_HOST
-ALLOWED_PAGES = {"index.html", "about.html", "classes.html", "contact.html", "faq.html", "pricing.html"}
+ALLOWED_PAGES = {
+    "index.html", "about.html", "classes.html", "contact.html", "faq.html", "pricing.html",
+    "gallery.html", "art-kit.html", "draw.html", "referral-card.html",
+    "project-genius.html", "indoor-activities-volusia.html",
+}
 REMOTE_HOST = "ssh.cdix206me.service.one"
 REMOTE_USER = "cdix206me_ssh"
 REMOTE_PORT = "22"
