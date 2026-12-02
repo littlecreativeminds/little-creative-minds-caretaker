@@ -69,30 +69,31 @@ class SEOAutopilotTests(unittest.TestCase):
         self.assertEqual(seo._page_from_url("https://littlecreativemindsfl.com/new-page.html", pages), "new-page.html")
         self.assertIsNone(seo._page_from_url("https://littlecreativemindsfl.com/privacy.html", pages))
 
-    def test_discovery_includes_linked_public_pages_and_skips_noindex_pages(self):
-        class Response:
-            def __init__(self, text, url):
-                self.text = text
-                self.url = url
-            def raise_for_status(self):
-                return None
+    def test_remote_inventory_discovers_new_public_files_and_excludes_legal_and_noindex(self):
+        from pathlib import Path
+        from unittest.mock import patch
 
-        class FakeHTTP:
-            def get(self, url, timeout):
-                pages = {
-                    "https://littlecreativemindsfl.com/sitemap.xml":
-                        '<urlset><url><loc>https://littlecreativemindsfl.com/</loc></url></urlset>',
-                    "https://littlecreativemindsfl.com/":
-                        '<a href="/new-public-page.html">New page</a><a href="/register.html">Register</a>',
-                    "https://littlecreativemindsfl.com/new-public-page.html":
-                        '<meta name="robots" content="index,follow">',
-                    "https://littlecreativemindsfl.com/register.html":
-                        '<meta name="robots" content="noindex,follow">',
-                }
-                return Response(pages[url], url)
+        def fake_sftp(commands, known_hosts, password):
+            if "ls -1" in commands:
+                return "index.html\nnew-public-page.html\nprivacy.html\nregister.html\nterms.html\n"
+            for line in commands.splitlines():
+                if line.startswith("get "):
+                    _, page, destination = line.split(" ", 2)
+                    content = ('<meta name="robots" content="noindex,follow">'
+                               if page == "register.html" else "<html><head></head></html>")
+                    Path(destination).write_text(content, encoding="utf-8")
+            return ""
 
-        pages = seo.discover_sitemap_pages(FakeHTTP())
+        with patch.object(seo, "_sftp", side_effect=fake_sftp):
+            pages = seo.discover_remote_pages(
+                "/customers/6/7/2/cdix206me/webroots/c9c0399e",
+                "test-password", "test-known-hosts",
+            )
         self.assertEqual(pages, {"index.html", "new-public-page.html"})
+        self.assertEqual(
+            seo._page_from_url("https://littlecreativemindsfl.com/new-public-page.html", pages),
+            "new-public-page.html",
+        )
 
     def test_noindex_pages_are_never_selected_for_publication(self):
         self.assertTrue(seo.has_noindex('<meta name="robots" content="noindex,follow">'))
