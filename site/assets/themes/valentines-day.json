@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "valentines-day",
+  "name": "Valentine’s Day",
+  "emoji": "💗",
+  "description": "Romantic pinks, berry red, soft rose and warm cream.",
+  "motif": "💗",
+  "p": {
+    "pink": "#F28EAD",
+    "purple": "#A75C91",
+    "turq": "#F2B7C7",
+    "yellow": "#FFD5DF",
+    "coral": "#E65D83",
+    "lpink": "#FFE5EC",
+    "white": "#FFF9FB",
+    "ink": "#54243B"
+  },
+  "art": "valentines-day.svg",
+  "particles": [
+    "♡",
+    "♥",
+    "✧"
+  ],
+  "motion": "heart-float",
+  "specialMotion": "burst",
+  "font": "Georgia, \"Trebuchet MS\", serif"
+}

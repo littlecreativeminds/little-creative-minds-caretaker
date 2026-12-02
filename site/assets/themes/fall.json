@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "fall",
+  "name": "Fall",
+  "emoji": "🍁",
+  "description": "Maple red, amber, cinnamon, sage and warm cream.",
+  "motif": "🍁",
+  "p": {
+    "pink": "#D98969",
+    "purple": "#96708E",
+    "turq": "#9AA77A",
+    "yellow": "#E9B95E",
+    "coral": "#C96C45",
+    "lpink": "#F4E3D7",
+    "white": "#FFFCF6",
+    "ink": "#4C382D"
+  },
+  "art": "fall.svg",
+  "particles": [
+    "🍁",
+    "🍂",
+    "✧"
+  ],
+  "motion": "leaf-spiral",
+  "specialMotion": "drift",
+  "font": "Georgia,\"Trebuchet MS\",serif"
+}

@@ -56,7 +56,7 @@ html{scroll-behavior:smooth}@media(prefers-reduced-motion:reduce){html{scroll-be
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip{position:absolute;left:-999px;top:0;z-index:100;background:var(--ink);color:#fff;padding:12px 18px;border-radius:0 0 12px 0;font-weight:800}.skip:focus{left:0}
 nav ul a[aria-current=page]{box-shadow:inset 0 -4px 0 var(--coral)}
-.hp{display:none;font-weight:800;text-decoration:none;white-space:nowrap}@media(min-width:800px){.hp{display:inline-block;padding:10px 0}}
+.hp{display:none;font-weight:800;text-decoration:none;white-space:nowrap}@media(min-width:1000px){.hp{display:inline-block;padding:10px 0}}
 .hero h1{max-width:18ch}.kw{display:block;font-size:.95rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-bottom:10px}
 .hero p.hq{font-size:1.05rem;margin:0 0 24px}.hq a{font-weight:800}
 address{font-style:normal}.fc{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 20px;margin:0 0 12px;font-weight:700}.fc a{display:inline-block;padding:8px 0}
@@ -188,3 +188,22 @@ nav ul{order:2;flex-basis:100%}
 /* Header links always sit above the holiday lights, so a tap never hits a bulb instead of a link */
 header nav{position:relative;z-index:6;pointer-events:none}
 header nav a{pointer-events:auto}
+
+/* Navigation alignment repair: stable two-row header on phones, single-line on desktop. */
+header nav{display:grid;grid-template-columns:minmax(64px,1fr) auto;grid-template-areas:"brand register" "links links";align-items:center;column-gap:12px;row-gap:8px}
+header nav>a[aria-label="Little Creative Minds home"]{grid-area:brand;justify-self:start}
+header nav>.rn{grid-area:register;justify-self:end;margin:0}
+header nav>ul{grid-area:links;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px clamp(10px,3vw,22px);width:100%;min-width:0}
+header nav>ul li{min-width:0}
+header nav>ul a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 2px;white-space:nowrap}
+@media(min-width:1000px){
+ header nav{display:flex;flex-wrap:nowrap;gap:clamp(10px,1.5vw,22px)}
+ header nav>a[aria-label="Little Creative Minds home"]{flex:0 0 auto}
+ header nav>ul{flex:1 1 auto;flex-basis:auto;justify-content:center;gap:clamp(8px,1.4vw,20px);width:auto}
+ header nav>.rn{flex:0 0 auto}
+}
+@media(max-width:380px){
+ header nav{padding-left:12px;padding-right:12px}
+ header nav>ul{column-gap:12px;font-size:.9rem}
+ header nav>ul a{padding-left:0;padding-right:0}
+}

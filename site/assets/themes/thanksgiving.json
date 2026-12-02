@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "thanksgiving",
+  "name": "Thanksgiving",
+  "emoji": "🍂",
+  "description": "Warm autumn rust, pumpkin, golden harvest and cranberry.",
+  "motif": "🍂",
+  "p": {
+    "pink": "#D98B67",
+    "purple": "#8E6177",
+    "turq": "#A4A66A",
+    "yellow": "#E8B95C",
+    "coral": "#C96B45",
+    "lpink": "#F5E5D9",
+    "white": "#FFFBF5",
+    "ink": "#51382D"
+  },
+  "art": "thanksgiving.svg",
+  "particles": [
+    "🍂",
+    "🍁",
+    "✧"
+  ],
+  "motion": "leaf-tumble",
+  "specialMotion": null,
+  "font": "Georgia,\"Trebuchet MS\",serif"
+}

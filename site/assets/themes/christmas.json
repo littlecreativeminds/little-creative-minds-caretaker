@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "christmas",
+  "name": "Christmas",
+  "emoji": "🎄",
+  "description": "Festive evergreen, cranberry, gold and snow-white.",
+  "motif": "🎄",
+  "p": {
+    "pink": "#C65D70",
+    "purple": "#416F61",
+    "turq": "#8CBDA4",
+    "yellow": "#E8C76A",
+    "coral": "#B83F50",
+    "lpink": "#F5E4E6",
+    "white": "#FCFFFC",
+    "ink": "#263E36"
+  },
+  "art": "christmas.svg",
+  "particles": [
+    "❄",
+    "❅",
+    "✧"
+  ],
+  "motion": "snowfall",
+  "specialMotion": "twinkle",
+  "font": "Georgia,\"Trebuchet MS\",serif"
+}

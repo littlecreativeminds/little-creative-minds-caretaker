@@ -1,2 +1,0 @@
-# Runtime dependency used by hub/llm.py and website integrations
-requests==2.34.2

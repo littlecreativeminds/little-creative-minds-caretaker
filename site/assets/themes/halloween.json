@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "halloween",
+  "name": "Halloween",
+  "emoji": "🎃",
+  "description": "Playful pumpkin orange, midnight purple, plum and lime accents.",
+  "motif": "🎃",
+  "p": {
+    "pink": "#F29A55",
+    "purple": "#7250A1",
+    "turq": "#8CC6A4",
+    "yellow": "#F6C85F",
+    "coral": "#E87532",
+    "lpink": "#FCEBDD",
+    "white": "#FFFAF5",
+    "ink": "#39264E"
+  },
+  "art": "halloween.svg",
+  "particles": [
+    "🦇",
+    "👻",
+    "🎃",
+    "✦"
+  ],
+  "motion": "ghost-glow",
+  "specialMotion": "glow",
+  "font": "\"Trebuchet MS\",Nunito,system-ui,sans-serif"
+}
