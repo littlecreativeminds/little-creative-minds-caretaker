@@ -43,6 +43,13 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run repository safety tests
         run: python -m unittest discover -s tests -v
+      - name: Validate fixed One.com remote path
+        run: |
+          set -euo pipefail
+          if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
+            echo "::error::SFTP_REMOTE_DIR must remain inside this account's One.com webroots directory and contain no traversal segments."
+            exit 1
+          fi
       - name: Verify isolated Studio deployment scope
         run: |
           set -euo pipefail
