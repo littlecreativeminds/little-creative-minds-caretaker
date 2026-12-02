@@ -6,13 +6,14 @@ const assert = require("node:assert/strict");
   try {
     for (const width of [320, 375, 390, 768, 1440]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
       await page.route("**/*", route => {
         const url = new URL(route.request().url());
         if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return route.continue();
         return route.abort();
       });
       await page.goto("http://127.0.0.1:4173/studio/themes.html", { waitUntil: "load" });
-      await page.waitForFunction(() => document.querySelectorAll("#theme-cards .theme[data-id]").length === 14);
+      await page.waitForFunction(() => document.querySelectorAll("#theme-cards .theme[data-id]").length === 14 && document.querySelectorAll("#theme-cards .theme-thumb-frame").length === 14);
       const overflow = await page.evaluate(() => ({
         viewport: window.innerWidth,
         document: document.documentElement.scrollWidth,
