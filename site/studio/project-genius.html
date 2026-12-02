@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#F595AC">
+<title>Project Genius | Little Creative Minds Studio</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="stylesheet" href="/assets/style.css">
+<style>
+:root{color-scheme:light}body{margin:0;background:linear-gradient(145deg,#fff7fa,#fbf9ff 48%,#f0fbf8);color:#342b3c}.wrap{width:min(100% - 24px,1280px);margin:auto;padding:18px 0 44px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top p{margin:0}.top-links{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.top-links a,.top-links button{min-height:42px;padding:9px 14px;border:1px solid #d9cde1;border-radius:12px;background:#fff;color:#4a3a55;text-decoration:none}.panel{background:#fff;border:1px solid #e6dbea;border-radius:20px;padding:clamp(14px,3vw,22px);box-shadow:0 8px 26px rgba(58,43,72,.06);margin:14px 0}.intro{background:linear-gradient(120deg,#fff0f5,#f2edfb 56%,#e8f8f3)}.intro h1{margin:5px 0 8px;font-size:clamp(1.8rem,5vw,2.7rem)}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.09em;color:#765b87}.muted,.hint{color:#6d6076}.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:14px;align-items:start}.field{display:grid;gap:6px;margin:12px 0}.field label{font-weight:700}.field input,.field select,.field textarea{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1px solid #d9cde1;border-radius:11px;background:#fff;color:#342b3c;font:inherit}.field textarea{min-height:112px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.actions button{min-height:46px;padding:10px 16px;border:1px solid #d9cde1;border-radius:12px;background:#fff;color:#4a3a55;font-weight:750}.actions .primary{background:#694a7b;color:#fff;border-color:#694a7b}.actions button:disabled{opacity:.48;cursor:not-allowed}.status{padding:12px 14px;border-radius:12px;background:#f2edf6;margin:12px 0}.status.error{background:#fff0ed;border:1px solid #f0b7aa}.status.success{background:#edf8f4;border:1px solid #b6dfd2}.proposal{display:grid;gap:10px}.proposal-card{border:1px solid #e7dfea;border-radius:14px;padding:12px;background:#fff}.proposal-card h3{margin:0 0 6px;font-size:1rem}.proposal-card p{margin:0;white-space:pre-wrap;line-height:1.5}.preview-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.preview-toolbar button{min-height:40px;padding:8px 12px;border:1px solid #d9cde1;border-radius:10px;background:#fff}.preview-wrap{overflow:auto;border:1px solid #d9cde1;border-radius:14px;background:#f5f1f7;padding:8px}.preview-frame{display:block;width:100%;height:68vh;min-height:500px;border:0;border-radius:8px;background:#fff}.preview-frame.phone{width:min(390px,100%);margin:auto}.preview-frame.desktop{width:100%}.preview-note{font-size:.84rem;color:#6d6076}.saved-list{display:grid;gap:8px}.saved-item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;border:1px solid #e7dfea;border-radius:12px;background:#fff}.saved-item button{min-height:38px;padding:7px 12px;border:1px solid #d9cde1;border-radius:9px;background:#fff}.hidden{display:none!important}.small{font-size:.86rem}@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:560px){.wrap{width:min(100% - 16px,1280px);padding-top:10px}.panel{padding:13px;border-radius:16px}.two{grid-template-columns:1fr}.preview-frame{height:60vh;min-height:420px}.saved-item{align-items:flex-start;flex-direction:column}.saved-item button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <div><p class="eyebrow">LITTLE CREATIVE MINDS · PRIVATE STUDIO</p><p class="muted">Your creative project workspace</p></div>
+  <div class="top-links"><a href="/studio-preview/">← Back to Studio</a><button id="signout" type="button">Sign out</button></div>
+</header>
+<section class="panel intro">
+  <p class="eyebrow">PROJECT GENIUS</p>
+  <h1>Turn a big idea into a beautiful project.</h1>
+  <p class="muted">Plan a seasonal campaign, class promotion, holiday landing-page concept, Art Kit promotion, or special event. Project Genius uses the secure Studio AI service to shape your idea, previews it on the real website, and saves private versions. Nothing is published.</p>
+</section>
+<div id="status" class="status" role="status" aria-live="polite">Checking your private Studio access…</div>
+<section id="workspace" class="hidden">
+<div class="layout">
+  <div>
+    <section class="panel">
+      <div class="top"><h2>1. Tell Project Genius what you want to create</h2><button id="new-project" type="button">Start a new project</button></div>
+      <div class="field"><label for="project-title">Project name</label><input id="project-title" maxlength="120" placeholder="Example: Spring Art Adventures campaign" required></div>
+      <div class="two">
+        <div class="field"><label for="project-type">What are you creating?</label><select id="project-type"><option value="seasonal_campaign">Seasonal campaign</option><option value="class_promotion">Class promotion</option><option value="landing_page">Special landing-page concept</option><option value="art_kit_promotion">Art Kit promotion</option><option value="special_event">Special event design</option></select></div>
+        <div class="field"><label for="target-page">Where should it appear?</label><select id="target-page"><option>Homepage</option><option>About us</option><option>Classes page (page content only)</option><option>Project gallery</option><option>Art Kits information (checkout protected)</option><option>FAQs</option><option>Contact page</option><option>What to expect</option><option>Make-at-home projects</option><option>Drawing activities</option><option>Announcement or banner</option><option>Other</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="season">Season or occasion</label><select id="season"><option value="none">Everyday</option><option value="valentines-day">Valentine’s Day</option><option value="st-patricks-day">St. Patrick’s Day</option><option value="easter">Easter</option><option value="mothers-day">Mother’s Day</option><option value="fathers-day">Father’s Day</option><option value="fourth-of-july">Fourth of July</option><option value="halloween">Halloween</option><option value="thanksgiving">Thanksgiving</option><option value="christmas">Christmas</option><option value="new-years">New Year’s</option><option value="spring">Spring</option><option value="summer">Summer</option><option value="fall">Fall</option><option value="winter">Winter</option></select></div>
+        <div class="field"><label for="audience">Who is it for?</label><select id="audience"><option>Families and parents</option><option>Children and families</option><option>Parents looking for classes</option><option>Art Kit customers</option><option>Current families</option><option>Community event visitors</option></select></div>
+      </div>
+      <div class="field"><label for="goal">What should this project accomplish?</label><input id="goal" maxlength="240" placeholder="Example: Help families discover the spring classes"></div>
+      <div class="two">
+        <div class="field"><label for="palette">Color direction</label><select id="palette"><option>Little Creative Minds signature colors</option><option>Soft pastels</option><option>Bright and playful</option><option>Calm nature</option><option>Ocean colors</option><option>Warm and cozy</option><option>Seasonal colors</option></select></div>
+        <div class="field"><label for="mood">Overall feeling</label><select id="mood"><option>Playful and colorful</option><option>Warm and welcoming</option><option>Calm and gentle</option><option>Festive and exciting</option><option>Elegant and polished</option><option>Bright and energetic</option></select></div>
+      </div>
+      <div class="two">
+        <div class="field"><label for="layout">Layout style</label><select id="layout"><option>Balanced and spacious</option><option>Big colorful hero</option><option>Cards and photo gallery</option><option>Simple and minimal</option><option>Bold campaign layout</option></select></div>
+        <div class="field"><label for="font-style">Text style</label><select id="font-style"><option>Friendly rounded</option><option>Clean and modern</option><option>Soft and elegant</option><option>Bold and playful</option></select></div>
+      </div>
+      <div class="field"><label for="request">Describe your idea in your own words</label><textarea id="request" maxlength="1400" placeholder="Tell Project Genius what you imagine. You do not need to know design terms. Example: I want a beautiful spring campaign with butterflies, flowers, cheerful colors, and a welcoming message about our art classes." required></textarea></div>
+      <div class="field"><label for="notes">Anything else to keep in mind? (optional)</label><textarea id="notes" maxlength="800" placeholder="Add details such as the mood, the kind of photos you would like, or important wording to preserve. Do not enter customer or children's private information."></textarea></div>
+      <div class="actions"><button id="ask-ai" class="primary" type="button" disabled>✨ Ask Project Genius</button><button id="save-project" type="button" disabled>Save private project</button></div>
+      <p class="preview-note">The AI can suggest wording and design direction, but it cannot invent class dates, prices, availability, venues, or business policies. Protected checkout, registration, payments, forms, and legal information remain untouched.</p>
+    </section>
+    <section id="proposal-panel" class="panel hidden">
+      <h2>2. Your project idea</h2>
+      <div id="proposal" class="proposal"></div>
+      <div class="field"><label for="followup">Want to refine it? Tell Project Genius what to change.</label><textarea id="followup" maxlength="700" placeholder="Example: Make the headline shorter and the colors softer."></textarea></div>
+      <div class="actions"><button id="refine-ai" class="primary" type="button">Refine this idea</button><button id="preview-project" type="button">Preview on the real website</button></div>
+    </section>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>3. Private website preview</h2>
+      <div class="preview-toolbar"><button id="preview-phone" type="button">Phone view</button><button id="preview-desktop" type="button">Desktop view</button><span class="tag">PRIVATE · NOT PUBLISHED</span></div>
+      <div class="preview-wrap" style="margin-top:10px"><iframe id="project-preview" class="preview-frame desktop" title="Private Project Genius website preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe></div>
+      <p class="preview-note">This preview uses the actual selected Little Creative Minds page. Scripts, forms, checkout actions, and live links are disabled inside the preview. Your original website is not changed.</p>
+    </section>
+    <section class="panel">
+      <h2>4. My saved projects</h2>
+      <p class="muted small">Each save creates a new private version, so earlier ideas stay available.</p>
+      <div id="saved-projects" class="saved-list"><p class="muted">Your saved projects will appear here after sign-in.</p></div>
+    </section>
+  </div>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
+<script src="/assets/config.js"></script>
+<script src="/assets/seasonal-theme.js" data-preview-only="true"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const PAGE_PATHS={
+  'Homepage':'/',
+  'About us':'/about.html',
+  'Classes page (page content only)':'/classes.html',
+  'Project gallery':'/gallery.html',
+  'Art Kits information (checkout protected)':'/art-kit.html',
+  'FAQs':'/faq.html',
+  'Contact page':'/contact.html',
+  'What to expect':'/what-to-expect.html',
+  'Make-at-home projects':'/make-at-home.html',
+  'Drawing activities':'/draw.html',
+  'Announcement or banner':'/',
+  'Other':'/'
+};
+const TYPE_PAGES={
+  seasonal_campaign:'Homepage',
+  class_promotion:'Classes page (page content only)',
+  landing_page:'Announcement or banner',
+  art_kit_promotion:'Art Kits information (checkout protected)',
+  special_event:'Homepage'
+};
+const TYPE_LABELS={
+  seasonal_campaign:'Seasonal campaign',
+  class_promotion:'Class promotion',
+  landing_page:'Special landing-page concept',
+  art_kit_promotion:'Art Kit promotion',
+  special_event:'Special event design'
+};
+const DEFAULT_EFFECTS={enabled:true,speed:.9,intensity:.45,size:1,frequency:.8,position:'upper',paused:false};
+let db=null,user=null,currentProjectKey=null,currentProposal=null,conversation=[],savedProjects=[],previewPath='/';
+function status(message,type){const el=$('status');el.textContent=message;el.className='status'+(type?' '+type:'');}
+function textCard(title,value){const card=document.createElement('section');card.className='proposal-card';const h=document.createElement('h3');h.textContent=title;const p=document.createElement('p');p.textContent=value||'Not provided';card.append(h,p);return card;}
+function renderProposal(p){const box=$('proposal');box.replaceChildren();if(!p){$('proposal-panel').classList.add('hidden');return;}const rows=[['Summary',p.summary],['Suggested headline',p.headline],['Suggested wording',p.suggested_copy],['Visual direction',p.visual_direction],['Photo guidance',p.photo_guidance],['SEO title',p.seo_title],['SEO description',p.seo_description],['Accessibility notes',p.accessibility_notes],['Protected features',p.protected_features]];rows.forEach(([label,value])=>box.appendChild(textCard(label,value)));$('proposal-panel').classList.remove('hidden');$('save-project').disabled=!user;}
+function getProjectRequest(){const base=$('request').value.trim();const followup=$('followup').value.trim();return followup?base+'\nFollow-up request: '+followup:base;}
+function currentPage(){return $('target-page').value;}
+function applyProposalToPreview(){if(!currentProposal){status('Ask Project Genius for an idea before opening the website preview.','error');return;}const frame=$('project-preview');const page=currentPage();const path=PAGE_PATHS[page]||'/';previewPath=path;frame.onload=()=>{try{const doc=frame.contentDocument;if(!doc||!doc.body)return;doc.querySelectorAll('a').forEach(a=>a.removeAttribute('href'));doc.querySelectorAll('form,button,input,select,textarea').forEach(el=>{el.setAttribute('disabled','disabled');el.style.pointerEvents='none';});const season=$('season').value;if(season!=='none'&&window.LCMSeasonalTheme?.applyToDocument)window.LCMSeasonalTheme.applyToDocument(doc,season,DEFAULT_EFFECTS);const heading=doc.querySelector('.hero h1')||doc.querySelector('h1');if(heading&&currentProposal.headline)heading.textContent=currentProposal.headline;const intro=doc.querySelector('.hero p:not(.hq)')||doc.querySelector('p.in')||doc.querySelector('main p');if(intro&&currentProposal.suggested_copy)intro.textContent=currentProposal.suggested_copy;if(page==='Announcement or banner'||$('project-type').value==='landing_page'){const banner=doc.createElement('section');banner.setAttribute('aria-label','Private project banner preview');banner.style.cssText='margin:18px auto;max-width:1100px;padding:18px 22px;border-radius:18px;background:linear-gradient(120deg,#f9dbe5,#e8e0f5,#dff2eb);color:#3a2b48;text-align:center;font:600 1rem Nunito,Arial,sans-serif';const label=doc.createElement('p');label.textContent='PRIVATE CAMPAIGN CONCEPT';label.style.cssText='font-size:.75rem;letter-spacing:.12em;font-weight:800';const title=doc.createElement('h2');title.textContent=currentProposal.headline||$('project-title').value;const copy=doc.createElement('p');copy.textContent=currentProposal.suggested_copy||'';banner.append(label,title,copy);doc.body.insertBefore(banner,doc.body.firstChild);}const ribbon=doc.createElement('div');ribbon.textContent='PRIVATE PROJECT PREVIEW · NOT PUBLISHED';ribbon.style.cssText='position:sticky;top:0;z-index:99999;background:#4d3b5d;color:#fff;text-align:center;padding:9px;font:700 12px system-ui,sans-serif';doc.body.insertBefore(ribbon,doc.body.firstChild);status('Your idea is previewed on the real '+page+' page. The live website has not been changed.','success');}catch(_){status('The preview could not be applied. Your saved project is safe and the live website is unchanged.','error');}};frame.src=path+(path.includes('?')?'&':'?')+'studio_project_preview='+Date.now();}
+function renderSavedProjects(){const list=$('saved-projects');list.replaceChildren();if(!savedProjects.length){const p=document.createElement('p');p.className='muted';p.textContent='No saved Project Genius ideas yet.';list.appendChild(p);return;}savedProjects.forEach(row=>{const item=document.createElement('div');item.className='saved-item';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=row.title||'Untitled project';const small=document.createElement('p');small.className='muted small';small.textContent='Version '+(row.change_payload?.revision_number||1)+' · '+new Date(row.created_at).toLocaleString();info.append(strong,small);const open=document.createElement('button');open.type='button';open.textContent='Open this version';open.addEventListener('click',()=>openSavedProject(row));item.append(info,open);list.appendChild(item);});}
+async function loadSavedProjects(){const result=await db.from('studio_content_versions').select('id,title,change_payload,created_at,status').eq('created_by',user.id).eq('status','draft').order('created_at',{ascending:false}).limit(100);if(result.error){status('Your saved project list could not be loaded. Your existing drafts have not been changed.','error');return;}savedProjects=(result.data||[]).filter(row=>row.change_payload?.kind==='studio_project_genius');renderSavedProjects();}
+function openSavedProject(row){const p=row.change_payload||{};currentProjectKey=p.project_key||null;$('project-title').value=row.title||'';$('project-type').value=p.project_type||'seasonal_campaign';$('target-page').value=p.page||'Homepage';$('season').value=p.season||'none';$('audience').value=p.audience||'Families and parents';$('goal').value=p.goal||'';$('palette').value=p.creative_direction?.color_palette||'Little Creative Minds signature colors';$('mood').value=p.creative_direction?.mood||'Playful and colorful';$('layout').value=p.creative_direction?.layout||'Balanced and spacious';$('font-style').value=p.creative_direction?.font_style||'Friendly rounded';$('request').value=p.request||'';$('notes').value=p.notes||'';currentProposal=p.proposal||null;conversation=Array.isArray(p.conversation)?p.conversation:[];renderProposal(currentProposal);$('save-project').disabled=!user;status('Opened a saved private project version. Saving again creates a new version and keeps this one.','success');if(currentProposal)applyProposalToPreview();}
+async function askAI(){if(!user||!db)return;const request=getProjectRequest();if(request.length<8){status('Please describe the idea in a little more detail first.','error');return;}const button=$('ask-ai');button.disabled=true;$('refine-ai').disabled=true;status('Project Genius is shaping your idea. This may take a moment…');const userMessage=$('followup').value.trim()||request;conversation.push({role:'user',text:userMessage});const payload={page:currentPage(),change_type:TYPE_LABELS[$('project-type').value]||'Website project',request,season:$('season').value,color_palette:$('palette').value,mood:$('mood').value,layout:$('layout').value,font_style:$('font-style').value,photo_placement:'Use existing approved photos only; do not replace protected content.',notes:'Audience: '+$('audience').value+'. Goal: '+$('goal').value+'. '+$('notes').value,conversation:conversation.slice(-4)};try{const result=await db.functions.invoke('studio-design-assistant',{body:payload});if(result.error||result.data?.error){const message=result.data?.error||result.error?.message||'The AI service is not ready.';status(message+' Your idea can still be saved privately.','error');return;}currentProposal=result.data?.proposal||null;if(!currentProposal){status('Project Genius did not return a complete proposal. Please try again.','error');return;}conversation.push({role:'assistant',text:JSON.stringify(currentProposal)});renderProposal(currentProposal);$('followup').value='';status('Project Genius created a proposal. Review it, refine it, preview it, or save it privately.','success');}catch(_){status('The secure AI service is unavailable right now. Your website has not been changed; you can still save your project brief.','error');}finally{button.disabled=false;$('refine-ai').disabled=!currentProposal;}}
+async function saveProject(){if(!user||!db)return;const title=$('project-title').value.trim();if(!title||$('request').value.trim().length<5){status('Add a project name and describe the idea before saving.','error');return;}const button=$('save-project');button.disabled=true;if(!currentProjectKey)currentProjectKey=crypto.randomUUID();const prior=savedProjects.filter(row=>row.change_payload?.project_key===currentProjectKey);const revisionNumber=prior.reduce((max,row)=>Math.max(max,Number(row.change_payload?.revision_number)||0),0)+1;const payload={schema_version:1,kind:'studio_project_genius',project_key:currentProjectKey,revision_number:revisionNumber,project_type:$('project-type').value,page:currentPage(),season:$('season').value,audience:$('audience').value,goal:$('goal').value.trim(),request:$('request').value.trim(),notes:$('notes').value.trim(),creative_direction:{color_palette:$('palette').value,mood:$('mood').value,layout:$('layout').value,font_style:$('font-style').value},proposal:currentProposal,conversation:conversation.slice(-4),published:false,activation_status:'draft_only'};const result=await db.from('studio_content_versions').insert({created_by:user.id,title,status:'draft',change_payload:payload,preview_snapshot:{page:PAGE_PATHS[currentPage()]||'/',preview_kind:'private_project_concept',saved_at:new Date().toISOString()}});button.disabled=false;if(result.error){status('The private project could not be saved. Nothing was published or changed.','error');return;}status('Saved as private project version '+revisionNumber+'. Earlier versions remain available.','success');await loadSavedProjects();}
+function newProject(){currentProjectKey=null;currentProposal=null;conversation=[];$('project-title').value='';$('project-type').value='seasonal_campaign';$('target-page').value='Homepage';$('season').value='none';$('audience').value='Families and parents';$('goal').value='';$('palette').value='Little Creative Minds signature colors';$('mood').value='Playful and colorful';$('layout').value='Balanced and spacious';$('font-style').value='Friendly rounded';$('request').value='';$('notes').value='';$('followup').value='';renderProposal(null);$('save-project').disabled=!user;const frame=$('project-preview');frame.removeAttribute('src');frame.className='preview-frame desktop';status('Ready for a new private project.');}
+async function init(){if(!window.LCM_CONFIG?.supabaseUrl||!window.LCM_CONFIG?.supabaseAnonKey||!window.supabase){status('The Studio connection is unavailable. Return to the main Studio and try again.','error');return;}db=window.supabase.createClient(window.LCM_CONFIG.supabaseUrl,window.LCM_CONFIG.supabaseAnonKey);const sessionResult=await db.auth.getSession();user=sessionResult.data?.session?.user||null;if(!user){status('Please sign in through the main Private Studio first.','error');return;}const membership=await db.from('studio_admins').select('role,is_active,email').eq('user_id',user.id).maybeSingle();if(membership.error||!membership.data?.is_active||!['master_admin','editor'].includes(membership.data.role)||String(membership.data.email).toLowerCase()!==String(user.email).toLowerCase()){user=null;status('This account is not authorized to use Project Genius.','error');return;}$('workspace').classList.remove('hidden');$('ask-ai').disabled=false;$('save-project').disabled=false;status('You are signed in. Project Genius saves private drafts only.','success');await loadSavedProjects();}
+$('project-type').addEventListener('change',()=>{$('target-page').value=TYPE_PAGES[$('project-type').value]||'Homepage';});
+$('ask-ai').addEventListener('click',askAI);$('refine-ai').addEventListener('click',askAI);$('save-project').addEventListener('click',saveProject);$('new-project').addEventListener('click',newProject);$('preview-project').addEventListener('click',applyProposalToPreview);
+$('preview-phone').addEventListener('click',()=>{$('project-preview').classList.remove('desktop');$('project-preview').classList.add('phone');});
+$('preview-desktop').addEventListener('click',()=>{$('project-preview').classList.remove('phone');$('project-preview').classList.add('desktop');});
+$('signout').addEventListener('click',async()=>{if(db)await db.auth.signOut();location.replace('/studio-preview/');});
+init().catch(()=>status('Project Genius could not load. Return to the main Studio and try again.','error'));
+})();
+</script>
+</body>
+</html>
