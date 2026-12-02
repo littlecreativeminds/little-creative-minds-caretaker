@@ -13,8 +13,8 @@ Build a private, phone-friendly website management workspace so the owner's sist
 ## Safety boundaries
 - Work on studio/private-family-workspace; do not deploy to the public site while developing.
 - The production deployment workflow excludes site/studio/** from its production upload.
-- The Studio preview workflow is manual, defaults to dry-run, blocks main, requires a verified SSH host key, and uploads only Studio files into the isolated studio-preview folder.
-- A separate manual-only Studio deployment workflow is prepared for main; it defaults to dry-run, requires the verified SSH host key, uploads only site/studio/* into /studio/, never deletes remote files, and rejects unsafe One.com paths. It has not been run.
+- The Studio preview workflow is manual, defaults to dry-run, requires a verified SSH host key, and uploads Studio pages plus preview-only theme renderer/artwork into the isolated `/studio-preview/` folder. It never uploads to the public root or deletes remote files.
+- The legacy manual Studio deployment workflow targeting `/studio/` is blocked by an explicit failing guard. The required Studio destination is `/studio-preview/`; do not use the legacy workflow.
 - Never expose Supabase service-role keys, GitHub tokens, AI provider keys, SFTP passwords, or database credentials in browser code.
 - All permissions must be enforced by Supabase Row Level Security and server-side functions, not by hiding browser buttons.
 - AI output is an untrusted proposal. The Studio design assistant must authenticate the signed-in Studio member server-side, return structured text/design suggestions only, never execute arbitrary code, and never publish. Any future editable operation must be allowlisted, validated, previewed, and explicitly approved.
@@ -23,11 +23,12 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Keep backups/version history and a tested rollback path for every published change.
 
 ## Later owner setup
-- Use `docs/PRIVATE_STUDIO_OWNER_GO_LIVE_CHECKLIST.md` for the later owner-approved Supabase migration, Edge Function configuration, Auth redirects, private tests, One.com preview, and isolated `/studio/` upload. The checklist is preparation only; no live setup or upload has been performed.
+- Use `docs/PRIVATE_STUDIO_OWNER_GO_LIVE_CHECKLIST.md` for staging-project creation, migration review, Edge Function configuration, Auth redirects, private tests, One.com preview, and isolated `/studio-preview/` upload. The checklist is preparation only; no live setup or upload has been performed.
 
 ## Existing foundation
 - The original `20261130010000_studio_foundation.sql` migration was previously applied by the owner in Supabase; its source is now restored to this repository so the schema history is documented and reproducible.
-- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration has not been applied; it adds the private file bucket, scoped policies, expanded seasonal options, a database-backed per-user AI rate limit, and immutable draft revision snapshots. It still requires review and application in Supabase before uploads/settings will work.
+- The new `20261201010000_studio_individual_accounts_and_assets.sql` migration adds the private file bucket, scoped policies, a database-backed per-user AI rate limit, and immutable draft revision snapshots.
+- The staged `20261201220000_public_seasonal_theme_activation.sql` and `20261201230000_studio_visual_editor_publishing.sql` migrations add theme state/effect history and visual-content publishing/restore. None of these new migrations has been applied to the connected production project. A separate staging project is required before testing them.
 - Private Studio shell at site/studio/index.html.
 - Supabase Auth sign-in and active Studio membership check.
 - Existing migration creates studio_admins, studio_settings, and studio_content_versions with RLS.
@@ -102,6 +103,9 @@ Build a private, phone-friendly website management workspace so the owner's sist
 - Original foundation SQL is preserved in source control; the storage/theme extension migration remains unapplied.
 - Additive migration only creates the private storage bucket and scoped storage policies; it does not change the existing administrator identity or membership.
 - Uploads remain private; temporary signed links expire after five minutes.
-- A downloadable JSON export preserves private Studio drafts, immutable draft revisions, and saved design preferences. It clearly states that this is not a full backup of the public website, uploaded photos, or business data.
+- A downloadable JSON export preserves private Studio drafts, immutable draft revisions, and saved design preferences. It clearly states that this is not a full backup of the public website, uploaded Photo Studio originals, or business data.
+- Added a dedicated private Project Genius workspace using the authenticated Studio AI function, append-only project versions, and safe previews of actual website pages.
+- Added a Release Center that lists drafts/revisions and offers scoped page/theme restores only when their database services are installed. Live publishing and full-site backup/restore are explicitly disabled.
+- Added a 14-theme library with 14 original SVG illustrations, distinct design treatments, effect controls, reduced-motion support, real-site thumbnails, and page-by-page responsive preview.
 - The AI assistant now supports a bounded multi-turn refinement conversation. Prior messages are treated as untrusted context, limited to the four most recent exchanges and 700 characters per message. The assistant still returns structured text/design proposals only; it does not execute code or change the website.
 - AI suggestions can be explicitly copied into a private draft. Live website editing, owner approval workflow, publishing, full production backups, and tested rollback are intentionally not enabled yet.
