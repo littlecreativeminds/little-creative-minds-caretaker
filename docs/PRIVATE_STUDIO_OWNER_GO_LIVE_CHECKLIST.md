@@ -32,7 +32,7 @@ Deploy `studio-design-assistant` and `studio-delete-asset`; confirm JWT verifica
 Allow only the exact HTTPS routes needed for password recovery/session return at `https://littlecreativemindsfl.com/studio-preview/`. Do not add broad wildcard redirects or the legacy `/studio/` destination.
 
 ## 6. Test privately
-Using the existing shared account, test sign-in/out and password recovery; JPG/PNG/WEBP/GIF/PDF and iPhone HEIC/HEIF uploads; library search/filter; draft save/reopen/update/restore; deletion protection for referenced photos; first AI suggestions and multi-turn refinement; AI prompt-injection boundaries; adding approved AI suggestions to private drafts; and phone/tablet/computer previews.
+Using the existing shared account, test sign-in/out and password recovery; JPG/PNG/WEBP/GIF/PDF and iPhone HEIC/HEIF uploads; library search/filter; Photo Studio signed-image loading/CORS, crop/rotate/brightness/contrast/saturation, alt text/captions, large/medium/thumbnail exports, original preservation; draft save/reopen/update/restore; deletion protection for referenced photos; first AI suggestions and multi-turn refinement; AI prompt-injection boundaries; adding approved AI suggestions to private drafts; and phone/tablet/computer previews.
 Confirm registration, scheduling, payments, Art Kit checkout, parent forms/signatures, and policy pages remain unchanged.
 
 ## 7. Preview deployment
