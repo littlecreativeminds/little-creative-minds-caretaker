@@ -12,6 +12,7 @@ import os
 import re
 import subprocess
 import tempfile
+import shutil
 import sys
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -266,9 +267,21 @@ def _sftp(batch_commands, known_hosts, password):
         os.unlink(known_path)
 
 
+def validate_remote_dir(remote_dir):
+    prefix = "/customers/6/7/2/cdix206me/webroots/"
+    if not isinstance(remote_dir, str) or not remote_dir.startswith(prefix):
+        raise ValueError("SFTP_REMOTE_DIR is outside the verified One.com account path.")
+    if not re.fullmatch(r"/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+", remote_dir):
+        raise ValueError("SFTP_REMOTE_DIR contains unsupported characters.")
+    if any(part in {".", ".."} for part in remote_dir.split("/")):
+        raise ValueError("SFTP_REMOTE_DIR cannot contain dot or parent path segments.")
+    return remote_dir
+
+
 def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, http=requests):
-    if not re.fullmatch(r"/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+", remote_dir) or "/../" in remote_dir or remote_dir.endswith("/.."):
-        raise RuntimeError("SFTP_REMOTE_DIR is outside the verified One.com account path.")
+    validate_remote_dir(remote_dir)
+    if page not in ALLOWED_PAGES:
+        raise RuntimeError("Page is outside the fixed SEO deployment allowlist.")
     if not known_hosts.strip() or PINNED_FINGERPRINT not in _known_host_fingerprints(known_hosts):
         raise RuntimeError("The configured One.com host key does not match the pinned ED25519 fingerprint.")
     with tempfile.TemporaryDirectory() as temp:
@@ -294,8 +307,21 @@ def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, ht
 
 
 def _known_host_fingerprints(known_hosts):
-    # The pinned key's fingerprint is checked by ssh-keygen in the workflow too.
-    return {PINNED_FINGERPRINT} if "ssh-ed25519" in known_hosts and PINNED_FINGERPRINT in os.getenv("SFTP_KNOWN_HOST_FINGERPRINT", PINNED_FINGERPRINT) else set()
+    if not known_hosts.strip():
+        return set()
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as handle:
+        handle.write(known_hosts.rstrip() + "\n")
+        path = handle.name
+    try:
+        result = subprocess.run(
+            ["ssh-keygen", "-lf", path, "-E", "sha256"],
+            check=True, capture_output=True, text=True, timeout=10,
+        )
+        return set(re.findall(r"SHA256:[A-Za-z0-9+/=]+", result.stdout))
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    finally:
+        os.unlink(path)
 
 
 def write_report(status, start, end, details=None, note=None):
@@ -359,6 +385,9 @@ def main():
             return 0
         old_title, _ = extract_metadata(original)
         new_title, _ = extract_metadata(updated)
+        backup_archive = REPORT_DIR / "backups" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") / page
+        backup_archive.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(backup, backup_archive)
         deploy_with_backup(page, updated, remote_dir, os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"])
         details = [{
             "page": page, "queries": [q["query"] for q in candidate["queries"][:8]],
@@ -373,5 +402,7 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Exception as exc:
+        start, end = settled_dates()
+        write_report("failed_no_unverified_change", start, end, note=str(exc) + " Any upload that failed live verification is automatically restored from its exact remote backup.")
         print("SEO Autopilot stopped safely: " + str(exc), file=sys.stderr)
         sys.exit(1)
