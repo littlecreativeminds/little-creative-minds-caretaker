@@ -69,6 +69,31 @@ class SEOAutopilotTests(unittest.TestCase):
         self.assertEqual(seo._page_from_url("https://littlecreativemindsfl.com/new-page.html", pages), "new-page.html")
         self.assertIsNone(seo._page_from_url("https://littlecreativemindsfl.com/privacy.html", pages))
 
+    def test_discovery_includes_linked_public_pages_and_skips_noindex_pages(self):
+        class Response:
+            def __init__(self, text, url):
+                self.text = text
+                self.url = url
+            def raise_for_status(self):
+                return None
+
+        class FakeHTTP:
+            def get(self, url, timeout):
+                pages = {
+                    "https://littlecreativemindsfl.com/sitemap.xml":
+                        '<urlset><url><loc>https://littlecreativemindsfl.com/</loc></url></urlset>',
+                    "https://littlecreativemindsfl.com/":
+                        '<a href="/new-public-page.html">New page</a><a href="/register.html">Register</a>',
+                    "https://littlecreativemindsfl.com/new-public-page.html":
+                        '<meta name="robots" content="index,follow">',
+                    "https://littlecreativemindsfl.com/register.html":
+                        '<meta name="robots" content="noindex,follow">',
+                }
+                return Response(pages[url], url)
+
+        pages = seo.discover_sitemap_pages(FakeHTTP())
+        self.assertEqual(pages, {"index.html", "new-public-page.html"})
+
     def test_noindex_pages_are_never_selected_for_publication(self):
         self.assertTrue(seo.has_noindex('<meta name="robots" content="noindex,follow">'))
         self.assertFalse(seo.has_noindex('<meta name="robots" content="index,follow">'))
