@@ -72,7 +72,7 @@ class StudioProjectGeniusTests(unittest.TestCase):
         self.assertIn("PRIVATE PROJECT PREVIEW · NOT PUBLISHED", self.page)
 
     def test_seasonal_designs_are_applied_through_shared_preview_renderer(self):
-        self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
+        self.assertIn('src="/studio-preview/seasonal-theme.js" data-preview-only="true"', self.page)
         self.assertIn("window.LCMSeasonalTheme?.applyToDocument", self.page)
         self.assertIn("DEFAULT_EFFECTS", self.page)
 
