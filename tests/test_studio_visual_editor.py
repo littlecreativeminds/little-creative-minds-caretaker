@@ -56,6 +56,8 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("['SECTION','ARTICLE'].includes(child.tagName)", self.editor)
 
     def test_preview_excludes_entire_generated_holiday_decoration_from_element_keys(self):
+        self.assertIn("data-lcm-decoration", self.editor)
+        self.assertIn("data-lcm-decoration", (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8"))
         self.assertIn("div:not(.xl):not(.xl *)", self.editor)
         self.assertIn("div:not(.xl):not(.xl *)", (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8"))
 
