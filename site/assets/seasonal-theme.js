@@ -5,6 +5,8 @@
   var config = window.LCM_CONFIG || {};
   var url = config.supabaseUrl;
   var key = config.supabaseAnonKey;
+  var currentScriptSrc = document.currentScript && document.currentScript.src ? document.currentScript.src : '';
+  var themeAssetBase = currentScriptSrc.indexOf('/studio-preview/') >= 0 ? '/studio-preview/assets/themes/' : '/assets/themes/';
   var previewOnly = document.currentScript && document.currentScript.getAttribute('data-preview-only') === 'true';
 
   var themes = {
@@ -47,7 +49,7 @@
 
   function themeStyles(theme) {
     var p = theme.p;
-    var art = theme.id && Object.prototype.hasOwnProperty.call(themes,theme.id) ? 'url(\"/assets/themes/' + theme.id + '.svg\")' : 'none';
+    var art = theme.id && Object.prototype.hasOwnProperty.call(themes,theme.id) ? 'url(\"' + themeAssetBase + theme.id + '.svg\")' : 'none';
     return ':root{' +
       '--pink:' + p.pink + ';--purple:' + p.purple + ';--turq:' + p.turq + ';--yellow:' + p.yellow +
       ';--coral:' + p.coral + ';--lpink:' + p.lpink + ';--white:' + p.white + ';--ink:' + p.ink +
