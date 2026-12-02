@@ -280,21 +280,18 @@ def validate_remote_dir(remote_dir):
     return remote_dir
 
 
-def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, http=requests):
+def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, backup_file, http=requests):
     validate_remote_dir(remote_dir)
     if page not in ALLOWED_PAGES:
         raise RuntimeError("Page is outside the fixed SEO deployment allowlist.")
-    if not known_hosts.strip() or PINNED_FINGERPRINT not in _known_host_fingerprints(known_hosts):
-        raise RuntimeError("The configured One.com host key does not match the pinned ED25519 fingerprint.")
+    backup = Path(backup_file)
+    if not backup.exists() or backup.stat().st_size < 100:
+        raise RuntimeError("Could not obtain a valid exact remote backup; no upload attempted.")
     with tempfile.TemporaryDirectory() as temp:
-        backup = Path(temp) / page
         replacement = Path(temp) / ("new-" + page)
         replacement.write_text(updated_html, encoding="utf-8")
-        _sftp("cd " + remote_dir + "\nget " + page + " " + str(backup) + "\n", known_hosts, password)
-        if not backup.exists() or backup.stat().st_size < 100:
-            raise RuntimeError("Could not obtain a valid remote backup; no upload attempted.")
         try:
-            _sftp("cd " + remote_dir + "\nput " + str(replacement) + " " + page + "\n", known_hosts, password)
+            _sftp("cd " + remote_dir + "\\nput " + str(replacement) + " " + page + "\\n", known_hosts, password)
             verify_url = SITE_BASE + ("/" if page == "index.html" else "/" + page)
             response = http.get(verify_url, timeout=TIMEOUT, headers={"Cache-Control": "no-cache"})
             response.raise_for_status()
@@ -303,9 +300,9 @@ def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, ht
             if actual_title != expected_title or actual_description != expected_description:
                 raise RuntimeError("Live verification did not return the published title and description.")
         except Exception:
-            _sftp("cd " + remote_dir + "\nput " + str(backup) + " " + page + "\n", known_hosts, password)
+            _sftp("cd " + remote_dir + "\\nput " + str(backup) + " " + page + "\\n", known_hosts, password)
             raise
-        return backup.read_text(encoding="utf-8", errors="replace")
+    return backup.read_text(encoding="utf-8", errors="replace")
 
 
 def _known_host_fingerprints(known_hosts):
@@ -390,7 +387,7 @@ def main():
         backup_archive = REPORT_DIR / "backups" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") / page
         backup_archive.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(backup, backup_archive)
-        deploy_with_backup(page, updated, remote_dir, os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"])
+        deploy_with_backup(page, updated, remote_dir, os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"], backup)
         details = [{
             "page": page, "queries": [q["query"] for q in candidate["queries"][:8]],
             "old_title": old_title, "new_title": new_title,
