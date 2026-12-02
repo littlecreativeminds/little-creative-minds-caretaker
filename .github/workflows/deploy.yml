@@ -78,4 +78,5 @@ jobs:
           local_path: "./.production-site/*"
           remote_path: ${{ vars.SFTP_REMOTE_DIR }}
           sftp_only: true
+          sftpArgs: "-4 -o ConnectTimeout=20"
           delete_remote_files: false
