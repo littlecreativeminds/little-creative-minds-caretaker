@@ -22,6 +22,15 @@ class SEOAutopilotTests(unittest.TestCase):
         self.assertTrue(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": "true"}))
         self.assertTrue(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": " TRUE "}))
 
+    def test_read_only_mode_does_not_require_any_sftp_credentials(self):
+        required = seo.required_environment(False)
+        self.assertEqual(required, [
+            "GSC_OAUTH_CLIENT_ID", "GSC_OAUTH_CLIENT_SECRET",
+            "GSC_OAUTH_REFRESH_TOKEN", "GEMINI_API_KEY",
+        ])
+        self.assertFalse(any(name.startswith("SFTP_") for name in required))
+        self.assertTrue(all(name.startswith("SFTP_") for name in seo.required_environment(True)[4:]))
+
     def test_dates_allow_search_console_lag(self):
         from datetime import date
         start, end = seo.settled_dates(date(2026, 12, 2), 90)
