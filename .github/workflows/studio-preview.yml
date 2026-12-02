@@ -14,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preview:
+    if: ${{ github.ref == 'refs/heads/main' }}
     name: Validate and optionally upload Studio preview only
     runs-on: ubuntu-latest
     steps:
@@ -56,7 +57,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
       - name: Upload Studio files to isolated preview folder only
-        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
+        if: ${{ inputs.dry_run == false }}
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
