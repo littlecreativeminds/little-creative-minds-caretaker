@@ -17,7 +17,7 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, urlparse, urljoin
 import xml.etree.ElementTree as ET
 
 import requests
@@ -136,16 +136,74 @@ def parse_sitemap_pages(xml_text):
     return pages
 
 
+class InternalPageLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag.lower() == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+
 def discover_sitemap_pages(http=requests):
+    """Union sitemap pages with linked same-site HTML pages; omit noindex and legal pages."""
     response = http.get(SITE_BASE + "/sitemap.xml", timeout=TIMEOUT)
     response.raise_for_status()
     content = response.text
     if len(content.encode("utf-8")) > 2_000_000:
         raise ValueError("The live sitemap exceeds the safe 2 MB limit.")
-    pages = parse_sitemap_pages(content)
-    if not pages:
-        raise ValueError("The live sitemap contained no eligible public HTML pages; refusing to run.")
-    return pages
+    sitemap_pages = parse_sitemap_pages(content)
+    queue = [SITE_BASE + "/"] + [
+        SITE_BASE + ("/" if page == "index.html" else "/" + page)
+        for page in sorted(sitemap_pages)
+    ]
+    discovered = set()
+    visited = set()
+    while queue and len(visited) < 60:
+        url = queue.pop(0)
+        parsed = urlparse(url)
+        if (parsed.scheme != "https" or parsed.hostname != SITE_HOST or
+                parsed.query or parsed.fragment):
+            continue
+        if parsed.path in ("", "/"):
+            page = "index.html"
+        elif parsed.path.startswith("/") and parsed.path.count("/") == 1 and parsed.path.lower().endswith(".html"):
+            page = parsed.path.lstrip("/")
+        else:
+            continue
+        if page.lower() in PROTECTED_PAGES or page in visited:
+            continue
+        visited.add(page)
+        try:
+            page_response = http.get(url, timeout=TIMEOUT)
+            page_response.raise_for_status()
+            final_url = getattr(page_response, "url", url) or url
+            final = urlparse(final_url)
+            if final.scheme != "https" or final.hostname != SITE_HOST:
+                continue
+            document = page_response.text
+        except requests.RequestException:
+            continue
+        if not has_noindex(document):
+            discovered.add(page)
+        links = InternalPageLinks()
+        links.feed(document)
+        for href in links.links:
+            target = urljoin(final_url, href)
+            target_parsed = urlparse(target)
+            if (target_parsed.scheme == "https" and target_parsed.hostname == SITE_HOST
+                    and not target_parsed.query and not target_parsed.fragment):
+                path = target_parsed.path or "/"
+                if path in ("", "/") or (path.startswith("/") and path.count("/") == 1
+                                          and path.lower().endswith(".html")):
+                    if target not in visited:
+                        queue.append(target)
+    if not discovered:
+        raise ValueError("No public, indexable same-site HTML pages were discovered; refusing to run.")
+    return discovered
 
 
 def _page_from_url(url, allowed_pages=None):
