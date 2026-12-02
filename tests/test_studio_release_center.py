@@ -23,7 +23,7 @@ class StudioReleaseCenterTests(unittest.TestCase):
         self.assertIn('disabled title="Publishing remains locked', self.page)
         self.assertIn('disabled title="A verified live-site manifest', self.page)
         self.assertIn("Live publishing is intentionally locked.", self.page)
-        self.assertIn("complete website snapshot and automatic release rollback: not yet verified", self.page)
+        self.assertIn("complete live-site snapshot and automatic release rollback: not yet verified", self.page)
         self.assertIn("not a complete backup of the public website", self.page.lower())
 
     def test_page_requires_authenticated_active_studio_membership(self):
