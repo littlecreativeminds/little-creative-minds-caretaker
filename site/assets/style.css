@@ -188,3 +188,22 @@ nav ul{order:2;flex-basis:100%}
 /* Header links always sit above the holiday lights, so a tap never hits a bulb instead of a link */
 header nav{position:relative;z-index:6;pointer-events:none}
 header nav a{pointer-events:auto}
+
+/* Navigation alignment repair: stable two-row header on phones, single-line on desktop. */
+header nav{display:grid;grid-template-columns:minmax(64px,1fr) auto;grid-template-areas:"brand register" "links links";align-items:center;column-gap:12px;row-gap:8px}
+header nav>a[aria-label="Little Creative Minds home"]{grid-area:brand;justify-self:start}
+header nav>.rn{grid-area:register;justify-self:end;margin:0}
+header nav>ul{grid-area:links;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px clamp(10px,3vw,22px);width:100%;min-width:0}
+header nav>ul li{min-width:0}
+header nav>ul a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 2px;white-space:nowrap}
+@media(min-width:800px){
+ header nav{display:flex;flex-wrap:nowrap;gap:clamp(10px,1.5vw,22px)}
+ header nav>a[aria-label="Little Creative Minds home"]{flex:0 0 auto}
+ header nav>ul{flex:1 1 auto;flex-basis:auto;justify-content:center;gap:clamp(8px,1.4vw,20px);width:auto}
+ header nav>.rn{flex:0 0 auto}
+}
+@media(max-width:380px){
+ header nav{padding-left:12px;padding-right:12px}
+ header nav>ul{column-gap:12px;font-size:.9rem}
+ header nav>ul a{padding-left:0;padding-right:0}
+}
