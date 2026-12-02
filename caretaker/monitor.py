@@ -89,6 +89,7 @@ def main():
     queue = deque([SITE + "/"])
     visited = set()
     assets = set()
+    asset_referrers = {}
     issues = []
     pages_checked = 0
     assets_checked = 0
@@ -135,6 +136,7 @@ def main():
                 target = urldefrag(urljoin(final_url, asset))[0]
                 if same_site(target):
                     assets.add(target)
+                    asset_referrers.setdefault(target, set()).add(final_url)
 
         except HTTPError as error:
             pages_checked += 1
@@ -148,10 +150,12 @@ def main():
             status, _, _, _ = fetch(url)
             assets_checked += 1
             if status >= 400:
-                issues.append(f"ASSET ERROR {status}: {url}")
+                refs = ", ".join(sorted(asset_referrers.get(url, [])))
+                issues.append(f"ASSET ERROR {status}: {url} (referenced by: {refs})")
         except Exception as error:
             assets_checked += 1
-            issues.append(f"ASSET ERROR: {url} — {error}")
+            refs = ", ".join(sorted(asset_referrers.get(url, [])))
+            issues.append(f"ASSET ERROR: {url} — {error} (referenced by: {refs})")
 
     missing_headers = [
         name for name in [
@@ -180,6 +184,15 @@ def main():
         report.extend([f"- {issue}" for issue in issues])
     else:
         report.append("No page or asset errors detected.")
+
+    report.extend([
+        "",
+        "## Asset reference map",
+        ""
+    ])
+    for asset_url in sorted(assets):
+        refs = ", ".join(sorted(asset_referrers.get(asset_url, [])))
+        report.append(f"- {asset_url} — referenced by: {refs}")
 
     report.extend([
         "",
