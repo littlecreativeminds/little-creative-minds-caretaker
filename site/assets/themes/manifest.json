@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "theme_count": 14,
+  "themes": [
+    {
+      "id": "valentines-day",
+      "file": "valentines-day.json",
+      "art": "valentines-day.svg"
+    },
+    {
+      "id": "st-patricks-day",
+      "file": "st-patricks-day.json",
+      "art": "st-patricks-day.svg"
+    },
+    {
+      "id": "easter",
+      "file": "easter.json",
+      "art": "easter.svg"
+    },
+    {
+      "id": "mothers-day",
+      "file": "mothers-day.json",
+      "art": "mothers-day.svg"
+    },
+    {
+      "id": "fathers-day",
+      "file": "fathers-day.json",
+      "art": "fathers-day.svg"
+    },
+    {
+      "id": "fourth-of-july",
+      "file": "fourth-of-july.json",
+      "art": "fourth-of-july.svg"
+    },
+    {
+      "id": "halloween",
+      "file": "halloween.json",
+      "art": "halloween.svg"
+    },
+    {
+      "id": "thanksgiving",
+      "file": "thanksgiving.json",
+      "art": "thanksgiving.svg"
+    },
+    {
+      "id": "christmas",
+      "file": "christmas.json",
+      "art": "christmas.svg"
+    },
+    {
+      "id": "new-years",
+      "file": "new-years.json",
+      "art": "new-years.svg"
+    },
+    {
+      "id": "spring",
+      "file": "spring.json",
+      "art": "spring.svg"
+    },
+    {
+      "id": "summer",
+      "file": "summer.json",
+      "art": "summer.svg"
+    },
+    {
+      "id": "fall",
+      "file": "fall.json",
+      "art": "fall.svg"
+    },
+    {
+      "id": "winter",
+      "file": "winter.json",
+      "art": "winter.svg"
+    }
+  ]
+}
