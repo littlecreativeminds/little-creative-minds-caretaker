@@ -1,0 +1,70 @@
+name: ARTEX Gemini Compatibility Check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: artex-gemini-compatibility-check
+  cancel-in-progress: true
+
+jobs:
+  compatibility:
+    name: Verify separate ARTEX Gemini credential
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ARTEX_GEMINI_API_KEY: ${{ secrets.ARTEX_GEMINI_API_KEY }}
+      GEMINI_MODEL: gemini-3.8-flash
+    steps:
+      - name: Verify dedicated secret is configured
+        shell: bash
+        run: |
+          if [[ -z "${ARTEX_GEMINI_API_KEY:-}" ]]; then
+            echo "::error::ARTEX_GEMINI_API_KEY is not configured in GitHub Actions secrets."
+            exit 1
+          fi
+          echo "Dedicated ARTEX Gemini secret is present (value is never displayed)."
+
+      - name: Test Gemini OpenAI-compatible chat endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          response_file="$(mktemp)"
+          trap 'rm -f "$response_file"' EXIT
+
+          http_code="$(curl --silent --show-error \
+            --output "$response_file" \
+            --write-out "%{http_code}" \
+            --connect-timeout 15 \
+            --max-time 45 \
+            --request POST \
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions" \
+            --header "Authorization: Bearer ${ARTEX_GEMINI_API_KEY}" \
+            --header "Content-Type: application/json" \
+            --data "$(jq -n --arg model "$GEMINI_MODEL" '{
+              model: $model,
+              messages: [{role: "user", content: "Reply with exactly ARTEX_GEMINI_OK."}],
+              max_tokens: 24,
+              stream: false
+            }')")"
+
+          if [[ "$http_code" != "200" ]]; then
+            provider_status="$(jq -r '.error.status // .error.code // "not provided"' "$response_file" 2>/dev/null || true)"
+            echo "::error::Gemini compatibility request failed (HTTP $http_code; provider status: $provider_status). Response body intentionally withheld."
+            exit 1
+          fi
+
+          if ! jq -e '.choices[0].message.content | strings | length > 0' "$response_file" >/dev/null; then
+            echo "::error::Gemini returned HTTP 200 but not the expected OpenAI-compatible chat response."
+            exit 1
+          fi
+
+          returned_model="$(jq -r '.model // "not reported"' "$response_file")"
+          total_tokens="$(jq -r '.usage.total_tokens // "not reported"' "$response_file")"
+          echo "Gemini OpenAI-compatible endpoint passed."
+          echo "Returned model: $returned_model"
+          echo "Reported total tokens: $total_tokens"
+          echo "The API key was not printed or written to an artifact."
