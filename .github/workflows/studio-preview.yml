@@ -14,8 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preview:
-    if: ${{ false }} # Paused while Claude's uploaded website and Studio build are reconciled.
-    if: ${{ github.ref == 'refs/heads/main' }}
+    if: ${{ false && github.ref == 'refs/heads/main' }} # Paused while Claude's uploaded website and Studio build are reconciled.
     name: Validate and optionally upload Studio preview only
     runs-on: ubuntu-latest
     steps:
