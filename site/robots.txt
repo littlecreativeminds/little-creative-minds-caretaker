@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Sitemap: https://littlecreativemindsfl.com/sitemap.xml
+# Deployment workflow now forces IPv4 for SFTP
