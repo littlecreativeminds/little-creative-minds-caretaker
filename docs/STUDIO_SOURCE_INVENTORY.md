@@ -82,6 +82,27 @@ Not yet proven complete:
 - Verified live publishing, atomic release, post-publish checks, and automatic rollback.
 - Real Supabase staging tests, real-account iPhone/desktop journey tests, and One.com preview validation.
 
+
+## Takeover changes added after the inventory
+
+These changes are committed on `studio/assistant-takeover-2026-12-02` and are also available for review in draft PR #56, stacked on PR #49:
+
+- Added `site/studio/project-genius.html`: a separate authenticated project workspace that uses the secure `studio-design-assistant` function, saves append-only private project versions, and previews proposed wording on actual website pages in a scriptless sandbox.
+- Added `site/studio/release-center.html`: authenticated release readiness, saved version history, and scoped theme/page-overlay restore controls. It explicitly keeps publishing and full-site backup disabled.
+- Added 14 original SVG illustrations under `site/assets/themes/`, one per seasonal theme.
+- Expanded the seasonal renderer with individual visual treatments, safe decorative layering, configurable effects, reduced-motion support, and the shared renderer used by the Studio preview.
+- Expanded the theme gallery with lazy-loaded real-homepage thumbnails, selection of actual public pages, and responsive phone/tablet/desktop preview widths.
+- Added effect-setting validation and audit snapshots to the staged seasonal-theme migration. This migration has not been applied to the connected production project.
+- Updated the manual preview workflow to place the renderer and its 14 illustrations under the isolated `/studio-preview/` folder, not the public root.
+- Corrected Studio page links to the required `/studio-preview/` destination.
+- Added Python, browser, and SQL test coverage for the new behavior.
+
+### Live Supabase state checked read-only
+
+Only one Supabase project is currently connected: the production project. Its public schema contains the Studio foundation tables (`studio_admins`, `studio_settings`, `studio_content_versions`, `studio_draft_revisions`, and `studio_ai_rate_limits`), but it does not contain the staged public theme-state or visual-content publishing tables. The secure `studio-design-assistant` Edge Function is active with JWT verification enabled. No staging project is available yet.
+
+No production database changes or deployments were made while adding these takeover changes.
+
 ## Release and safety decision
 
 This inventory is documentation only. It does not change the live website, apply a production database migration, merge PR #49, enable publishing, or deploy files. Continue development on `studio/assistant-takeover-2026-12-02`; retain the everyday public-site baseline and all existing business functionality.
