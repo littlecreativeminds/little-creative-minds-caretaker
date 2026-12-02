@@ -15,7 +15,7 @@ class StudioHelpTests(unittest.TestCase):
     def test_help_page_is_private_and_linked_from_dashboard(self):
         self.assertIn('content="noindex,nofollow,noarchive"', self.page)
         self.assertIn('href="/studio-preview/help.html"', self.home)
-        self.assertIn('href="/studio-preview/help.html"', self.page)
+        self.assertIn('HELP & GUIDANCE', self.page)
         self.assertIn('href="/studio-preview/"', self.page)
 
     def test_help_page_requires_authenticated_studio_membership(self):
