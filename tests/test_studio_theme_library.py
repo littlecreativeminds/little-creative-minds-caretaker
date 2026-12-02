@@ -154,6 +154,9 @@ class StudioThemeLibraryTests(unittest.TestCase):
     def test_custom_theme_builder_saves_private_palettes_but_cannot_bypass_activation_allowlist(self):
         self.assertIn('id="custom-name"', self.page)
         self.assertIn('id="start-custom"', self.page)
+        self.assertIn('id="customize-selected"', self.page)
+        self.assertIn("crypto.randomUUID()", self.page)
+        self.assertIn("The original theme remains unchanged.", self.page)
         for key in ("pink", "purple", "turq", "yellow", "coral", "lpink", "white", "ink"):
             self.assertIn('id="color-' + key + '"', self.page)
         self.assertIn("Custom design created in the Private Studio.", self.page)
