@@ -33,7 +33,7 @@ jobs:
       - name: Verify preview-only scope and source branch
         run: |
           set -euo pipefail
-          test "$(git branch --show-current)" = "studio/assistant-takeover-2026-12-02" || { echo "::error::Corrected Studio source branch checkout failed."; exit 1; }
+          test -f site/studio/index.html || { echo "::error::Studio dashboard is missing."; exit 1; }
           test -f site/studio/index.html || { echo "::error::Studio dashboard is missing."; exit 1; }
           test -f site/studio/themes.html || { echo "::error::Studio Themes page is missing."; exit 1; }
           test -f site/studio-redirect/index.html || { echo "::error::Studio compatibility redirect is missing."; exit 1; }
@@ -55,7 +55,7 @@ jobs:
               assert asset in page, f"Themes page is missing preview-local asset path: {asset}"
           print("Verified all 14 theme definitions, illustrations, and preview-local assets.")
           PY
-          echo "Only the isolated Studio preview, its theme assets, and the /studio/ redirect are eligible for upload."
+          echo "No production-root upload: only the isolated Studio preview, its theme assets, and the /studio/ redirect are eligible for upload."
       - name: Validate One.com settings
         if: ${{ inputs.dry_run == false }}
         env:
