@@ -32,6 +32,24 @@ jobs:
           set -euo pipefail
           test "${GITHUB_REF}" != "refs/heads/main" || { echo "::error::Preview uploads are blocked on main."; exit 1; }
           test -f site/studio/index.html || { echo "::error::site/studio/index.html is missing."; exit 1; }
+          for file in site/assets/style.css site/assets/config.js site/assets/favicon.png site/assets/apple-touch-icon.png site/assets/seasonal-theme.js site/assets/themes/manifest.json; do
+            test -f "$file" || { echo "::error::Required Studio preview asset is missing: $file"; exit 1; }
+          done
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("site/assets/themes")
+          manifest = json.loads((root / "manifest.json").read_text())
+          themes = manifest.get("themes", [])
+          assert manifest.get("schema_version") == 1 and manifest.get("theme_count") == 14 and len(themes) == 14
+          for item in themes:
+              assert (root / item["file"]).is_file(), f"Missing theme JSON: {item['file']}"
+              assert (root / item["art"]).is_file(), f"Missing theme illustration: {item['art']}"
+          page = Path("site/studio/themes.html").read_text()
+          for asset in ("/studio-preview/assets/style.css", "/studio-preview/assets/config.js", "/studio-preview/assets/apple-touch-icon.png"):
+              assert asset in page, f"Theme page is not using preview-local asset path: {asset}"
+          print("Verified all 14 theme definitions, 14 illustrations, manifest, and preview-local shared assets.")
+          PY
           echo "Verified: only site/studio/* and isolated preview theme assets are eligible for upload."
       - name: Validate One.com settings
         if: ${{ inputs.dry_run == false }}
