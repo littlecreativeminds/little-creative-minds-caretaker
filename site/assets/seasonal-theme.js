@@ -135,20 +135,20 @@
       '.lcm-motion-fall{animation-name:lcm-seasonal-fall}' +
       '.lcm-motion-rise{animation-name:lcm-seasonal-rise}' +
       '.lcm-motion-glow{animation-name:lcm-seasonal-glow;animation-timing-function:ease-in-out}' +
-      .lcm-motion-heart-float{animation-name:lcm-heart-float} +
-      .lcm-motion-shamrock-spin{animation-name:lcm-shamrock-spin} +
-      .lcm-motion-egg-bob{animation-name:lcm-egg-bob} +
-      .lcm-motion-petal-drift{animation-name:lcm-petal-drift} +
-      .lcm-motion-star-pulse{animation-name:lcm-star-pulse} +
-      .lcm-motion-firework-burst{animation-name:lcm-firework-burst} +
-      .lcm-motion-ghost-glow{animation-name:lcm-ghost-glow} +
-      .lcm-motion-leaf-tumble{animation-name:lcm-leaf-tumble} +
-      .lcm-motion-snowfall{animation-name:lcm-snowfall} +
-      .lcm-motion-confetti-twist{animation-name:lcm-confetti-twist} +
-      .lcm-motion-butterfly-loop{animation-name:lcm-butterfly-loop} +
-      .lcm-motion-bubble-rise{animation-name:lcm-bubble-rise} +
-      .lcm-motion-leaf-spiral{animation-name:lcm-leaf-spiral} +
-      .lcm-motion-snowflake-drift{animation-name:lcm-snowflake-drift} +
+      '.lcm-motion-heart-float{animation-name:lcm-heart-float}' +
+      '.lcm-motion-shamrock-spin{animation-name:lcm-shamrock-spin}' +
+      '.lcm-motion-egg-bob{animation-name:lcm-egg-bob}' +
+      '.lcm-motion-petal-drift{animation-name:lcm-petal-drift}' +
+      '.lcm-motion-star-pulse{animation-name:lcm-star-pulse}' +
+      '.lcm-motion-firework-burst{animation-name:lcm-firework-burst}' +
+      '.lcm-motion-ghost-glow{animation-name:lcm-ghost-glow}' +
+      '.lcm-motion-leaf-tumble{animation-name:lcm-leaf-tumble}' +
+      '.lcm-motion-snowfall{animation-name:lcm-snowfall}' +
+      '.lcm-motion-confetti-twist{animation-name:lcm-confetti-twist}' +
+      '.lcm-motion-butterfly-loop{animation-name:lcm-butterfly-loop}' +
+      '.lcm-motion-bubble-rise{animation-name:lcm-bubble-rise}' +
+      '.lcm-motion-leaf-spiral{animation-name:lcm-leaf-spiral}' +
+      '.lcm-motion-snowflake-drift{animation-name:lcm-snowflake-drift}' +
       '@keyframes lcm-seasonal-float{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}12%{opacity:.8}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(260deg);opacity:0}}' +
       '@keyframes lcm-seasonal-drift{0%{transform:translate3d(0,-5vh,0) rotate(-15deg);opacity:0}15%{opacity:.75}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(100deg);opacity:0}}' +
       '@keyframes lcm-seasonal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}10%{opacity:.75}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(420deg);opacity:0}}' +
