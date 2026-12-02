@@ -5,7 +5,7 @@ on:
     branches:
       - studio/assistant-takeover-2026-12-02
     paths:
-      - '.github/workflows/package-studio-review.yml'
+      - '.github/workflows/**'
       - 'site/**'
       - 'docs/**'
       - 'supabase/**'
