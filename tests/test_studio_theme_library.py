@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 from pathlib import Path
@@ -14,37 +15,49 @@ class StudioThemeLibraryTests(unittest.TestCase):
         cls.index = (STUDIO / "index.html").read_text(encoding="utf-8")
         cls.loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
         cls.migration = (ROOT / "supabase" / "migrations" / "20261201220000_public_seasonal_theme_activation.sql").read_text(encoding="utf-8")
+        cls.theme_dir = ROOT / "site" / "assets" / "themes"
+        cls.manifest = json.loads((cls.theme_dir / "manifest.json").read_text(encoding="utf-8"))
+        cls.theme_defs = {item["id"]: json.loads((cls.theme_dir / item["file"]).read_text(encoding="utf-8"))
+                          for item in cls.manifest["themes"]}
 
     def test_all_fourteen_theme_ids_are_present_once(self):
-        ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
+        ids = [item["id"] for item in self.manifest["themes"]]
+        self.assertEqual(self.manifest["theme_count"], 14)
         self.assertEqual(len(ids), 14)
         self.assertEqual(len(set(ids)), 14)
+        self.assertEqual(set(ids), set(self.theme_defs))
         for theme_id in ("valentines-day", "st-patricks-day", "easter", "mothers-day",
                          "fathers-day", "fourth-of-july", "halloween", "thanksgiving",
                          "christmas", "new-years", "spring", "summer", "fall", "winter"):
             self.assertIn(theme_id, ids)
             self.assertIn(theme_id, self.loader)
-            self.assertTrue((ROOT / "site" / "assets" / "themes" / (theme_id + ".svg")).is_file(), theme_id)
+            self.assertTrue((self.theme_dir / (theme_id + ".svg")).is_file(), theme_id)
+            self.assertTrue((self.theme_dir / (theme_id + ".json")).is_file(), theme_id)
+            self.assertEqual(self.theme_defs[theme_id]["id"], theme_id)
+            self.assertEqual(self.theme_defs[theme_id]["art"], theme_id + ".svg")
 
     def test_each_of_the_fourteen_themes_has_its_own_animation(self):
-        theme_block = self.loader.split("var DEFAULTS", 1)[0]
-        motions = re.findall(r"motion:'([^']+)'", theme_block)
+        motions = [theme["motion"] for theme in self.theme_defs.values()]
         self.assertEqual(len(motions), 14)
         self.assertEqual(len(set(motions)), 14)
-        for motion in motions:
+        for theme in self.theme_defs.values():
+            motion = theme["motion"]
             self.assertIn("@keyframes lcm-" + motion, self.loader)
             self.assertIn(".lcm-motion-" + motion, self.loader)
+            self.assertEqual(theme["particles"], json.loads((self.theme_dir / (theme["id"] + ".json")).read_text())["particles"])
 
     def test_palette_values_are_hex_colors(self):
-        theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
-        palette_objects = re.findall(r"p:\{([^}]+)\}", theme_catalog)
-        self.assertEqual(len(palette_objects), 14)
-        palette_values = []
-        for palette in palette_objects:
-            palette_values.extend(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
+        palette_values = [value for theme in self.theme_defs.values() for value in theme["p"].values()]
         self.assertEqual(len(palette_values), 14 * 8)
         self.assertTrue(all(re.fullmatch(r"#[0-9A-Fa-f]{6}", value) for value in palette_values))
         self.assertTrue(all(value in self.loader for value in set(palette_values)))
+
+    def test_theme_gallery_loads_the_real_standalone_theme_folder(self):
+        self.assertIn("/studio-preview/assets/themes/manifest.json", self.page)
+        self.assertIn("fetch('/studio-preview/assets/themes/'+item.file", self.page)
+        self.assertIn("THEMES=loaded", self.page)
+        self.assertIn("EXPECTED_THEME_IDS", self.page)
+        self.assertIn("theme_count!==14", self.page)
 
     def test_theme_drafts_save_validated_effect_settings_privately(self):
         self.assertIn("from('studio_content_versions').insert", self.page)
@@ -145,7 +158,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
         self.assertIn("site/assets/themes", workflow)
         self.assertIn("cd $SFTP_REMOTE_DIR/assets/themes", workflow)
-        self.assertIn("for artwork in site/assets/themes/*.svg", workflow)
+        self.assertIn("for artwork in site/assets/themes/*.svg site/assets/themes/*.json", workflow)
+        self.assertIn("site/assets/themes/manifest.json", workflow)
         preview_workflow = (ROOT / ".github" / "workflows" / "studio-preview.yml").read_text(encoding="utf-8")
         self.assertIn("put seasonal-theme.js", preview_workflow)
         self.assertIn("REMOTE_PREVIEW_DIR/assets/themes", preview_workflow)
