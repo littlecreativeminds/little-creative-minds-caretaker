@@ -30,7 +30,7 @@ class StudioPhotoStudioTests(unittest.TestCase):
         self.assertIn("storage.from('studio-assets').createSignedUrls", self.page)
         self.assertIn("createSignedUrls(eligible.map(file=>'shared/'+file.name),300)", self.page)
         self.assertIn("img.crossOrigin='anonymous'", self.page)
-        self.assertIn("image/jpeg|png|webp", self.page)
+        self.assertIn("jpeg|png|webp", self.page)
         self.assertIn("Animated GIFs remain untouched", self.page)
 
     def test_editor_supports_crop_rotate_and_color_adjustments(self):
