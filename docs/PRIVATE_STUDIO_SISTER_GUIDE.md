@@ -107,6 +107,8 @@ The visual editor and publishing system must keep these areas protected. Pricing
 4. This changes the password for both people who share the account. Tell the other person privately so they can sign in again.
 5. Never send the password or recovery link through a chat or add it to GitHub.
 
+Open **Help & Guidance** from the dashboard whenever you need the short instructions, password-recovery steps, photo privacy reminders, or an explanation of why a release control is disabled.
+
 ## Publish, restore, and version history
 
 Open **Publish & Restore** or **Backups & Version History** to see the Release Center. It shows saved Studio versions and, when the required database setup is installed, page-level visual-content and seasonal-theme history. A page-level restore affects only that page's approved visual overlay; a theme restore affects only theme settings. Neither is a full website restore.
