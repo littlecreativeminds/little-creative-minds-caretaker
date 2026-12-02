@@ -90,7 +90,7 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("Fail closed to the protected everyday design", self.theme_loader)
         self.assertNotIn("innerHTML", self.theme_loader)
         self.assertNotIn("location.href", self.theme_loader)
-        self.assertNotIn("fetch(", self.theme_loader.split("fetch(url + '/rest/v1/rpc/get_public_site_theme'", 1)[0])
+        self.assertNotIn("fetch(", self.theme_loader.split("fetch(url + '/rest/v1/rpc/get_public_site_theme_settings'", 1)[0])
 
     def test_publish_failure_restores_draft_and_removes_copied_images(self):
         self.assertIn("change_payload: originalPayload", self.edge)
