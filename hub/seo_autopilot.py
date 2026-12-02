@@ -241,6 +241,8 @@ def propose_metadata(candidate, original_html, facts, api_key=None):
 
 
 def _sftp(batch_commands, known_hosts, password):
+    if PINNED_FINGERPRINT not in _known_host_fingerprints(known_hosts):
+        raise RuntimeError("The configured One.com host key does not match the pinned ED25519 fingerprint.")
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as handle:
         handle.write(known_hosts.rstrip() + "\n")
         known_path = handle.name
