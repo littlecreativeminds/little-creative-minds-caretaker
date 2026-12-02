@@ -1,61 +1,173 @@
-/* Visual-only seasonal theme loader. Business logic and page content are untouched. */
+/* Accessible visual-only seasonal theme renderer. Business content and functions stay untouched. */
 (function () {
   'use strict';
+
   var config = window.LCM_CONFIG || {};
   var url = config.supabaseUrl;
   var key = config.supabaseAnonKey;
   if (!url || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return;
 
   var themes = {
-    'valentines-day': {pink:'#F28EAD',purple:'#A75C91',turq:'#F2B7C7',yellow:'#FFD5DF',coral:'#E65D83',lpink:'#FFE5EC',white:'#FFF9FB',ink:'#54243B',motif:'💗'},
-    'st-patricks-day': {pink:'#75C69A',purple:'#397B59',turq:'#A8DEC0',yellow:'#F5D36C',coral:'#36A66A',lpink:'#DFF5E8',white:'#FAFFF9',ink:'#214A35',motif:'🍀'},
-    easter: {pink:'#F5B6CE',purple:'#B9A0DC',turq:'#A9DCCB',yellow:'#F7DF8B',coral:'#F3A78F',lpink:'#FBE8F0',white:'#FFFCF7',ink:'#51405F',motif:'🐣'},
-    'mothers-day': {pink:'#E9A7BD',purple:'#A78BBE',turq:'#A9C9B1',yellow:'#F1D58A',coral:'#D98F9D',lpink:'#F8E6EC',white:'#FFFCFA',ink:'#514052',motif:'🌷'},
-    'fathers-day': {pink:'#8BB8E2',purple:'#657CA8',turq:'#72C8C3',yellow:'#F5D16B',coral:'#E99A70',lpink:'#E6F0FA',white:'#F9FCFF',ink:'#263A55',motif:'⭐'},
-    'fourth-of-july': {pink:'#E98A91',purple:'#455F9B',turq:'#83BCE8',yellow:'#F6D36C',coral:'#D94C59',lpink:'#FBE8E9',white:'#FBFDFF',ink:'#243653',motif:'🇺🇸'},
-    halloween: {pink:'#F29A55',purple:'#7250A1',turq:'#8CC6A4',yellow:'#F6C85F',coral:'#E87532',lpink:'#FCEBDD',white:'#FFFAF5',ink:'#39264E',motif:'🎃'},
-    thanksgiving: {pink:'#D98B67',purple:'#8E6177',turq:'#A4A66A',yellow:'#E8B95C',coral:'#C96B45',lpink:'#F5E5D9',white:'#FFFBF5',ink:'#51382D',motif:'🍂'},
-    christmas: {pink:'#C65D70',purple:'#416F61',turq:'#8CBDA4',yellow:'#E8C76A',coral:'#B83F50',lpink:'#F5E4E6',white:'#FCFFFC',ink:'#263E36',motif:'🎄'},
-    'new-years': {pink:'#C6A4E8',purple:'#6E5794',turq:'#9CCBD1',yellow:'#E9CA7A',coral:'#B68AD8',lpink:'#F0E9F8',white:'#FCFAFF',ink:'#332744',motif:'✨'},
-    spring: {pink:'#F2AFC4',purple:'#A995C9',turq:'#8FC9A8',yellow:'#F5D56F',coral:'#F19B78',lpink:'#FCEAF0',white:'#FCFFF9',ink:'#3D4B3D',motif:'🌼'},
-    summer: {pink:'#F28E9C',purple:'#8C80C9',turq:'#55C6C4',yellow:'#FFD45E',coral:'#F47C54',lpink:'#FFE8E5',white:'#FFFEF8',ink:'#35445A',motif:'☀️'},
-    fall: {pink:'#D98969',purple:'#96708E',turq:'#9AA77A',yellow:'#E9B95E',coral:'#C96C45',lpink:'#F4E3D7',white:'#FFFCF6',ink:'#4C382D',motif:'🍁'},
-    winter: {pink:'#A9CBE8',purple:'#9A91C6',turq:'#8FCBD0',yellow:'#E8DDAA',coral:'#86AFCF',lpink:'#EAF3FA',white:'#FBFDFF',ink:'#34465C',motif:'❄️'}
+    'valentines-day': {p:{pink:'#F28EAD',purple:'#A75C91',turq:'#F2B7C7',yellow:'#FFD5DF',coral:'#E65D83',lpink:'#FFE5EC',white:'#FFF9FB',ink:'#54243B'},motif:'💗',particles:['♡','♥','✧'],font:'Georgia, "Trebuchet MS", serif',radius:'28px',shadow:'0 12px 30px rgba(84,36,59,.12)',header:'linear-gradient(105deg,#FFF9FB,#FFE5EC 62%,#F2B7C7)',hero:'radial-gradient(circle at 88% 22%,#FFD5DF 0 7%,transparent 7.5%),linear-gradient(135deg,#FFE5EC,#FFF9FB 55%,#F2B7C7)',motion:'float'},
+    'st-patricks-day': {p:{pink:'#75C69A',purple:'#397B59',turq:'#A8DEC0',yellow:'#F5D36C',coral:'#36A66A',lpink:'#DFF5E8',white:'#FAFFF9',ink:'#214A35'},motif:'🍀',particles:['☘','✦','✧'],font:'"Trebuchet MS",Nunito,system-ui,sans-serif',radius:'18px',shadow:'0 10px 26px rgba(33,74,53,.12)',header:'linear-gradient(105deg,#FAFFF9,#DFF5E8 62%,#A8DEC0)',hero:'radial-gradient(circle at 86% 18%,#F5D36C 0 5%,transparent 5.5%),linear-gradient(135deg,#DFF5E8,#FAFFF9 55%,#A8DEC0)',motion:'drift'},
+    easter: {p:{pink:'#F5B6CE',purple:'#B9A0DC',turq:'#A9DCCB',yellow:'#F7DF8B',coral:'#F3A78F',lpink:'#FBE8F0',white:'#FFFCF7',ink:'#51405F'},motif:'🐣',particles:['🦋','✿','◦'],font:'Nunito,"Trebuchet MS",system-ui,sans-serif',radius:'30px',shadow:'0 10px 28px rgba(81,64,95,.10)',header:'linear-gradient(105deg,#FFFCF7,#FBE8F0 50%,#EDE5FA)',hero:'radial-gradient(circle at 84% 20%,#F7DF8B 0 6%,transparent 6.5%),linear-gradient(135deg,#FBE8F0,#FFFCF7 52%,#A9DCCB)',motion:'float'},
+    'mothers-day': {p:{pink:'#E9A7BD',purple:'#A78BBE',turq:'#A9C9B1',yellow:'#F1D58A',coral:'#D98F9D',lpink:'#F8E6EC',white:'#FFFCFA',ink:'#514052'},motif:'🌷',particles:['❀','✿','🌸'],font:'Georgia,"Trebuchet MS",serif',radius:'24px',shadow:'0 12px 30px rgba(81,64,82,.10)',header:'linear-gradient(105deg,#FFFCFA,#F8E6EC 65%,#A9C9B1)',hero:'radial-gradient(ellipse at 88% 16%,#F1D58A 0 5%,transparent 5.5%),linear-gradient(135deg,#F8E6EC,#FFFCFA 55%,#A9C9B1)',motion:'drift'},
+    'fathers-day': {p:{pink:'#8BB8E2',purple:'#657CA8',turq:'#72C8C3',yellow:'#F5D16B',coral:'#E99A70',lpink:'#E6F0FA',white:'#F9FCFF',ink:'#263A55'},motif:'⭐',particles:['★','✦','✧'],font:'"Trebuchet MS",Nunito,system-ui,sans-serif',radius:'16px',shadow:'0 10px 24px rgba(38,58,85,.12)',header:'linear-gradient(105deg,#F9FCFF,#E6F0FA 60%,#8BB8E2)',hero:'radial-gradient(circle at 88% 18%,#F5D16B 0 5%,transparent 5.5%),linear-gradient(135deg,#E6F0FA,#F9FCFF 55%,#72C8C3)',motion:'twinkle'},
+    'fourth-of-july': {p:{pink:'#E98A91',purple:'#455F9B',turq:'#83BCE8',yellow:'#F6D36C',coral:'#D94C59',lpink:'#FBE8E9',white:'#FBFDFF',ink:'#243653'},motif:'🇺🇸',particles:['✦','★','✧'],font:'"Trebuchet MS",Arial,sans-serif',radius:'18px',shadow:'0 10px 26px rgba(36,54,83,.13)',header:'linear-gradient(105deg,#FBFDFF,#FBE8E9 48%,#83BCE8)',hero:'radial-gradient(circle at 86% 18%,#F6D36C 0 5%,transparent 5.5%),linear-gradient(135deg,#FBE8E9,#FBFDFF 55%,#83BCE8)',motion:'burst'},
+    halloween: {p:{pink:'#F29A55',purple:'#7250A1',turq:'#8CC6A4',yellow:'#F6C85F',coral:'#E87532',lpink:'#FCEBDD',white:'#FFFAF5',ink:'#39264E'},motif:'🎃',particles:['🦇','👻','✦'],font:'"Trebuchet MS",Nunito,system-ui,sans-serif',radius:'16px',shadow:'0 12px 28px rgba(57,38,78,.16)',header:'linear-gradient(105deg,#FFFAF5,#FCEBDD 50%,#7250A1)',hero:'radial-gradient(circle at 88% 18%,#F6C85F 0 6%,transparent 6.5%),linear-gradient(135deg,#FCEBDD,#FFFAF5 54%,#7250A1)',motion:'float'},
+    thanksgiving: {p:{pink:'#D98B67',purple:'#8E6177',turq:'#A4A66A',yellow:'#E8B95C',coral:'#C96B45',lpink:'#F5E5D9',white:'#FFFBF5',ink:'#51382D'},motif:'🍂',particles:['🍂','🍁','✧'],font:'Georgia,"Trebuchet MS",serif',radius:'20px',shadow:'0 10px 26px rgba(81,56,45,.12)',header:'linear-gradient(105deg,#FFFBF5,#F5E5D9 60%,#E8B95C)',hero:'radial-gradient(ellipse at 88% 18%,#E8B95C 0 6%,transparent 6.5%),linear-gradient(135deg,#F5E5D9,#FFFBF5 55%,#A4A66A)',motion:'fall'},
+    christmas: {p:{pink:'#C65D70',purple:'#416F61',turq:'#8CBDA4',yellow:'#E8C76A',coral:'#B83F50',lpink:'#F5E4E6',white:'#FCFFFC',ink:'#263E36'},motif:'🎄',particles:['❄','❅','✧'],font:'Georgia,"Trebuchet MS",serif',radius:'18px',shadow:'0 12px 28px rgba(38,62,54,.14)',header:'linear-gradient(105deg,#FCFFFC,#F5E4E6 50%,#8CBDA4)',hero:'radial-gradient(circle at 88% 18%,#E8C76A 0 5%,transparent 5.5%),linear-gradient(135deg,#F5E4E6,#FCFFFC 55%,#8CBDA4)',motion:'fall'},
+    'new-years': {p:{pink:'#C6A4E8',purple:'#6E5794',turq:'#9CCBD1',yellow:'#E9CA7A',coral:'#B68AD8',lpink:'#F0E9F8',white:'#FCFAFF',ink:'#332744'},motif:'✨',particles:['✦','✧','★'],font:'"Trebuchet MS",Nunito,system-ui,sans-serif',radius:'22px',shadow:'0 14px 34px rgba(51,39,68,.16)',header:'linear-gradient(105deg,#FCFAFF,#F0E9F8 55%,#9CCBD1)',hero:'radial-gradient(circle at 88% 18%,#E9CA7A 0 5%,transparent 5.5%),linear-gradient(135deg,#F0E9F8,#FCFAFF 55%,#9CCBD1)',motion:'burst'},
+    spring: {p:{pink:'#F2AFC4',purple:'#A995C9',turq:'#8FC9A8',yellow:'#F5D56F',coral:'#F19B78',lpink:'#FCEAF0',white:'#FCFFF9',ink:'#3D4B3D'},motif:'🌼',particles:['🦋','🌸','✿'],font:'Nunito,"Trebuchet MS",system-ui,sans-serif',radius:'26px',shadow:'0 10px 26px rgba(61,75,61,.10)',header:'linear-gradient(105deg,#FCFFF9,#FCEAF0 55%,#8FC9A8)',hero:'radial-gradient(circle at 88% 18%,#F5D56F 0 5%,transparent 5.5%),linear-gradient(135deg,#FCEAF0,#FCFFF9 55%,#8FC9A8)',motion:'float'},
+    summer: {p:{pink:'#F28E9C',purple:'#8C80C9',turq:'#55C6C4',yellow:'#FFD45E',coral:'#F47C54',lpink:'#FFE8E5',white:'#FFFEF8',ink:'#35445A'},motif:'☀️',particles:['☀','◦','✧'],font:'"Trebuchet MS",Nunito,system-ui,sans-serif',radius:'30px',shadow:'0 12px 30px rgba(53,68,90,.12)',header:'linear-gradient(105deg,#FFFEF8,#FFE8E5 52%,#55C6C4)',hero:'radial-gradient(circle at 88% 18%,#FFD45E 0 7%,transparent 7.5%),linear-gradient(135deg,#FFE8E5,#FFFEF8 55%,#55C6C4)',motion:'rise'},
+    fall: {p:{pink:'#D98969',purple:'#96708E',turq:'#9AA77A',yellow:'#E9B95E',coral:'#C96C45',lpink:'#F4E3D7',white:'#FFFCF6',ink:'#4C382D'},motif:'🍁',particles:['🍁','🍂','✧'],font:'Georgia,"Trebuchet MS",serif',radius:'20px',shadow:'0 10px 26px rgba(76,56,45,.12)',header:'linear-gradient(105deg,#FFFCF6,#F4E3D7 60%,#E9B95E)',hero:'radial-gradient(ellipse at 88% 18%,#E9B95E 0 6%,transparent 6.5%),linear-gradient(135deg,#F4E3D7,#FFFCF6 55%,#9AA77A)',motion:'fall'},
+    winter: {p:{pink:'#A9CBE8',purple:'#9A91C6',turq:'#8FCBD0',yellow:'#E8DDAA',coral:'#86AFCF',lpink:'#EAF3FA',white:'#FBFDFF',ink:'#34465C'},motif:'❄️',particles:['❄','❅','✧'],font:'Nunito,"Trebuchet MS",system-ui,sans-serif',radius:'22px',shadow:'0 10px 28px rgba(52,70,92,.12)',header:'linear-gradient(105deg,#FBFDFF,#EAF3FA 60%,#8FCBD0)',hero:'radial-gradient(circle at 88% 18%,#E8DDAA 0 5%,transparent 5.5%),linear-gradient(135deg,#EAF3FA,#FBFDFF 55%,#8FCBD0)',motion:'fall'}
   };
 
-  function applyTheme(id) {
-    var theme = themes[id];
-    if (!theme) return;
-    var root = document.documentElement;
-    Object.keys(theme).forEach(function (name) {
-      if (name !== 'motif') root.style.setProperty('--' + name, theme[name]);
-    });
-    var style = document.createElement('style');
-    style.id = 'lcm-seasonal-visual-theme';
-    style.textContent =
-      'body header{background:linear-gradient(100deg,' + theme.white + ',' + theme.lpink + ');border-color:' + theme.purple + '55}' +
-      'body .hero{background:linear-gradient(135deg,' + theme.lpink + ',' + theme.white + ' 56%,' + theme.turq + ')}' +
-      'body .hero:after{content:"' + theme.motif + '";position:absolute;right:clamp(12px,5vw,64px);top:16px;font-size:clamp(3rem,9vw,6.5rem);opacity:.2;pointer-events:none}' +
-      'body .band{background:linear-gradient(110deg,' + theme.lpink + ',' + theme.white + ')}' +
-      'body .c{border-color:' + theme.purple + '66;box-shadow:0 5px 18px ' + theme.ink + '12}' +
-      'body nav ul a[aria-current=page]{box-shadow:inset 0 -4px 0 ' + theme.coral + '}' +
-      'body .btn.p,body .rn{background:' + theme.coral + ';color:' + theme.ink + '}' +
-      'body footer{background:' + theme.ink + '}';
-    document.head.appendChild(style);
-    root.setAttribute('data-lcm-seasonal-theme', id);
+  var DEFAULTS = {enabled:true,speed:1,intensity:0.65,size:1,frequency:1,position:'upper',paused:false};
+  var VALID_POSITIONS = ['top','upper','full','edges','bottom'];
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function cleanSettings(value) {
+    value = value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+    function number(name,min,max,fallback) {
+      var n = Number(value[name]);
+      return Number.isFinite(n) && n >= min && n <= max ? n : fallback;
+    }
+    return {
+      enabled: typeof value.enabled === 'boolean' ? value.enabled : DEFAULTS.enabled,
+      speed: number('speed',0.5,2,DEFAULTS.speed),
+      intensity: number('intensity',0.1,1,DEFAULTS.intensity),
+      size: number('size',0.5,1.5,DEFAULTS.size),
+      frequency: number('frequency',0.25,2,DEFAULTS.frequency),
+      position: VALID_POSITIONS.indexOf(value.position) >= 0 ? value.position : DEFAULTS.position,
+      paused: typeof value.paused === 'boolean' ? value.paused : DEFAULTS.paused
+    };
   }
 
-  fetch(url + '/rest/v1/rpc/get_public_site_theme', {
+  function themeStyles(theme) {
+    var p = theme.p;
+    return ':root{' +
+      '--pink:' + p.pink + ';--purple:' + p.purple + ';--turq:' + p.turq + ';--yellow:' + p.yellow +
+      ';--coral:' + p.coral + ';--lpink:' + p.lpink + ';--white:' + p.white + ';--ink:' + p.ink +
+      ';--lcm-theme-radius:' + theme.radius + ';--lcm-theme-shadow:' + theme.shadow + ';--lcm-theme-font:' + theme.font + '}' +
+      'body{font-family:var(--lcm-theme-font)!important}' +
+      'body header{background:' + theme.header + ';border-color:' + p.purple + '66}' +
+      'body .hero{background:' + theme.hero + ';overflow:hidden}' +
+      'body .hero:after{content:"' + theme.motif + '";position:absolute;right:clamp(12px,5vw,64px);top:16px;font-size:clamp(3rem,9vw,6.5rem);opacity:.2;pointer-events:none}' +
+      'body .band{background:linear-gradient(110deg,' + p.lpink + ',' + p.white + ' 62%,' + p.turq + ')}' +
+      'body .c{border-color:' + p.purple + '66;border-radius:var(--lcm-theme-radius);box-shadow:var(--lcm-theme-shadow)}' +
+      'body nav ul a[aria-current=page]{box-shadow:inset 0 -4px 0 ' + p.coral + '}' +
+      'body .btn.p,body .rn{background:' + p.coral + ';color:' + p.ink + ';border-color:' + p.coral + '}' +
+      'body footer{background:' + p.ink + '}' +
+      'body .hero .w{filter:drop-shadow(0 3px 5px ' + p.purple + '22)}';
+  }
+
+  function addChristmasLights() {
+    var header = document.querySelector('header');
+    if (!header || header.querySelector('.lcm-christmas-lights')) return;
+    var lights = document.createElement('div');
+    lights.className = 'lcm-christmas-lights';
+    lights.setAttribute('aria-hidden','true');
+    for (var i=0;i<18;i++) {
+      var bulb = document.createElement('i');
+      bulb.style.setProperty('--bulb-index',String(i));
+      lights.appendChild(bulb);
+    }
+    header.appendChild(lights);
+  }
+
+  function addParticles(theme, settings) {
+    var old = document.getElementById('lcm-seasonal-decorations');
+    if (old) old.remove();
+    if (!settings.enabled || settings.paused || reducedMotion || settings.intensity <= 0) return;
+
+    var layer = document.createElement('div');
+    layer.id = 'lcm-seasonal-decorations';
+    layer.setAttribute('aria-hidden','true');
+    var count = Math.max(4,Math.min(28,Math.round(8 * settings.intensity * settings.frequency)));
+    for (var i=0;i<count;i++) {
+      var particle = document.createElement('span');
+      particle.className = 'lcm-seasonal-particle lcm-motion-' + theme.motion;
+      particle.textContent = theme.particles[i % theme.particles.length];
+      var x = (i * 37 + 11) % 97;
+      var y = (i * 29 + 7) % 92;
+      if (settings.position === 'top') y = (i * 5) % 18;
+      if (settings.position === 'upper') y = (i * 11) % 36;
+      if (settings.position === 'edges') x = i % 2 ? 2 + (i % 8) : 88 + (i % 8);
+      if (settings.position === 'bottom') y = 74 + (i % 24);
+      particle.style.left = x + '%';
+      particle.style.top = y + '%';
+      particle.style.fontSize = (12 + (i % 4) * 5) * settings.size + 'px';
+      particle.style.setProperty('--lcm-drift',((i % 2 ? 1 : -1) * (12 + (i % 5) * 5)) + 'px');
+      particle.style.animationDuration = ((7 + (i % 6) * 2) / settings.speed) + 's';
+      particle.style.animationDelay = (-1 * (i % 9)) + 's';
+      particle.style.opacity = String(0.22 + settings.intensity * 0.48);
+      layer.appendChild(particle);
+    }
+    document.body.appendChild(layer);
+  }
+
+  function addEffectStyles() {
+    if (document.getElementById('lcm-seasonal-effect-css')) return;
+    var style = document.createElement('style');
+    style.id = 'lcm-seasonal-effect-css';
+    style.textContent =
+      '#lcm-seasonal-decorations{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:layout paint}' +
+      '.lcm-seasonal-particle{position:absolute;display:block;line-height:1;will-change:transform,opacity;text-shadow:0 2px 8px rgba(40,30,50,.12);animation-iteration-count:infinite;animation-timing-function:linear}' +
+      '.lcm-motion-float{animation-name:lcm-seasonal-float}' +
+      '.lcm-motion-drift{animation-name:lcm-seasonal-drift}' +
+      '.lcm-motion-twinkle{animation-name:lcm-seasonal-twinkle;animation-timing-function:ease-in-out}' +
+      '.lcm-motion-burst{animation-name:lcm-seasonal-burst;animation-timing-function:ease-out}' +
+      '.lcm-motion-fall{animation-name:lcm-seasonal-fall}' +
+      '.lcm-motion-rise{animation-name:lcm-seasonal-rise}' +
+      '@keyframes lcm-seasonal-float{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}12%{opacity:.8}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(260deg);opacity:0}}' +
+      '@keyframes lcm-seasonal-drift{0%{transform:translate3d(0,-5vh,0) rotate(-15deg);opacity:0}15%{opacity:.75}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(100deg);opacity:0}}' +
+      '@keyframes lcm-seasonal-fall{0%{transform:translate3d(0,-8vh,0) rotate(0);opacity:0}10%{opacity:.75}100%{transform:translate3d(var(--lcm-drift),108vh,0) rotate(420deg);opacity:0}}' +
+      '@keyframes lcm-seasonal-rise{0%{transform:translate3d(0,10vh,0) scale(.7);opacity:0}18%{opacity:.75}100%{transform:translate3d(var(--lcm-drift),-100vh,0) scale(1.2);opacity:0}}' +
+      '@keyframes lcm-seasonal-twinkle{0%,100%{transform:scale(.65) rotate(0);opacity:.15}50%{transform:scale(1.15) rotate(30deg);opacity:.9}}' +
+      '@keyframes lcm-seasonal-burst{0%{transform:scale(.15);opacity:0}25%{transform:scale(1.25);opacity:.95}100%{transform:scale(.6);opacity:0}}' +
+      '.lcm-christmas-lights{position:absolute;z-index:7;top:0;left:0;right:0;height:18px;display:flex;justify-content:space-around;align-items:flex-start;pointer-events:none;border-top:2px solid #315c49}' +
+      '.lcm-christmas-lights i{width:8px;height:11px;border-radius:50% 50% 45% 45%;background:#e45b68;box-shadow:0 0 9px currentColor;animation:lcm-seasonal-twinkle 1.8s ease-in-out infinite;animation-delay:calc(var(--bulb-index)*-.17s)}' +
+      '.lcm-christmas-lights i:nth-child(3n){background:#e8c76a}.lcm-christmas-lights i:nth-child(3n+1){background:#7cc59b}' +
+      '@media(prefers-reduced-motion:reduce){#lcm-seasonal-decorations,.lcm-christmas-lights{display:none!important}.lcm-seasonal-particle{animation:none!important}}';
+    document.head.appendChild(style);
+  }
+
+  function applyTheme(id, rawSettings) {
+    var theme = themes[id];
+    if (!theme) return;
+    var settings = cleanSettings(rawSettings);
+    var old = document.getElementById('lcm-seasonal-visual-theme');
+    if (old) old.remove();
+    if (document.documentElement.getAttribute('data-lcm-seasonal-theme') !== id) {
+      document.documentElement.setAttribute('data-lcm-seasonal-theme',id);
+    }
+    var style = document.createElement('style');
+    style.id = 'lcm-seasonal-visual-theme';
+    style.textContent = themeStyles(theme);
+    document.head.appendChild(style);
+    addEffectStyles();
+    if (id === 'christmas' && settings.enabled && !settings.paused && !reducedMotion) addChristmasLights();
+    else {
+      var lights = document.querySelector('.lcm-christmas-lights');
+      if (lights) lights.remove();
+    }
+    addParticles(theme,settings);
+  }
+
+  fetch(url + '/rest/v1/rpc/get_public_site_theme_settings', {
     method: 'POST',
-    headers: {'apikey': key, 'Content-Type': 'application/json'},
+    headers: {'apikey':key,'Content-Type':'application/json'},
     body: '{}',
     cache: 'no-store',
     credentials: 'omit'
   }).then(function (response) {
     if (!response.ok) throw new Error('Theme setting unavailable');
     return response.json();
-  }).then(function (id) {
-    if (typeof id === 'string' && Object.prototype.hasOwnProperty.call(themes, id)) applyTheme(id);
+  }).then(function (result) {
+    if (!result || typeof result !== 'object' || typeof result.theme_id !== 'string') return;
+    if (Object.prototype.hasOwnProperty.call(themes,result.theme_id)) applyTheme(result.theme_id,result.effect_settings);
   }).catch(function () {
     /* Fail closed to the protected everyday design if the setting cannot be read. */
   });
