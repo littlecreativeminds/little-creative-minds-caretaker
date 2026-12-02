@@ -291,7 +291,7 @@ def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, ba
         replacement = Path(temp) / ("new-" + page)
         replacement.write_text(updated_html, encoding="utf-8")
         try:
-            _sftp("cd " + remote_dir + "\\nput " + str(replacement) + " " + page + "\\n", known_hosts, password)
+            _sftp("cd " + remote_dir + "\nput " + str(replacement) + " " + page + "\n", known_hosts, password)
             verify_url = SITE_BASE + ("/" if page == "index.html" else "/" + page)
             response = http.get(verify_url, timeout=TIMEOUT, headers={"Cache-Control": "no-cache"})
             response.raise_for_status()
@@ -300,7 +300,7 @@ def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, ba
             if actual_title != expected_title or actual_description != expected_description:
                 raise RuntimeError("Live verification did not return the published title and description.")
         except Exception:
-            _sftp("cd " + remote_dir + "\\nput " + str(backup) + " " + page + "\\n", known_hosts, password)
+            _sftp("cd " + remote_dir + "\nput " + str(backup) + " " + page + "\n", known_hosts, password)
             raise
     return backup.read_text(encoding="utf-8", errors="replace")
 
