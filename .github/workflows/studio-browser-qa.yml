@@ -1,13 +1,13 @@
 name: Studio browser and responsive QA
 on:
   pull_request:
-    branches: [main]
+    branches: [main, studio/holiday-theme-library]
     paths:
       - "site/**"
       - "tests/browser/**"
       - ".github/workflows/studio-browser-qa.yml"
   push:
-    branches: ["studio/holiday-theme-library"]
+    branches: ["studio/holiday-theme-library", "studio/assistant-takeover-2026-12-02"]
     paths:
       - "site/**"
       - "tests/browser/**"
