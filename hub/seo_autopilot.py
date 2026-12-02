@@ -108,7 +108,7 @@ def fetch_query_page_rows(token, site_url, start_date, end_date, http=requests):
     return response.json().get("rows", [])
 
 
-PROTECTED_PAGES = {"privacy.html", "terms.html"}
+PROTECTED_PAGES = {"privacy.html", "terms.html", "404.html", "register.html", "make-at-home.html", "safety.html", "what-to-expect.html"}
 
 
 def parse_sitemap_pages(xml_text):
