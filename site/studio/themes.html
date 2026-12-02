@@ -54,7 +54,7 @@ async function loadThemeManifest(){
  const ids=manifest.themes.map(item=>item.id);
  if(new Set(ids).size!==14||EXPECTED_THEME_IDS.some(id=>!ids.includes(id)))throw new Error('The seasonal theme manifest contains missing or duplicate theme IDs.');
  const loaded=await Promise.all(manifest.themes.map(async item=>{
-  if(!/^[a-z0-9-]+\\.json$/.test(item.file||''))throw new Error('A theme file name is not allowed.');
+  if(!/^[a-z0-9-]+\.json$/.test(item.file||''))throw new Error('A theme file name is not allowed.');
   const fileResponse=await fetch('/studio-preview/assets/themes/'+item.file,{cache:'no-store'});
   if(!fileResponse.ok)throw new Error('A seasonal theme file could not be loaded: '+item.id);
   const theme=await fileResponse.json();
