@@ -17,7 +17,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: seo-page-draft-\${{ github.ref }}
+  group: seo-page-draft-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -40,20 +40,20 @@ jobs:
 
       - name: Generate and validate one private SEO draft
         env:
-          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: \${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
-          GEMINI_FALLBACK_MODEL: \${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
-          SEO_TOPIC: \${{ inputs.topic }}
-          SEO_SLUG: \${{ inputs.slug }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          SEO_TOPIC: ${{ inputs.topic }}
+          SEO_SLUG: ${{ inputs.slug }}
         run: |
-          python -m unittest tests.test_seo_page_creator -v
+          python -m unittest discover -s tests -p 'test_seo_page_creator.py' -v
           python -m hub.seo_page_creator
 
       - name: Save draft and report as workflow artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ai-seo-page-draft-\${{ github.run_number }}
+          name: ai-seo-page-draft-${{ github.run_number }}
           path: |
             seo-drafts/
             reports/seo-page-creator.*
@@ -64,9 +64,9 @@ jobs:
         if: success()
         uses: peter-evans/create-pull-request@v8
         with:
-          token: \${{ secrets.GITHUB_TOKEN }}
-          branch: seo-page-draft/\${{ github.run_id }}
-          title: "SEO page draft: \${{ inputs.topic }}"
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: seo-page-draft/${{ github.run_id }}
+          title: "SEO page draft: ${{ inputs.topic }}"
           body: |
             ## AI-generated SEO page draft
 
