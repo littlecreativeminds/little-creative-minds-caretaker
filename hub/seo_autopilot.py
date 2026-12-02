@@ -430,7 +430,7 @@ def write_report(status, start, end, details=None, note=None):
     (REPORT_DIR / "seo-autopilot.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     lines = ["# SEO Autopilot", "", "- Status: " + status, "- Data window: " + start + " through " + end,
              "- Published changes: " + str(len(payload["changes"])), "",
-             "Automatic changes are limited to title and description metadata on eligible public HTML pages discovered from the live sitemap."]
+             "Automatic changes are limited to title and description metadata on eligible public HTML pages discovered from the live One.com webroot; legal and noindex pages are excluded."]
     if note:
         lines += ["", "**Note:** " + note]
     for item in payload["changes"]:
