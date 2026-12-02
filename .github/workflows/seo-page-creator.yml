@@ -1,0 +1,86 @@
+name: AI SEO Page Creator (review-only drafts)
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic for one useful SEO landing-page draft"
+        required: true
+        type: string
+      slug:
+        description: "Optional unique draft name"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: seo-page-draft-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  create-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned runtime dependency
+        run: pip install requests==2.34.2
+
+      - name: Generate and validate one private SEO draft
+        env:
+          GEMINI_API_KEY: \${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: \${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: \${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          SEO_TOPIC: \${{ inputs.topic }}
+          SEO_SLUG: \${{ inputs.slug }}
+        run: |
+          python -m unittest tests.test_seo_page_creator -v
+          python -m hub.seo_page_creator
+
+      - name: Save draft and report as workflow artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-seo-page-draft-\${{ github.run_number }}
+          path: |
+            seo-drafts/
+            reports/seo-page-creator.*
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Open review-only pull request
+        if: success()
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: \${{ secrets.GITHUB_TOKEN }}
+          branch: seo-page-draft/\${{ github.run_id }}
+          title: "SEO page draft: \${{ inputs.topic }}"
+          body: |
+            ## AI-generated SEO page draft
+
+            This page is for human review only.
+            - Stored under seo-drafts/, outside the public site/ directory.
+            - Contains noindex, nofollow and a prominent private-draft warning.
+            - Not added to the sitemap.
+            - Not eligible for One.com deployment.
+            - Review every business-specific statement and check for duplication.
+            - Do not move into site/ or publish until separately approved.
+
+            No website deployment or public publishing was performed.
+          add-paths: |
+            seo-drafts/**
+            reports/seo-page-creator.*
+          commit-message: "content(seo): add review-only AI landing page draft"
+          delete-branch: true
