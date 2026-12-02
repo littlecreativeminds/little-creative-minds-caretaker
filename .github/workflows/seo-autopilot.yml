@@ -1,0 +1,70 @@
+name: SEO Autopilot (automatic metadata optimization)
+
+on:
+  schedule:
+    - cron: "0 15 * * 2"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "hub/seo_autopilot.py"
+      - "hub/llm.py"
+      - "knowledge/business_info.md"
+      - "tests/test_seo_autopilot.py"
+      - ".github/workflows/seo-autopilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-autopilot-production
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install pinned runtime dependency
+        run: pip install requests==2.34.2
+
+      - name: Install SFTP client
+        run: sudo apt-get update -qq && sudo apt-get install -y sshpass
+
+      - name: Validate safety rules
+        run: python -m unittest discover -s tests -p 'test_seo_autopilot.py' -v
+
+      - name: Run SEO Autopilot
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'sc-domain:littlecreativemindsfl.com' }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+          SFTP_KNOWN_HOST_FINGERPRINT: "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8"
+          SEO_MIN_IMPRESSIONS: "20"
+        run: python -m hub.seo_autopilot
+
+      - name: Preserve report and exact pre-change backup
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: seo-autopilot-${{ github.run_number }}
+          path: reports/seo-autopilot.*
+          if-no-files-found: warn
+          retention-days: 90
