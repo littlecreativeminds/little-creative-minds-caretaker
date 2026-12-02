@@ -52,10 +52,13 @@
       '--pink:' + p.pink + ';--purple:' + p.purple + ';--turq:' + p.turq + ';--yellow:' + p.yellow +
       ';--coral:' + p.coral + ';--lpink:' + p.lpink + ';--white:' + p.white + ';--ink:' + p.ink +
       ';--lcm-theme-radius:' + theme.radius + ';--lcm-theme-shadow:' + theme.shadow + ';--lcm-theme-font:' + theme.font + '}' +
-      'body{font-family:var(--lcm-theme-font)!important}' +
-      'body header{position:relative;background:' + theme.header + ';border-color:' + p.purple + '66}' +
-      'body .hero{background:' + theme.hero + ';overflow:hidden}' +
-      'body .hero:after{content:"' + theme.motif + '";position:absolute;right:clamp(12px,5vw,64px);top:16px;font-size:clamp(3rem,9vw,6.5rem);opacity:.2;pointer-events:none}' +
+      'body{font-family:var(--lcm-theme-font)!important;isolation:isolate}' +
+      'body>*:not(#lcm-seasonal-decorations){position:relative;z-index:1}' +
+      'body header{position:relative;z-index:2;background:' + theme.header + ';border-color:' + p.purple + '66}' +
+      'body .hero{position:relative;isolation:isolate;background:' + theme.hero + ';overflow:hidden}' +
+      'body .hero:before{content:"";position:absolute;right:0;bottom:0;width:min(52%,440px);height:100%;background-image:' + art + ';background-repeat:no-repeat;background-position:right bottom;background-size:contain;opacity:.82;pointer-events:none;z-index:0}' +
+      'body .hero:after{content:"' + theme.motif + '";position:absolute;right:clamp(12px,5vw,64px);top:16px;font-size:clamp(3rem,9vw,6.5rem);opacity:.2;pointer-events:none;z-index:0}' +
+      'body .hero .w{position:relative;z-index:1}' +
       'body .band{background:linear-gradient(110deg,' + p.lpink + ',' + p.white + ' 62%,' + p.turq + ')}' +
       'body .c{border-color:' + p.purple + '66;border-radius:var(--lcm-theme-radius);box-shadow:var(--lcm-theme-shadow)}' +
       'body nav ul a[aria-current=page]{box-shadow:inset 0 -4px 0 ' + p.coral + '}' +
@@ -68,12 +71,12 @@
     doc = doc || document;
     var header = doc.querySelector('header');
     if (!header || header.querySelector('.lcm-christmas-lights')) return;
-    var lights = document.createElement('div');
+    var lights = doc.createElement('div');
     lights.className = 'lcm-christmas-lights';
     lights.setAttribute('aria-hidden','true');
     lights.setAttribute('data-lcm-decoration','true');
     for (var i=0;i<18;i++) {
-      var bulb = document.createElement('i');
+      var bulb = doc.createElement('i');
       bulb.style.setProperty('--bulb-index',String(i));
       lights.appendChild(bulb);
     }
