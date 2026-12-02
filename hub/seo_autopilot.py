@@ -165,7 +165,13 @@ def _page_from_url(url, allowed_pages=None):
 
 
 def has_noindex(document):
-    return bool(re.search(r"<meta\\b(?=[^>]*\\bname\\s*=\\s*['\"]robots['\"])(?=[^>]*\\bcontent\\s*=\\s*['\"][^'\"]*\\bnoindex\\b)[^>]*>", document, re.I))
+    for tag in re.findall(r"<meta\\b[^>]*>", document, re.I):
+        name = re.search(r"\\bname\\s*=\\s*(['\\\"])(.*?)\\1", tag, re.I)
+        content = re.search(r"\\bcontent\\s*=\\s*(['\\\"])(.*?)\\1", tag, re.I)
+        if name and content and name.group(2).strip().lower() == "robots":
+            if re.search(r"\\bnoindex\\b", content.group(2), re.I):
+                return True
+    return False
 
 
 def build_candidates(rows, min_impressions=DEFAULT_MIN_IMPRESSIONS, allowed_pages=None):
