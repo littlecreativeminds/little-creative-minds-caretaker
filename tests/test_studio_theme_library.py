@@ -24,6 +24,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
                          "christmas", "new-years", "spring", "summer", "fall", "winter"):
             self.assertIn(theme_id, ids)
             self.assertIn(theme_id, self.loader)
+            self.assertTrue((ROOT / "site" / "assets" / "themes" / (theme_id + ".svg")).is_file(), theme_id)
 
     def test_palette_values_are_hex_colors(self):
         theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
@@ -68,6 +69,11 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("prefers-reduced-motion", self.loader)
         self.assertIn("lcm-seasonal-decorations", self.loader)
         self.assertIn("data-lcm-decoration", self.loader)
+        self.assertIn("/assets/themes/", self.loader)
+        self.assertIn("body>*:not(#lcm-seasonal-decorations)", self.loader)
+        self.assertIn("z-index:0;contain:layout paint", self.loader)
+        self.assertIn("var lights = doc.createElement", self.loader)
+        self.assertIn("var bulb = doc.createElement", self.loader)
 
     def test_theme_activation_rpc_is_authenticated_and_public_settings_are_narrow(self):
         self.assertIn("create or replace function public.get_public_site_theme_settings()", self.migration)
