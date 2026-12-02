@@ -52,7 +52,7 @@
       ';--coral:' + p.coral + ';--lpink:' + p.lpink + ';--white:' + p.white + ';--ink:' + p.ink +
       ';--lcm-theme-radius:' + theme.radius + ';--lcm-theme-shadow:' + theme.shadow + ';--lcm-theme-font:' + theme.font + '}' +
       'body{font-family:var(--lcm-theme-font)!important}' +
-      'body header{background:' + theme.header + ';border-color:' + p.purple + '66}' +
+      'body header{position:relative;background:' + theme.header + ';border-color:' + p.purple + '66}' +
       'body .hero{background:' + theme.hero + ';overflow:hidden}' +
       'body .hero:after{content:"' + theme.motif + '";position:absolute;right:clamp(12px,5vw,64px);top:16px;font-size:clamp(3rem,9vw,6.5rem);opacity:.2;pointer-events:none}' +
       'body .band{background:linear-gradient(110deg,' + p.lpink + ',' + p.white + ' 62%,' + p.turq + ')}' +
@@ -70,6 +70,7 @@
     var lights = document.createElement('div');
     lights.className = 'lcm-christmas-lights';
     lights.setAttribute('aria-hidden','true');
+    lights.setAttribute('data-lcm-decoration','true');
     for (var i=0;i<18;i++) {
       var bulb = document.createElement('i');
       bulb.style.setProperty('--bulb-index',String(i));
@@ -87,6 +88,7 @@
     var layer = doc.createElement('div');
     layer.id = 'lcm-seasonal-decorations';
     layer.setAttribute('aria-hidden','true');
+    layer.setAttribute('data-lcm-decoration','true');
     var count = Math.max(4,Math.min(28,Math.round(8 * settings.intensity * settings.frequency)));
     for (var i=0;i<count;i++) {
       var particle = doc.createElement('span');
