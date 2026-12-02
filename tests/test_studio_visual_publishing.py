@@ -103,6 +103,11 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertNotIn("innerHTML", self.renderer)
         self.assertIn("catch {", self.renderer)
 
+    def test_public_renderer_sends_publishable_key_only_as_apikey(self):
+        request = self.renderer.split("const response = await fetch(", 1)[1].split("if (!response.ok)", 1)[0]
+        self.assertIn("apikey: SUPABASE_PUBLIC_KEY", request)
+        self.assertNotIn("Authorization:", request)
+
     def test_public_renderer_protects_business_flows_and_limits_css(self):
         self.assertIn("form,button,a,input,select,textarea,nav,footer,header", self.renderer)
         self.assertIn("const allowed = [\"color\", \"backgroundColor\", \"fontSize\", \"textAlign\"]", self.renderer)
