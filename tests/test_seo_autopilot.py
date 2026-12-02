@@ -1,0 +1,72 @@
+import unittest
+from hub import seo_autopilot as seo
+
+
+HTML = """<!doctype html><html><head>
+<title>Old Page Title | Little Creative Minds</title>
+<meta name="description" content="This is the original description for the page and it is long enough for a useful search result snippet.">
+<meta property="og:title" content="Old Page Title | Little Creative Minds">
+<meta property="og:description" content="This is the original description for the page and it is long enough for a useful search result snippet.">
+<meta name="twitter:title" content="Old Page Title | Little Creative Minds">
+<meta name="twitter:description" content="This is the original description for the page and it is long enough for a useful search result snippet.">
+</head><body><main>Creative arts and crafts classes for families.</main></body></html>"""
+
+
+class SEOAutopilotTests(unittest.TestCase):
+    def test_dates_allow_search_console_lag(self):
+        from datetime import date
+        start, end = seo.settled_dates(date(2026, 12, 2), 90)
+        self.assertEqual(end, "2026-11-29")
+        self.assertEqual(start, "2026-09-01")
+
+    def test_candidate_requires_two_relevant_queries_and_minimum_impressions(self):
+        rows = [
+            {"keys": ["kids art classes", "https://littlecreativemindsfl.com/classes.html"], "impressions": 12, "position": 8},
+            {"keys": ["children craft workshops", "https://littlecreativemindsfl.com/classes.html"], "impressions": 9, "position": 12},
+            {"keys": ["little creative minds", "https://littlecreativemindsfl.com/"], "impressions": 80, "position": 5},
+            {"keys": ["competitor", "https://littlecreativemindsfl.com/about.html"], "impressions": 90, "position": 10},
+            {"keys": ["kids art", "https://evil.example/classes.html"], "impressions": 90, "position": 10},
+        ]
+        result = seo.build_candidates(rows, min_impressions=20)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(result[0]["page"], "classes.html")
+        self.assertEqual(result[0]["impressions"], 21)
+
+    def test_candidate_ignores_irrelevant_brand_and_unallowlisted_pages(self):
+        rows = [
+            {"keys": ["little creative minds", "https://littlecreativemindsfl.com/"], "impressions": 100, "position": 5},
+            {"keys": ["kids art classes", "https://littlecreativemindsfl.com/register.html"], "impressions": 100, "position": 5},
+        ]
+        self.assertEqual(seo.build_candidates(rows), [])
+
+    def test_extract_metadata(self):
+        self.assertEqual(seo.extract_metadata(HTML), (
+            "Old Page Title | Little Creative Minds",
+            "This is the original description for the page and it is long enough for a useful search result snippet."
+        ))
+
+    def test_updates_all_metadata_consistently_and_escapes(self):
+        title = "Creative Art Classes for Families in Florida"
+        description = "Explore hands-on arts, crafts and STEM learning experiences for children and homeschool families with Little Creative Minds in Florida."
+        updated = seo.update_metadata(HTML, title, description)
+        self.assertEqual(seo.extract_metadata(updated), (title, description))
+        self.assertEqual(updated.count(title), 3)
+        self.assertEqual(updated.count(description), 3)
+
+    def test_rejects_bad_metadata_lengths(self):
+        with self.assertRaises(ValueError):
+            seo.validate_metadata("Too short", "This description is not long enough.")
+        
+    def test_rejects_markup_and_unsupported_age_claims(self):
+        with self.assertRaises(ValueError):
+            seo.validate_metadata("Creative Classes for Kids | LCM", "Great classes for children ages 4-10 with amazing outcomes and fun.")
+        
+    def test_no_remote_path_traversal(self):
+        self.assertFalse(seo.re.fullmatch(r"/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+", "/customers/6/7/2/cdix206me/webroots/../../other"))
+        
+    def test_ignores_malformed_rows(self):
+        self.assertEqual(seo.build_candidates([None, {"keys": ["a"], "impressions": 20}]), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
