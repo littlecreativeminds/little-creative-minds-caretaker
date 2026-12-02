@@ -40,17 +40,18 @@ Uploads stay in private storage. Uploading a photo does not add it to a public p
 
 Animated GIFs remain untouched in the library; Photo Studio does not turn them into still images automatically.
 
-### 3. Explore the seasonal theme library
-1. Open **Holiday themes**.
+### 4. Explore the seasonal theme library
+1. Open **Holiday & Seasonal Themes**.
 2. Choose one of the 14 seasonal or holiday designs.
-3. Preview the actual website pages, not just a generic sample.
-4. Switch between phone, tablet, and desktop preview widths.
-5. Adjust effect speed, intensity, size, frequency, placement, pause, or reset controls.
-6. Save a private theme draft.
+3. Preview actual website pages and switch between phone, tablet, and desktop widths.
+4. To make your own version, tap **Customize selected theme**. This creates a separate private copy of the selected preset; the original preset stays unchanged.
+5. Change the colors and decorative motif, then adjust effect speed, intensity, size, frequency, placement, pause, or reset controls.
+6. Give your custom copy a name and tap **Save this theme privately**. Each save creates another private version.
+7. The Studio's theme folder contains 14 separate JSON theme definitions, a manifest, and 14 matching SVG illustrations. You do not need to manage those files yourself.
+8. These are visual themes layered over the same everyday website. They are not 14 separate copies of every website page or business system.
 
-The theme preview is read-only. Choosing a theme does not change the live website. Live theme activation remains locked until the staging database migration and release checks are completed.
-
-### 4. Plan a page change
+The preview is read-only. Choosing or customizing a theme does not change the live website. Live theme activation remains locked until the staging database migration and release checks are completed. Restoring the everyday theme resets seasonal theme settings only; it does not restore the entire website or its hosting files.
+### 5. Plan a page change
 1. Open **Create a change**.
 2. Select the page you want to improve.
 3. Choose the type of change.
@@ -62,7 +63,7 @@ The theme preview is read-only. Choosing a theme does not change the live websit
 9. Use **Preview my idea** for a simple concept preview. Choose **Phone**, **Tablet**, or **Computer** under Preview size to check the layout at different widths.
 10. For supported pages, choose **Preview this idea on the website** to load the current public page layout with your proposed heading, introductory wording, and (on the homepage or gallery) selected photo. Forms, links, buttons, scripts, and live class data are disabled in this preview. Pricing, safety, and other owner-review pages are not previewable here.
 
-### 5. Ask the AI design assistant
+### 6. Ask the AI design assistant
 1. Describe your idea first.
 2. Tap **Ask the AI design assistant**.
 3. Read the summary, suggested wording, Google title and search-description ideas, visual direction, photo guidance, and accessibility tips.
@@ -72,7 +73,7 @@ The theme preview is read-only. Choosing a theme does not change the live websit
 
 The AI assistant can have a short, multi-turn design conversation and refine its proposal. It only suggests ideas and fills your private draft when you choose to add them. It cannot publish, edit the live site, or change business records. If it says the assistant is not connected, save your idea as a private draft and ask the owner to complete the secure Supabase configuration.
 
-### 6. Use Project Genius
+### 7. Use Project Genius
 1. Open **Project Genius** from the Studio dashboard.
 2. Give the project a name and choose a seasonal campaign, class promotion, landing-page concept, Art Kit promotion, or special event.
 3. Choose the actual website page to preview, then describe your goal and audience.
@@ -83,7 +84,7 @@ The AI assistant can have a short, multi-turn design conversation and refine its
 
 Project Genius creates a project concept and copy proposal. It does not create or publish a new public page by itself.
 
-### 7. Save a private draft
+### 8. Save a private draft
 Tap **Save my idea privately**. A saved draft is a request for a future website change. It does not alter the live website.
 
 The full page-by-page editing boundaries are recorded in `PRIVATE_STUDIO_PAGE_CATALOG.md`. It lists each website page and explains which content may eventually be editable and which areas must stay protected.
@@ -117,7 +118,7 @@ Live publishing and a complete website backup/full-site restore are deliberately
 
 ## Download a copy of your saved Studio ideas
 
-1. Open **Saved ideas & change history**.
+1. Open **My Saved Designs**.
 2. Tap **Download a backup of my saved ideas**.
 3. Keep the downloaded JSON file somewhere private and safe, such as the business's secure cloud folder.
 
@@ -157,4 +158,4 @@ The real-page preview currently applies supported headings and introductory word
 
 The owner should keep the shared account's recovery email/phone current and securely available to the sister through a trusted password manager or other private method. The built-in **Forgot password?** flow sends a recovery link to the existing shared inbox; changing the password affects both people. Do not store credentials in this repository.
 
-The owner should also keep a current backup of the website and a copy of the Studio handover guide. Before the Studio is used for publishing, the backup and rollback process must be tested and documented with the sister.
+The owner should also keep a current complete backup of the public website and One.com hosting files, plus a copy of the Studio handover guide. The Studio's JSON export is only a backup of Studio drafts, revisions, and preferences. A one-action full website restore is not ready. Before the Studio is used for publishing, the complete backup and rollback process must be implemented, tested, and practiced with the sister.
