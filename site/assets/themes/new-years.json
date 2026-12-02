@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "new-years",
+  "name": "New Year’s",
+  "emoji": "✨",
+  "description": "Midnight plum, champagne gold, silver and celebratory sparkle.",
+  "motif": "✨",
+  "p": {
+    "pink": "#C6A4E8",
+    "purple": "#6E5794",
+    "turq": "#9CCBD1",
+    "yellow": "#E9CA7A",
+    "coral": "#B68AD8",
+    "lpink": "#F0E9F8",
+    "white": "#FCFAFF",
+    "ink": "#332744"
+  },
+  "art": "new-years.svg",
+  "particles": [
+    "✦",
+    "✧",
+    "★"
+  ],
+  "motion": "confetti-twist",
+  "specialMotion": null,
+  "font": "\"Trebuchet MS\",Nunito,system-ui,sans-serif"
+}

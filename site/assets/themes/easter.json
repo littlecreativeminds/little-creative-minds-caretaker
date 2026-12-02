@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "easter",
+  "name": "Easter",
+  "emoji": "🐣",
+  "description": "Soft spring pastels with lilac, butter yellow, mint and peach.",
+  "motif": "🐣",
+  "p": {
+    "pink": "#F5B6CE",
+    "purple": "#B9A0DC",
+    "turq": "#A9DCCB",
+    "yellow": "#F7DF8B",
+    "coral": "#F3A78F",
+    "lpink": "#FBE8F0",
+    "white": "#FFFCF7",
+    "ink": "#51405F"
+  },
+  "art": "easter.svg",
+  "particles": [
+    "🦋",
+    "✿",
+    "◦"
+  ],
+  "motion": "egg-bob",
+  "specialMotion": "twinkle",
+  "font": "Nunito,\"Trebuchet MS\",system-ui,sans-serif"
+}

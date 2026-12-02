@@ -61,7 +61,11 @@ jobs:
           mkdir -p ".production-site"
           rsync -a --exclude='/studio/' site/ ".production-site/"
           test ! -e ".production-site/studio"
-          echo "Private Studio directory excluded from production deployment."
+          test -f "site/studio-redirect/index.html" || { echo "::error::Missing /studio/ compatibility redirect."; exit 1; }
+          mkdir -p ".production-site/studio"
+          cp "site/studio-redirect/index.html" ".production-site/studio/index.html"
+          grep -Fq "url=/studio-preview/" ".production-site/studio/index.html" || { echo "::error::Studio route does not point to the verified preview."; exit 1; }
+          echo "Private Studio application excluded; only the /studio/ compatibility redirect is included."
 
       - name: Upload production website over SFTP
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.dry_run == false }}

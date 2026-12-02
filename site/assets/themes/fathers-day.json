@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "fathers-day",
+  "name": "Father’s Day",
+  "emoji": "⭐",
+  "description": "Bright, confident navy, sky blue, teal and sunny gold.",
+  "motif": "⭐",
+  "p": {
+    "pink": "#8BB8E2",
+    "purple": "#657CA8",
+    "turq": "#72C8C3",
+    "yellow": "#F5D16B",
+    "coral": "#E99A70",
+    "lpink": "#E6F0FA",
+    "white": "#F9FCFF",
+    "ink": "#263A55"
+  },
+  "art": "fathers-day.svg",
+  "particles": [
+    "★",
+    "✦",
+    "✧"
+  ],
+  "motion": "star-pulse",
+  "specialMotion": "twinkle",
+  "font": "\"Trebuchet MS\",Nunito,system-ui,sans-serif"
+}
