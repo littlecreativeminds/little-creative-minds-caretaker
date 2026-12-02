@@ -73,6 +73,8 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("Object.prototype.hasOwnProperty.call(themes, id)", loader)
         self.assertIn("Fail closed to the protected everyday design", loader)
         self.assertIn("credentials: 'omit'", loader)
+        self.assertIn("apikey': key", loader)
+        self.assertNotIn("Authorization': 'Bearer ' + key", loader)
         self.assertNotIn("checkout", loader.lower())
 
     def test_every_public_page_loads_visual_theme_and_private_studio_does_not(self):
