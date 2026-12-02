@@ -101,7 +101,6 @@
         method: "POST",
         headers: {
           apikey: SUPABASE_PUBLIC_KEY,
-          Authorization: "Bearer " + SUPABASE_PUBLIC_KEY,
           "Content-Type": "application/json",
         },
         body: JSON.stringify({ p_page_path: pagePath }),
