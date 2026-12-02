@@ -1,5 +1,10 @@
 name: Studio preview upload (safe)
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/studio-preview.yml
   workflow_dispatch:
     inputs:
       dry_run:
@@ -38,7 +43,7 @@ jobs:
           test -f site/studio/visual-editor.html || { echo "::error::site/studio/visual-editor.html is missing."; exit 1; }
           echo "Verified: source is studio/holiday-theme-library and only site/studio/* is eligible for upload."
       - name: Validate One.com settings
-        if: ${{ inputs.dry_run == false }}
+        if: ${{ github.event_name == 'push' || inputs.dry_run == false }}
         env:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
@@ -53,7 +58,7 @@ jobs:
             exit 1
           fi
       - name: Dry run complete - no upload
-        if: ${{ inputs.dry_run }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
       - name: Upload Studio files to isolated preview folder only
         if: ${{ inputs.dry_run == false }}
