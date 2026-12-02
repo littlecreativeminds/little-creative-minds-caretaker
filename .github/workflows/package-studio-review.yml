@@ -29,11 +29,16 @@ jobs:
           mkdir -p dist
           zip -qr dist/little-creative-minds-website-review.zip site
           zip -qr dist/little-creative-minds-full-source-review.zip . \
-            -x '.git/*' './dist/*' './.github/*' './.pytest_cache/*' \
+            -x './.git/*' './dist/*' './.pytest_cache/*' \
                '*/__pycache__/*' '*.pyc' '.DS_Store'
           sha256sum dist/*.zip | tee dist/SHA256SUMS.txt
           unzip -t dist/little-creative-minds-website-review.zip
           unzip -t dist/little-creative-minds-full-source-review.zip
+          mkdir -p /tmp/lcm-source-archive-check
+          unzip -q dist/little-creative-minds-full-source-review.zip -d /tmp/lcm-source-archive-check
+          pip install requests==2.32.3
+          cd /tmp/lcm-source-archive-check
+          python -m unittest discover -s tests -v
       - name: Upload review archives
         uses: actions/upload-artifact@v4
         with:
