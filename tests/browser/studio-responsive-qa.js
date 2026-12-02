@@ -54,8 +54,8 @@ const assert = require("node:assert/strict");
         if (status) status.textContent = "Visual layout test only — no account session.";
       });
       await page.locator(".studio-welcome").waitFor();
-      assert.equal(await page.locator(".studio-launchers a").count(), 6);
-      for (const href of ["/studio-preview/visual-editor.html", "/studio-preview/themes.html", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history"]) {
+      assert.equal(await page.locator(".studio-launchers a").count(), 10);
+      for (const href of ["/studio-preview/visual-editor.html", "/studio-preview/themes.html", "/studio-preview/project-genius.html", "/studio-preview/release-center.html", "/studio-preview/release-center.html#backups", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history", "#studio-help"]) {
         assert.equal(await page.locator(`.studio-launchers a[href="${href}"]`).count(), 1, `Missing dashboard shortcut: ${href}`);
       }
       const overflow = await page.evaluate(() => ({
@@ -67,6 +67,26 @@ const assert = require("node:assert/strict");
         `Private Studio dashboard overflows at ${width}px: ${JSON.stringify(overflow)}`);
       if (width === 390) await page.screenshot({ path: "/tmp/studio-mobile-dashboard.png", fullPage: true });
       await page.close();
+    }
+
+    for (const route of ["/studio/project-genius.html", "/studio/release-center.html"]) {
+      for (const width of [320, 390, 768, 1440]) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        await page.route("**/*", routeRequest => {
+          const url = new URL(routeRequest.request().url());
+          if (url.hostname === "127.0.0.1" || url.hostname === "localhost") return routeRequest.continue();
+          return routeRequest.abort();
+        });
+        await page.goto("http://127.0.0.1:4173" + route, { waitUntil: "domcontentloaded" });
+        const overflow = await page.evaluate(() => ({
+          viewport: window.innerWidth,
+          document: document.documentElement.scrollWidth,
+          body: document.body.scrollWidth
+        }));
+        assert.ok(overflow.document <= width && overflow.body <= width,
+          route + " overflows at " + width + "px: " + JSON.stringify(overflow));
+        await page.close();
+      }
     }
 
     for (const width of [320, 390, 768, 1440]) {
@@ -87,7 +107,7 @@ const assert = require("node:assert/strict");
       await page.close();
     }
 
-    console.log("Browser QA passed: family dashboard shortcuts and responsive widths 320/375/390/768/1440px; 14 theme cards, safe preview sandbox, locked live controls; public homepage responsive widths 320/390/768/1440px.");
+    console.log("Browser QA passed: 10 Studio dashboard destinations, Project Genius and Release Center responsive layouts, 14 real-site theme thumbnails, safe preview sandbox, reduced-motion-aware effects, locked live controls; public homepage responsive widths 320/390/768/1440px.");
   } finally {
     await browser.close();
   }
