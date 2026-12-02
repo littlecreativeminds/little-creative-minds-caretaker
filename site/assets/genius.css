@@ -1,0 +1,35 @@
+/* Project Genius: uses the site's colour variables; all classes prefixed gn- */
+.gn-hero{max-width:44rem}.gn-form .row2{display:grid;gap:12px;grid-template-columns:1fr}
+@media(min-width:640px){.gn-form .row2{grid-template-columns:1fr 1fr}}
+.gn-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px;padding:0;border:0}.gn-chips legend{font-weight:700;padding:0;margin-bottom:6px}
+.gn-chips label{margin:0;position:relative}.gn-chips input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.gn-chips span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid rgba(58,43,72,.4);font-weight:700;cursor:pointer;background:#fff}
+.gn-chips input:checked+span{background:var(--yellow);border-color:var(--ink)}.gn-chips input:focus-visible+span{outline:4px solid var(--ink);outline-offset:2px}
+.gn-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.gn-msg{min-height:1.5em;font-weight:700;margin:0 0 10px}.gn-fine{font-size:.85rem;opacity:.85;margin:8px 0 0}
+.gn-load{font-weight:700;text-align:center}.gn-load::before{content:"";display:inline-block;width:14px;height:14px;margin-right:10px;border-radius:50%;background:var(--coral);animation:bob 1s ease-in-out infinite}
+.gn-card{border:3px solid var(--pink)}.gn-card h2{margin-bottom:6px}.gn-card h3{margin:22px 0 8px;font-size:1.25rem}.gn-tag{margin:0 0 12px}
+.gn-dots{display:inline-flex;gap:3px;vertical-align:middle}.gn-dots i{width:9px;height:9px;border-radius:50%;border:2px solid var(--ink);display:block}.gn-dots i.on{background:var(--ink)}
+.gn-ul{margin:0 0 6px;padding-left:22px}.gn-ul li{margin-bottom:6px}
+.gn-steps{list-style:none;counter-reset:s;margin:0;padding:0}.gn-steps li{counter-increment:s;position:relative;padding:0 0 14px 52px;min-height:40px}
+.gn-steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--yellow);display:grid;place-items:center;font-weight:800}
+.gn-steps b,.gn-steps span{display:block}
+.gn-shopping-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.gn-shop{display:grid;grid-template-columns:minmax(0,1fr);gap:0 10px;margin:0;padding:12px;border:1px solid rgba(58,43,72,.14);border-radius:14px;background:rgba(245,149,172,.08)}
+.gn-shop-main{display:flex;align-items:flex-start;gap:10px;margin:0;min-width:0;cursor:pointer}
+.gn-shop-main input{flex:0 0 20px;width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.gn-shop-name{display:block;min-width:0;font-weight:750;line-height:1.35}
+.gn-shop-note{display:block;margin-top:3px;font-size:.88rem;font-weight:400;line-height:1.4;opacity:.78}
+.gn-links{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0 30px;padding:0;font-size:.86rem}
+.gn-lk{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:5px 10px;border:1px solid rgba(58,43,72,.2);border-radius:999px;font-weight:700;text-decoration:none;background:#fff}
+.gn-lk:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.gn-shop-main input:checked+span{text-decoration:line-through;opacity:.65}
+@media(min-width:640px){.gn-shopping-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.gn-shop{break-inside:avoid;background:#fff}.gn-links{display:none!important}}
+.gn-safe,.gn-note{background:rgba(128,198,186,.25);border-radius:16px;padding:12px 16px;margin:16px 0 0}.gn-note{margin:12px 0}.gn-safe ul{margin:6px 0 0}
+.gn-alert{background:rgba(255,152,112,.3);border:2px solid var(--coral);border-radius:16px;padding:12px 16px;margin:12px 0}
+.gn-actions{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center}
+.gn-sl{list-style:none;margin:0;padding:0}.gn-item .row{margin-bottom:6px}.gn-item .pills{margin-bottom:8px}
+.gn-rate{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:700;margin:0 10px 10px 0}.gn-rate[hidden]{display:none}.gn-rate .btn{margin:0;min-height:40px;padding:0 16px}
+.gn-fav{font-weight:700}
+@media print{.gn-form,#gns-wrap,.gn-hero{display:none!important}.gn-card{border:0;padding:0}}
