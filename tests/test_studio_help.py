@@ -35,6 +35,7 @@ class StudioHelpTests(unittest.TestCase):
 
     def test_help_page_is_explicit_about_release_and_backup_limits(self):
         self.assertIn("Live publishing and full website restore are currently disabled.", self.page)
+        self.assertIn("not 14 full cloned websites", self.page)
         self.assertIn("not a complete backup", self.page.lower())
         self.assertIn("full-site restore are not ready yet", self.page.lower())
 
