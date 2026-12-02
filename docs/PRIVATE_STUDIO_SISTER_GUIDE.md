@@ -30,6 +30,16 @@ Because the owner and sister share one sign-in, the Studio can record that the s
 
 Uploads stay in private storage. Uploading a photo does not add it to a public page. To remove a file from the private library, tap **Remove from library** on its card and confirm. The Studio first checks whether a saved idea or backup still uses the photo. If it does, it will keep the photo and ask you to update that idea first. Once it is no longer referenced, removal permanently deletes the private upload from Studio storage; it does not change the live website. Only upload photos you have permission to use and for which required family consent is in place. Do not upload forms, addresses, private family records, or other sensitive information.
 
+### 3. Edit a photo in Photo Studio
+1. Upload the original photo in the main Studio **Photo library**. iPhone HEIC/HEIF photos are converted to JPG during upload.
+2. Open **Photo Studio** and choose the private JPG, PNG, or WEBP photo.
+3. Choose the crop shape, adjust zoom, brightness, contrast, and color, or rotate left/right.
+4. Add a clear accessible description (alt text) and an optional caption.
+5. Tap **Save optimized private copies**. The Studio creates large, medium, and thumbnail JPEG versions in private storage.
+6. The original file is never overwritten. Each save creates a new private version, and nothing is published.
+
+Animated GIFs remain untouched in the library; Photo Studio does not turn them into still images automatically.
+
 ### 3. Explore the seasonal theme library
 1. Open **Holiday themes**.
 2. Choose one of the 14 seasonal or holiday designs.
@@ -135,6 +145,7 @@ This guide describes the current foundation and planned workflow. The following 
 - Testing real sign-in, uploads, and AI suggestions with the existing shared account
 - Direct editing of approved content fields on the actual website page templates
 - A complete exact preview including live dynamic class information (the current safe preview intentionally disables dynamic data and interactive features)
+- Browser testing of Photo Studio's private-image CORS/canvas editing and all three optimized output sizes
 - Owner approval, safe publishing, version backups, and tested rollback
 - A practice session with the sister
 
