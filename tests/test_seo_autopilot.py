@@ -13,6 +13,15 @@ HTML = """<!doctype html><html><head>
 
 
 class SEOAutopilotTests(unittest.TestCase):
+    def test_live_publishing_is_disabled_by_default(self):
+        self.assertFalse(seo.live_publish_enabled({}))
+        self.assertFalse(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": "false"}))
+        self.assertFalse(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": "yes"}))
+
+    def test_live_publishing_requires_explicit_true(self):
+        self.assertTrue(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": "true"}))
+        self.assertTrue(seo.live_publish_enabled({"SEO_AUTOPILOT_LIVE_PUBLISH": " TRUE "}))
+
     def test_dates_allow_search_console_lag(self):
         from datetime import date
         start, end = seo.settled_dates(date(2026, 12, 2), 90)
