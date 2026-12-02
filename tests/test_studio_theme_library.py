@@ -57,7 +57,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
             self.assertIn(route, self.page)
 
     def test_shared_renderer_is_used_for_private_preview_without_running_live_fetch(self):
-        self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
+        self.assertIn('src="/studio-preview/seasonal-theme.js" data-preview-only="true"', self.page)
         self.assertIn('href="/studio-preview/"', self.page)
         self.assertIn("window.LCMSeasonalTheme?.applyToDocument", self.page)
         self.assertIn("window.LCMSeasonalTheme?.clearFromDocument", self.page)
@@ -107,7 +107,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertGreaterEqual(len(public_pages), 15)
         for page in public_pages:
             self.assertIn("/assets/seasonal-theme.js", page.read_text(encoding="utf-8"), page.name)
-        self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
+        self.assertIn('src="/studio-preview/seasonal-theme.js" data-preview-only="true"', self.page)
 
     def test_activation_uses_settings_rpc_and_explicit_confirmation(self):
         self.assertIn("get_public_site_theme_settings", self.page)
@@ -130,7 +130,10 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("-oStrictHostKeyChecking=yes", workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", workflow)
         self.assertNotRegex(workflow, r"(?im)^\s*(?:rm|remove|delete)\b")
-        self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
+        self.assertIn("put seasonal-theme.js", workflow)
+        self.assertIn("site/assets/themes", workflow)
+        self.assertIn("REMOTE_PREVIEW_DIR/assets/themes", workflow)
+        self.assertNotIn("REMOTE_PREVIEW_DIR/assets/seasonal-theme.js", workflow)
 
     def test_custom_theme_builder_saves_private_palettes_but_cannot_bypass_activation_allowlist(self):
         self.assertIn('id="custom-name"', self.page)
