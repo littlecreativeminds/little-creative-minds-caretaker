@@ -53,7 +53,7 @@ The public `project-genius.html` and `supabase/functions/project-genius` are the
 ## Important reconciliation issues found
 
 1. The latest ZIP references `assets/account.js` from `account.html`, but that file is absent from all inspected ZIP versions. The supplied `STUDIO_INTEGRATION.md` also calls this out. Parent-account functionality must be inspected and restored only after its intended behavior is confirmed.
-2. The latest ZIP references `assets/photos/YOUR-KIT.webp`, but that placeholder asset is absent. It must not be silently replaced with an unrelated image.
+2. The latest ZIP mentions `assets/photos/YOUR-KIT.webp` only inside an HTML comment as an owner example for adding future kit photos; it is not an active image request. Do not create or substitute a kit photo without approved source imagery.
 3. The latest ZIP's public pages reference `/assets/seasonal-theme.js` and `/assets/visual-content.js`, but those two files are not included in the ZIP. The current GitHub Studio/theme branch contains the corresponding renderer files; the public-site package must include the reviewed versions together with the pages that load them.
 4. The ZIP's `STUDIO_INTEGRATION.md` contains older footer-login wording and generic deployment guidance. The master directive supersedes it: public footer text must be **Portal Login**, and its destination must be `/studio-preview/`.
 5. The GitHub preview workflow uploads `site/studio/*` into the remote `/studio-preview` directory. The Studio pages originally contained absolute `/studio/` links, which would send users to the wrong path after preview deployment. The takeover branch corrects those links to `/studio-preview/`.
