@@ -349,7 +349,10 @@ class PrivateStudioFoundationTests(unittest.TestCase):
     def test_private_studio_deploy_is_manual_main_only_dry_run_by_default_and_scoped(self):
         workflow = self.studio_deploy_workflow
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("default: true", workflow)
+        self.assertIn("default: dry_run", workflow)
+        self.assertIn("- dry_run", workflow)
+        self.assertIn("- connection_check", workflow)
+        self.assertIn("- deploy", workflow)
         self.assertIn('refs/heads/main', workflow)
         self.assertIn("site/studio/index.html", workflow)
         self.assertIn("REMOTE_STUDIO_DIR=", workflow)
