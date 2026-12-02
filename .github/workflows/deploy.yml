@@ -1,10 +1,5 @@
 name: Deploy to One.com (SFTP)
 on:
-  push:
-    branches: [main]
-    paths:
-    - "site/**"
-    - "!site/studio/**"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,6 +11,7 @@ permissions:
 concurrency: deploy
 jobs:
   deploy:
+    if: ${{ false }} # Production deployment paused while Claude's One.com website build is the source of truth.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
