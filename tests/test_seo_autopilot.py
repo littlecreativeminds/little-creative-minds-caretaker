@@ -75,7 +75,7 @@ class SEOAutopilotTests(unittest.TestCase):
 
         def fake_sftp(commands, known_hosts, password):
             if "ls -1" in commands:
-                return "index.html\nnew-public-page.html\nprivacy.html\nregister.html\nterms.html\n"
+                return "index.html\nnew-public-page.html\nprivacy.html\nregister.html\nterms.html\n404.html\nmake-at-home.html\nsafety.html\nwhat-to-expect.html\n"
             for line in commands.splitlines():
                 if line.startswith("get "):
                     _, page, destination = line.split(" ", 2)
