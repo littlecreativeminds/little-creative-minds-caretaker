@@ -84,7 +84,8 @@ class StudioVisualPublishingTests(unittest.TestCase):
         self.assertIn("public.is_studio_admin()", self.theme_migration)
 
     def test_seasonal_theme_loader_only_applies_allowlisted_visual_palettes(self):
-        self.assertIn("Object.prototype.hasOwnProperty.call(themes, id)", self.theme_loader)
+        self.assertIn("Object.prototype.hasOwnProperty.call(themes,result.theme_id)", self.theme_loader)
+        self.assertIn("Object.prototype.hasOwnProperty.call(themes,theme.id)", self.theme_loader)
         self.assertIn("credentials: 'omit'", self.theme_loader)
         self.assertIn("Fail closed to the protected everyday design", self.theme_loader)
         self.assertNotIn("innerHTML", self.theme_loader)
