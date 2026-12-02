@@ -1,0 +1,40 @@
+name: Production ZAP Baseline (Passive)
+
+on:
+  schedule:
+    # Tuesday and Friday at 13:37 UTC. This is a passive baseline scan,
+    # not an active attack or exploitation test.
+    - cron: "37 13 * * 2,5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production-zap-baseline
+  cancel-in-progress: true
+
+jobs:
+  zap-baseline:
+    name: Read-only production baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Check out monitoring configuration
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Run ZAP baseline against the public website
+        uses: zaproxy/action-baseline@v0.15.0
+        with:
+          target: "https://littlecreativemindsfl.com/"
+          docker_name: "ghcr.io/zaproxy/zaproxy:stable"
+          allow_issue_writing: false
+          fail_action: false
+          artifact_name: "little-creative-minds-zap-baseline"
+          cmd_options: "-m 1"
+
+      # ZAP Baseline uses its spider and passive rules. It does not perform
+      # active attack scans, submit forms, authenticate, or exploit findings.
+      # Review every alert before changing production configuration.
