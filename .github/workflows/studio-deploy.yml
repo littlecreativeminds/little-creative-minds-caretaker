@@ -25,6 +25,7 @@ env:
   SFTP_EXPECTED_FINGERPRINT: SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8
 jobs:
   deploy-studio:
+    if: ${{ false }} # Paused while Claude's uploaded website and Studio build are reconciled.
     name: Validate, test connection, or deploy private Studio
     runs-on: ubuntu-latest
     steps:
