@@ -9,3 +9,6 @@ verify_jwt = true
 
 [functions.project-genius]
 verify_jwt = false
+
+[functions.studio-publish-visual-draft]
+verify_jwt = true

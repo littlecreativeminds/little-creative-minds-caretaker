@@ -113,6 +113,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("refs/heads/main", self.preview_workflow)
         self.assertIn("StrictHostKeyChecking=yes", self.preview_workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", self.preview_workflow)
+        self.assertIn("SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8", self.preview_workflow)
         self.assertIn("studio-preview", self.preview_workflow)
         self.assertIn("put *", self.preview_workflow)
         self.assertNotIn("delete_remote_files: true", self.preview_workflow)

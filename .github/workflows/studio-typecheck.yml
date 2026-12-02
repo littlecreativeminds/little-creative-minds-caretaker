@@ -6,6 +6,10 @@ on:
     paths:
       - "supabase/functions/studio-design-assistant/**"
       - "supabase/functions/studio-delete-asset/**"
+      - "supabase/functions/studio-publish-visual-draft/**"
+      - "site/assets/seasonal-theme.js"
+      - "supabase/migrations/*_public_seasonal_theme_activation.sql"
+      - "supabase/migrations/*_studio_visual_editor_publishing.sql"
       - "supabase/config.toml"
       - "site/studio/index.html"
       - ".github/workflows/studio-typecheck.yml"
@@ -45,6 +49,7 @@ jobs:
         run: |
           deno check supabase/functions/studio-design-assistant/index.ts
           deno check supabase/functions/studio-delete-asset/index.ts
+          deno check supabase/functions/studio-publish-visual-draft/index.ts
       - name: Syntax-check the Studio browser script
         run: |
           python - <<'PY'
@@ -57,6 +62,7 @@ jobs:
           Path("/tmp/studio-inline.js").write_text(scripts[-1], encoding="utf-8")
           PY
           node --check /tmp/studio-inline.js
+          node --check site/assets/seasonal-theme.js
 
       - name: Syntax-check deployment shell scripts
         run: |

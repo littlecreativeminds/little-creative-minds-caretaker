@@ -1,0 +1,56 @@
+name: Studio database migration integration
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - "tests/sql/**"
+      - ".github/workflows/studio-database-integration.yml"
+  push:
+    branches: ["studio/holiday-theme-library"]
+    paths:
+      - "supabase/migrations/**"
+      - "tests/sql/**"
+      - ".github/workflows/studio-database-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: studio_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d studio_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: studio_test
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install PostgreSQL client
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - name: Apply minimal Supabase-compatible fixture
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/supabase-fixture.sql
+      - name: Apply Studio migrations in order
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261130010000_studio_foundation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201010000_studio_individual_accounts_and_assets.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201220000_public_seasonal_theme_activation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261201230000_studio_visual_editor_publishing.sql
+      - name: Verify permissions, activation, publish, public read and rollback
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/studio-migration-smoke.sql

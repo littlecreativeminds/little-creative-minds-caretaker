@@ -53,6 +53,43 @@
     @media(max-width:520px){.studio-nav a{flex:1;text-align:center}.studio-tile{padding:15px}}
     button:disabled{opacity:.55;cursor:not-allowed}
     @media(max-width:520px){.studio-wrap{width:min(100% - 20px,900px);padding-top:16px}.studio-brand img{width:46px;height:46px}}
+
+    /* Family-friendly Studio dashboard refresh */
+    #studio-panel{position:relative;overflow:hidden;background:linear-gradient(155deg,#fff 0%,#fffafd 54%,#f0faf7 100%);border:1px solid rgba(179,145,199,.42);box-shadow:0 18px 48px rgba(58,43,72,.10)}
+    #studio-panel>.topline{padding:clamp(20px,4vw,32px);margin:calc(clamp(20px,5vw,36px)*-1) calc(clamp(20px,5vw,36px)*-1) 18px;background:linear-gradient(115deg,rgba(249,157,179,.38),rgba(179,145,199,.18) 52%,rgba(128,198,186,.30));border-bottom:1px solid rgba(179,145,199,.25)}
+    #studio-panel>.topline h1{font-size:clamp(2rem,6vw,2.8rem);letter-spacing:-.035em;margin:.12em 0}
+    .studio-welcome{position:relative;isolation:isolate;overflow:hidden;border-radius:22px;padding:clamp(20px,4vw,30px);margin:18px 0 20px;background:linear-gradient(125deg,#fff0f4 0%,#f7effb 53%,#eaf7f3 100%);border:1px solid rgba(179,145,199,.28)}
+    .studio-welcome:after{content:"✦  ✿  ✧";position:absolute;right:16px;top:8px;color:rgba(139,104,163,.25);font-size:clamp(2rem,7vw,4.5rem);letter-spacing:.12em;z-index:-1;transform:rotate(-9deg)}
+    .studio-welcome .eyebrow{font-size:.76rem;letter-spacing:.12em;font-weight:900;color:#745782;text-transform:uppercase;margin:0 0 8px}
+    .studio-welcome h2{font-size:clamp(1.45rem,4vw,2rem);line-height:1.15;margin:0 0 8px;max-width:22ch}
+    .studio-welcome p{margin:0;color:#5f5369;max-width:62ch}
+    .studio-launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+    .studio-launch{display:flex;min-height:132px;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px;padding:16px;border:1px solid rgba(179,145,199,.35);border-radius:18px;background:#fff;color:#3a2b48;text-decoration:none;box-shadow:0 5px 16px rgba(58,43,72,.045);transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+    .studio-launch:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(58,43,72,.09);border-color:#b391c7}
+    .studio-launch:focus-visible{outline:4px solid #3a2b48;outline-offset:3px}
+    .studio-launch .launch-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#fff0f4;font-size:1.35rem}
+    .studio-launch:nth-child(2) .launch-icon{background:#f5effa}
+    .studio-launch:nth-child(3) .launch-icon{background:#eaf7f3}
+    .studio-launch:nth-child(4) .launch-icon{background:#fff6dc}
+    .studio-launch:nth-child(5) .launch-icon{background:#fff0e9}
+    .studio-launch:nth-child(6) .launch-icon{background:#f2f0fa}
+    .studio-launch strong{display:block;font-size:1rem;line-height:1.25}
+    .studio-launch small{display:block;color:#716579;line-height:1.35;margin-top:4px}
+    .studio-section-heading{font-size:1.25rem;margin:24px 0 8px}
+    #studio-panel .studio-nav{padding:4px 0 12px;border-bottom:1px solid #eee5f1}
+    #studio-panel .studio-nav a{font-size:.88rem;background:#fff;border-color:#e4d8eb}
+    #studio-panel .studio-grid{gap:16px}
+    #studio-panel .studio-tile{border:1px solid rgba(179,145,199,.32);border-radius:20px;padding:clamp(16px,3vw,22px);box-shadow:0 5px 18px rgba(58,43,72,.045);background:rgba(255,255,255,.94)}
+    #studio-panel .studio-tile h2{font-size:1.22rem;line-height:1.25}
+    #studio-panel .studio-tile .btn{min-height:46px}
+    #studio-panel .studio-help{margin:16px 0;padding:13px 16px;border:1px solid #e6dbea;border-radius:14px;background:#fff}
+    #studio-panel .studio-help summary{font-weight:800;cursor:pointer}
+    #studio-panel .status{border:1px solid #e6dbea}
+    #studio-panel .status.success{border-color:#80c6ba}
+    @media(max-width:700px){.studio-launchers{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.studio-launch{min-height:120px;padding:14px}}
+    @media(max-width:380px){.studio-launch{min-height:112px;padding:12px}.studio-launch strong{font-size:.94rem}.studio-launch small{font-size:.78rem}}
+    @media(prefers-reduced-motion:reduce){.studio-launch{transition:none}.studio-launch:hover{transform:none}}
+
   </style>
 </head>
 <body>
@@ -98,9 +135,23 @@
         <div><p class="muted">PRIVATE WORKSPACE</p><h1 id="studio-title">Your Studio</h1><p id="signed-in-as" class="muted"></p></div>
         <button id="logout-button" class="btn s small-btn" type="button">Sign out</button>
       </div>
+      <section class="studio-welcome" aria-label="Studio welcome">
+        <p class="eyebrow">Your creative headquarters</p>
+        <h2>A little space to make big, beautiful ideas.</h2>
+        <p>Refresh your website, organize favorite photos, explore seasonal looks, and preview every idea before anything goes live. Your public website stays safe while you create.</p>
+      </section>
+      <h2 class="studio-section-heading">Where would you like to begin?</h2>
+      <nav class="studio-launchers" aria-label="Quick start">
+        <a class="studio-launch" href="/studio/visual-editor.html"><span class="launch-icon" aria-hidden="true">🎨</span><span><strong>Visual Website Editor</strong><small>Change photos, words, and page sections</small></span></a>
+        <a class="studio-launch" href="/studio/themes.html"><span class="launch-icon" aria-hidden="true">🌷</span><span><strong>Holiday & Seasonal Themes</strong><small>Explore and customize all 14 looks</small></span></a>
+        <a class="studio-launch" href="#photo-library"><span class="launch-icon" aria-hidden="true">📸</span><span><strong>Photo Library</strong><small>Keep your favorite pictures together</small></span></a>
+        <a class="studio-launch" href="#creative-planner"><span class="launch-icon" aria-hidden="true">✨</span><span><strong>AI Design Assistant</strong><small>Get help shaping your next idea</small></span></a>
+        <a class="studio-launch" href="#actual-page-preview"><span class="launch-icon" aria-hidden="true">👀</span><span><strong>Website Preview</strong><small>See your draft on the real page design</small></span></a>
+        <a class="studio-launch" href="#change-history"><span class="launch-icon" aria-hidden="true">💾</span><span><strong>Saved Ideas & Backups</strong><small>Return to work and keep versions safe</small></span></a>
+      </nav>
       <div id="studio-status" class="status" role="status" aria-live="polite">Loading your private workspace…</div>
-      <nav class="studio-nav" aria-label="Studio sections"><a href="#creative-planner">Create a change</a><a href="#photo-library">Photo library</a><a href="#seasonal-design">Creative looks</a><a href="#change-history">Saved ideas</a></nav>
-      <details class="studio-help"><summary>Need help? Simple step-by-step guide</summary><ol><li>Choose <strong>Photo library</strong>, pick a collection, and upload up to 8 pictures or PDFs at once. Use the filter and search box to find them later. Uploading keeps files private.</li><li>Choose <strong>Creative looks</strong> to pick a season, colors, and the feeling you want.</li><li>Under <strong>Create a change</strong>, choose the website page and what you want to do. Describe the idea in your own words.</li><li>Choose <strong>Preview my idea</strong> for a flexible concept. For supported pages, choose <strong>Preview this idea on the website</strong> to see your draft heading, introduction, and supported photo in the real page design. Links, forms, scripts, and live class data are disabled in this private preview.</li><li>Choose <strong>Ask the AI design assistant</strong> for wording and design suggestions when the secure AI service has been connected.</li><li>Choose <strong>Save my idea privately</strong> to keep the request. You can reopen a saved draft under <strong>Saved ideas</strong> and continue editing it. Nothing is published from this workspace yet.</li></ol><p class="hint">If you cannot sign in, use <strong>Forgot password?</strong> on the sign-in screen. The reset link goes to the existing shared inbox and the new password applies to both people.</p><p class="hint"><strong>Important:</strong> Do not change registration, schedules, payments, Art Kit checkout, parent forms or signatures, or legal/policy details. Those areas need owner review and special testing.</p></details>
+      <nav class="studio-nav" aria-label="Studio sections"><a href="#creative-planner">Create a change</a><a href="#photo-library">Photo library</a><a href="#seasonal-design">Creative looks</a><a href="/studio/visual-editor.html">Visual editor</a><a href="/studio/themes.html">Holiday themes</a><a href="#change-history">Saved ideas</a></nav>
+      <details class="studio-help"><summary>Need help? Simple step-by-step guide</summary><ol><li>Choose <strong>Photo library</strong>, pick a collection, and upload up to 8 pictures or PDFs at once. Use the filter and search box to find them later. Uploading keeps files private.</li><li>Choose <strong>Visual editor</strong> to tap a photo, heading, paragraph, or safe section in the page preview, make changes, and save a private draft. Publishing stays locked until the secure release process is ready.</li><li>Choose <strong>Creative looks</strong> to pick a season, colors, and the feeling you want.</li><li>Under <strong>Create a change</strong>, choose the website page and what you want to do. Describe the idea in your own words.</li><li>Choose <strong>Preview my idea</strong> for a flexible concept. For supported pages, choose <strong>Preview this idea on the website</strong> to see your draft heading, introduction, and supported photo in the real page design. Links, forms, scripts, and live class data are disabled in this private preview.</li><li>Choose <strong>Ask the AI design assistant</strong> for wording and design suggestions when the secure AI service has been connected.</li><li>Choose <strong>Save my idea privately</strong> to keep the request. You can reopen a saved draft under <strong>Saved ideas</strong> and continue editing it. Nothing is published from this workspace yet.</li></ol><p class="hint">If you cannot sign in, use <strong>Forgot password?</strong> on the sign-in screen. The reset link goes to the existing shared inbox and the new password applies to both people.</p><p class="hint"><strong>Important:</strong> Do not change registration, schedules, payments, Art Kit checkout, parent forms or signatures, or legal/policy details. Those areas need owner review and special testing.</p></details>
       <div class="studio-grid">
         <article class="studio-tile" id="seasonal-design">
           <h2>Creative looks & seasonal ideas</h2><p class="muted">Choose a design direction. Saving it will not change the live website.</p>

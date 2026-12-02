@@ -1,0 +1,52 @@
+name: Studio browser and responsive QA
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "tests/browser/**"
+      - ".github/workflows/studio-browser-qa.yml"
+  push:
+    branches: ["studio/holiday-theme-library"]
+    paths:
+      - "site/**"
+      - "tests/browser/**"
+      - ".github/workflows/studio-browser-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps chromium
+      - name: Start local website preview
+        run: |
+          python3 -m http.server 4173 --directory site >/tmp/studio-http.log 2>&1 &
+          echo $! >/tmp/studio-http.pid
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/studio-http.log
+          exit 1
+      - name: Check Studio preview and responsive layouts
+        run: node tests/browser/studio-responsive-qa.js
+      - name: Upload mobile preview screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: studio-mobile-preview
+          path: |
+            /tmp/studio-mobile-dashboard.png
+            /tmp/studio-mobile-themes.png
+          if-no-files-found: ignore
