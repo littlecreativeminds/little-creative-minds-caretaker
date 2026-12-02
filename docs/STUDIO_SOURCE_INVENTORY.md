@@ -89,6 +89,7 @@ These changes are committed on `studio/assistant-takeover-2026-12-02` and are al
 
 - Added `site/studio/project-genius.html`: a separate authenticated project workspace that uses the secure `studio-design-assistant` function, saves append-only private project versions, and previews proposed wording on actual website pages in a scriptless sandbox.
 - Added `site/studio/release-center.html`: authenticated release readiness, saved version history, and scoped theme/page-overlay restore controls. It explicitly keeps publishing and full-site backup disabled.
+- Added `site/studio/photo-studio.html`: authenticated private-image editing with crop/rotate/filters, alt text/captions, and large/medium/thumbnail JPEG derivatives; original uploads remain unchanged.
 - Added 14 original SVG illustrations under `site/assets/themes/`, one per seasonal theme.
 - Expanded the seasonal renderer with individual visual treatments, safe decorative layering, configurable effects, reduced-motion support, and the shared renderer used by the Studio preview.
 - Expanded the theme gallery with lazy-loaded real-homepage thumbnails, selection of actual public pages, and responsive phone/tablet/desktop preview widths.
