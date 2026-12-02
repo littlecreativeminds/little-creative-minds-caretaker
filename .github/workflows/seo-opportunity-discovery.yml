@@ -37,7 +37,7 @@ jobs:
           GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
           GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'https://littlecreativemindsfl.com/' }}
         run: |
-          python -m unittest tests.test_seo_opportunity_discovery -v
+          python -m unittest discover -s tests -p 'test_seo_opportunity_discovery.py' -v
           python -m hub.seo_opportunity_discovery
 
       - name: Save opportunity report
