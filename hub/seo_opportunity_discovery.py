@@ -99,6 +99,8 @@ def build_opportunities(rows):
     """Rank observed query/page pairs; omit rows too sparse to be actionable."""
     opportunities = []
     for row in rows:
+        if not isinstance(row, dict):
+            continue
         keys = row.get("keys") or []
         if len(keys) < 2:
             continue
