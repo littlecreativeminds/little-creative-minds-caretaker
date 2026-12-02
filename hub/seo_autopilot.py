@@ -136,74 +136,39 @@ def parse_sitemap_pages(xml_text):
     return pages
 
 
-class InternalPageLinks(HTMLParser):
-    def __init__(self):
-        super().__init__()
-        self.links = []
-
-    def handle_starttag(self, tag, attrs):
-        if tag.lower() == "a":
-            href = dict(attrs).get("href")
-            if href:
-                self.links.append(href)
+def parse_remote_html_listing(output):
+    """Accept only simple root-level HTML filenames from the SFTP directory listing."""
+    return {
+        line.strip() for line in output.splitlines()
+        if re.fullmatch(r"[A-Za-z0-9._-]+\.html", line.strip(), re.I)
+        and line.strip().lower() not in PROTECTED_PAGES
+    }
 
 
-def discover_sitemap_pages(http=requests):
-    """Union sitemap pages with linked same-site HTML pages; omit noindex and legal pages."""
-    response = http.get(SITE_BASE + "/sitemap.xml", timeout=TIMEOUT)
-    response.raise_for_status()
-    content = response.text
-    if len(content.encode("utf-8")) > 2_000_000:
-        raise ValueError("The live sitemap exceeds the safe 2 MB limit.")
-    sitemap_pages = parse_sitemap_pages(content)
-    queue = [SITE_BASE + "/"] + [
-        SITE_BASE + ("/" if page == "index.html" else "/" + page)
-        for page in sorted(sitemap_pages)
-    ]
-    discovered = set()
-    visited = set()
-    while queue and len(visited) < 60:
-        url = queue.pop(0)
-        parsed = urlparse(url)
-        if (parsed.scheme != "https" or parsed.hostname != SITE_HOST or
-                parsed.query or parsed.fragment):
-            continue
-        if parsed.path in ("", "/"):
-            page = "index.html"
-        elif parsed.path.startswith("/") and parsed.path.count("/") == 1 and parsed.path.lower().endswith(".html"):
-            page = parsed.path.lstrip("/")
-        else:
-            continue
-        if page.lower() in PROTECTED_PAGES or page in visited:
-            continue
-        visited.add(page)
-        try:
-            page_response = http.get(url, timeout=TIMEOUT)
-            page_response.raise_for_status()
-            final_url = getattr(page_response, "url", url) or url
-            final = urlparse(final_url)
-            if final.scheme != "https" or final.hostname != SITE_HOST:
+def discover_remote_pages(remote_dir, password, known_hosts):
+    """Inventory live root-level HTML files over verified SFTP and exclude noindex pages."""
+    remote_dir = validate_remote_dir(remote_dir)
+    listing = _sftp("cd " + remote_dir + "\nls -1\n", known_hosts, password)
+    pages = parse_remote_html_listing(listing)
+    if not pages:
+        raise ValueError("No root-level HTML pages were found in the live One.com webroot.")
+    with tempfile.TemporaryDirectory() as temp:
+        local = Path(temp)
+        commands = "cd " + remote_dir + "\n"
+        for page in sorted(pages):
+            commands += "get " + page + " " + str(local / page) + "\n"
+        _sftp(commands, known_hosts, password)
+        public_pages = set()
+        for page in pages:
+            document_path = local / page
+            if not document_path.is_file():
                 continue
-            document = page_response.text
-        except requests.RequestException:
-            continue
-        if not has_noindex(document):
-            discovered.add(page)
-        links = InternalPageLinks()
-        links.feed(document)
-        for href in links.links:
-            target = urljoin(final_url, href)
-            target_parsed = urlparse(target)
-            if (target_parsed.scheme == "https" and target_parsed.hostname == SITE_HOST
-                    and not target_parsed.query and not target_parsed.fragment):
-                path = target_parsed.path or "/"
-                if path in ("", "/") or (path.startswith("/") and path.count("/") == 1
-                                          and path.lower().endswith(".html")):
-                    if target not in visited:
-                        queue.append(target)
-    if not discovered:
-        raise ValueError("No public, indexable same-site HTML pages were discovered; refusing to run.")
-    return discovered
+            document = document_path.read_text(encoding="utf-8", errors="replace")
+            if not has_noindex(document):
+                public_pages.add(page)
+    if not public_pages:
+        raise ValueError("No public, indexable root-level HTML pages were found; refusing to run.")
+    return public_pages
 
 
 def _page_from_url(url, allowed_pages=None):
@@ -381,12 +346,13 @@ def _sftp(batch_commands, known_hosts, password):
         try:
             env = os.environ.copy()
             env["SSHPASS"] = password
-            subprocess.run([
+            result = subprocess.run([
                 "sshpass", "-e", "sftp", "-oBatchMode=no",
                 "-oStrictHostKeyChecking=yes", "-oUserKnownHostsFile=" + known_path,
                 "-P", REMOTE_PORT, "-b", batch_path,
                 REMOTE_USER + "@" + REMOTE_HOST,
             ], env=env, check=True, capture_output=True, text=True, timeout=90)
+            return result.stdout
         finally:
             os.unlink(batch_path)
     finally:
@@ -487,7 +453,7 @@ def main():
 
     site_url = os.getenv("GSC_SITE_URL", "sc-domain:" + SITE_HOST).strip()
     token = refresh_access_token(os.environ["GSC_OAUTH_CLIENT_ID"], os.environ["GSC_OAUTH_CLIENT_SECRET"], os.environ["GSC_OAUTH_REFRESH_TOKEN"])
-    allowed_pages = discover_sitemap_pages()
+    allowed_pages = discover_remote_pages(os.environ["SFTP_REMOTE_DIR"], os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"])
     rows = fetch_query_page_rows(token, site_url, start, end)
     candidates = build_candidates(
         rows, int(os.getenv("SEO_MIN_IMPRESSIONS", DEFAULT_MIN_IMPRESSIONS)),
