@@ -12,6 +12,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ false }} # OWNER LOCK: all deployment workflows are disabled until the owner explicitly approves a release.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
