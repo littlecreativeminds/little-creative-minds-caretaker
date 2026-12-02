@@ -29,6 +29,12 @@ jobs:
         run: |
           npm install --no-save playwright@1.57.0
           npx playwright install --with-deps chromium
+      - name: Prepare isolated Studio preview assets for local browser tests
+        run: |
+          mkdir -p site/studio-preview/assets/themes
+          cp site/assets/seasonal-theme.js site/studio-preview/seasonal-theme.js
+          cp site/assets/themes/*.svg site/studio-preview/assets/themes/
+          cp site/assets/themes/*.json site/studio-preview/assets/themes/
       - name: Start local website preview
         run: |
           python3 -m http.server 4173 --directory site >/tmp/studio-http.log 2>&1 &
