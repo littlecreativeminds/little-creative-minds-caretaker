@@ -81,7 +81,7 @@ jobs:
           count = 0
           for html_path in sorted(Path("site/studio").glob("*.html")):
               html = html_path.read_text(encoding="utf-8")
-              scripts = re.findall(r"<script(?:\\s[^>]*)?>([\\s\\S]*?)</script>", html)
+              scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html)
               for index, script in enumerate(scripts):
                   if not script.strip():
                       continue
@@ -156,12 +156,12 @@ jobs:
                               break
                           block.append(line)
                           index += 1
-                      scripts.append(textwrap.dedent("\\n".join(block)))
+                      scripts.append(textwrap.dedent("\n".join(block)))
                   else:
                       index += 1
               for number, script in enumerate(scripts, start=1):
                   result = subprocess.run(["bash", "-n"], input=script, text=True, capture_output=True)
                   if result.returncode:
-                      raise SystemExit(f"{name} shell block {number} failed: {result.stderr}\\n{script}")
+                      raise SystemExit(f"{name} shell block {number} failed: {result.stderr}\n{script}")
               print(f"{name}: {len(scripts)} shell blocks passed bash -n")
           PY
