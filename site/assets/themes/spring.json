@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "spring",
+  "name": "Spring",
+  "emoji": "🌼",
+  "description": "Fresh garden colors, daffodil yellow, blossom pink and leaf green.",
+  "motif": "🌼",
+  "p": {
+    "pink": "#F2AFC4",
+    "purple": "#A995C9",
+    "turq": "#8FC9A8",
+    "yellow": "#F5D56F",
+    "coral": "#F19B78",
+    "lpink": "#FCEAF0",
+    "white": "#FCFFF9",
+    "ink": "#3D4B3D"
+  },
+  "art": "spring.svg",
+  "particles": [
+    "🦋",
+    "🌸",
+    "✿"
+  ],
+  "motion": "butterfly-loop",
+  "specialMotion": "twinkle",
+  "font": "Nunito,\"Trebuchet MS\",system-ui,sans-serif"
+}
