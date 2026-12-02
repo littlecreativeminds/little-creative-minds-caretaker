@@ -141,19 +141,21 @@ This export contains saved Studio ideas, earlier draft versions, and design pref
 
 ## Current limitations — important
 
-This guide describes the current foundation and planned workflow. The following still require implementation and real testing before the Studio is ready for independent day-to-day website management:
-- Applying the private storage/theme/rate-limit/draft-revision migration in Supabase
-- Allowlisting the production Studio and isolated preview URLs as Supabase Auth password-recovery redirect destinations
-- Configuring the Gemini key as a Supabase Edge Function secret
-- Testing real sign-in, uploads, and AI suggestions with the existing shared account
-- Direct editing of approved content fields on the actual website page templates
-- A complete exact preview including live dynamic class information (the current safe preview intentionally disables dynamic data and interactive features)
-- Browser testing of Photo Studio's private-image CORS/canvas editing and all three optimized output sizes
-- Owner approval, safe publishing, version backups, and tested rollback
-- A practice session with the sister
+The takeover pages, 14 standalone theme definitions, and 14 original theme illustrations are in the review branch. They have not been deployed to the website. The following still require implementation, approval, or real testing before the Studio is ready for independent day-to-day website management:
 
-The real-page preview currently applies supported headings and introductory wording to the selected page. Project Genius uses the same read-only approach for its proposal preview. Neither is a complete preview of every editable field or dynamic data. Do not treat any preview or saved draft as a published change. The takeover pages and 14 original theme illustrations are still in the review branch and have not been deployed.
+- Apply the reviewed Studio storage, theme-state, rate-limit, and draft-revision migrations only after an isolated staging project is available and the owner approves.
+- Confirm the exact Supabase Auth password-recovery redirect allowlist for the final Studio and preview URLs.
+- Verify the Gemini key is present and valid as a secure Edge Function secret in the approved environment. Never put API keys in the website, this guide, GitHub, or an AI prompt.
+- Test real sign-in, password recovery, photo uploads, AI suggestions, and saved versions on the actual hosted preview with the existing shared account.
+- Complete the visual editor's approved field coverage and regression-test every protected public feature.
+- Keep the real-page preview safe: forms, buttons, scripts, links, payments, and dynamic class data remain disabled. It is not a full interactive clone of the live website.
+- Test Photo Studio image CORS/canvas processing and all three optimized sizes on real iPhone photos and desktop browsers.
+- Run a fresh full Python, SQL, browser, and Edge Function test suite with zero failures. The first 198-test run reported five failing assertions; those assertions have been corrected, but a fresh complete run is still outstanding.
+- Test the 14 theme JSON files and artwork through the isolated hosted preview at phone, tablet, and desktop sizes. They are design overlays, not 14 full website copies.
+- Implement and test a complete backup of the One.com public website files and a one-action full-site restore. The current Studio JSON export is not that backup.
+- Complete owner-approved publishing, automatic release rollback, and a practice session with the sister before any live publishing is enabled.
 
+The real-page preview currently applies supported headings, introductory wording, and selected images on supported pages. Project Genius uses the same read-only approach for its proposal preview. Neither is a complete preview of every editable field or dynamic data. Do not treat any preview or saved draft as a published change.
 ## Continuity and recovery
 
 The owner should keep the shared account's recovery email/phone current and securely available to the sister through a trusted password manager or other private method. The built-in **Forgot password?** flow sends a recovery link to the existing shared inbox; changing the password affects both people. Do not store credentials in this repository.
