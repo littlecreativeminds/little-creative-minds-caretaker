@@ -1,5 +1,10 @@
 name: Deploy to One.com (SFTP)
 on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "!site/studio/**"
   workflow_dispatch:
     inputs:
       dry_run:
