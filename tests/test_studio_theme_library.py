@@ -51,6 +51,10 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn('loading="lazy"', self.page)
         self.assertIn('src="/"', self.page)
         self.assertIn('id="site-preview"', self.page)
+        self.assertIn('id="preview-page"', self.page)
+        self.assertIn('id="preview-viewport"', self.page)
+        for route in ("/about.html", "/classes.html", "/gallery.html", "/art-kit.html", "/pricing.html", "/register.html"):
+            self.assertIn(route, self.page)
 
     def test_shared_renderer_is_used_for_private_preview_without_running_live_fetch(self):
         self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
