@@ -5,7 +5,7 @@
   var config = window.LCM_CONFIG || {};
   var url = config.supabaseUrl;
   var key = config.supabaseAnonKey;
-  if (!url || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return;
+  var previewOnly = document.currentScript && document.currentScript.getAttribute('data-preview-only') === 'true';
 
   var themes = {
     'valentines-day': {p:{pink:'#F28EAD',purple:'#A75C91',turq:'#F2B7C7',yellow:'#FFD5DF',coral:'#E65D83',lpink:'#FFE5EC',white:'#FFF9FB',ink:'#54243B'},motif:'💗',particles:['♡','♥','✧'],font:'Georgia, "Trebuchet MS", serif',radius:'28px',shadow:'0 12px 30px rgba(84,36,59,.12)',header:'linear-gradient(105deg,#FFF9FB,#FFE5EC 62%,#F2B7C7)',hero:'radial-gradient(circle at 88% 22%,#FFD5DF 0 7%,transparent 7.5%),linear-gradient(135deg,#FFE5EC,#FFF9FB 55%,#F2B7C7)',motion:'float'},
@@ -63,8 +63,9 @@
       'body .hero .w{filter:drop-shadow(0 3px 5px ' + p.purple + '22)}';
   }
 
-  function addChristmasLights() {
-    var header = document.querySelector('header');
+  function addChristmasLights(doc) {
+    doc = doc || document;
+    var header = doc.querySelector('header');
     if (!header || header.querySelector('.lcm-christmas-lights')) return;
     var lights = document.createElement('div');
     lights.className = 'lcm-christmas-lights';
@@ -77,19 +78,21 @@
     header.appendChild(lights);
   }
 
-  function addParticles(theme, settings) {
-    var old = document.getElementById('lcm-seasonal-decorations');
+  function addParticles(doc, theme, settings, reducedMotionForDoc) {
+    doc = doc || document;
+    var old = doc.getElementById('lcm-seasonal-decorations');
     if (old) old.remove();
-    if (!settings.enabled || settings.paused || reducedMotion || settings.intensity <= 0) return;
+    if (!settings.enabled || settings.paused || reducedMotionForDoc || settings.intensity <= 0) return;
 
-    var layer = document.createElement('div');
+    var layer = doc.createElement('div');
     layer.id = 'lcm-seasonal-decorations';
     layer.setAttribute('aria-hidden','true');
     var count = Math.max(4,Math.min(28,Math.round(8 * settings.intensity * settings.frequency)));
     for (var i=0;i<count;i++) {
-      var particle = document.createElement('span');
-      particle.className = 'lcm-seasonal-particle lcm-motion-' + theme.motion;
-      particle.textContent = theme.particles[i % theme.particles.length];
+      var particle = doc.createElement('span');
+      var particles = Array.isArray(theme.particles) && theme.particles.length ? theme.particles : [theme.motif || '✧'];
+      particle.className = 'lcm-seasonal-particle lcm-motion-' + (theme.motion || 'float');
+      particle.textContent = particles[i % particles.length];
       var x = (i * 37 + 11) % 97;
       var y = (i * 29 + 7) % 92;
       if (settings.position === 'top') y = (i * 5) % 18;
@@ -105,12 +108,13 @@
       particle.style.opacity = String(0.22 + settings.intensity * 0.48);
       layer.appendChild(particle);
     }
-    document.body.appendChild(layer);
+    doc.body.appendChild(layer);
   }
 
-  function addEffectStyles() {
-    if (document.getElementById('lcm-seasonal-effect-css')) return;
-    var style = document.createElement('style');
+  function addEffectStyles(doc) {
+    doc = doc || document;
+    if (doc.getElementById('lcm-seasonal-effect-css')) return;
+    var style = doc.createElement('style');
     style.id = 'lcm-seasonal-effect-css';
     style.textContent =
       '#lcm-seasonal-decorations{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;contain:layout paint}' +
@@ -131,30 +135,46 @@
       '.lcm-christmas-lights i{width:8px;height:11px;border-radius:50% 50% 45% 45%;background:#e45b68;box-shadow:0 0 9px currentColor;animation:lcm-seasonal-twinkle 1.8s ease-in-out infinite;animation-delay:calc(var(--bulb-index)*-.17s)}' +
       '.lcm-christmas-lights i:nth-child(3n){background:#e8c76a}.lcm-christmas-lights i:nth-child(3n+1){background:#7cc59b}' +
       '@media(prefers-reduced-motion:reduce){#lcm-seasonal-decorations,.lcm-christmas-lights{display:none!important}.lcm-seasonal-particle{animation:none!important}}';
-    document.head.appendChild(style);
+    doc.head.appendChild(style);
   }
 
-  function applyTheme(id, rawSettings) {
-    var theme = themes[id];
-    if (!theme) return;
-    var settings = cleanSettings(rawSettings);
-    var old = document.getElementById('lcm-seasonal-visual-theme');
-    if (old) old.remove();
-    if (document.documentElement.getAttribute('data-lcm-seasonal-theme') !== id) {
-      document.documentElement.setAttribute('data-lcm-seasonal-theme',id);
-    }
-    var style = document.createElement('style');
-    style.id = 'lcm-seasonal-visual-theme';
-    style.textContent = themeStyles(theme);
-    document.head.appendChild(style);
-    addEffectStyles();
-    if (id === 'christmas' && settings.enabled && !settings.paused && !reducedMotion) addChristmasLights();
-    else {
-      var lights = document.querySelector('.lcm-christmas-lights');
-      if (lights) lights.remove();
-    }
-    addParticles(theme,settings);
+  function clearFromDocument(doc) {
+    doc = doc || document;
+    ['lcm-seasonal-visual-theme','lcm-seasonal-decorations'].forEach(function(id){var el=doc.getElementById(id);if(el)el.remove();});
+    var lights=doc.querySelector('.lcm-christmas-lights');if(lights)lights.remove();
+    if(doc.documentElement)doc.documentElement.removeAttribute('data-lcm-seasonal-theme');
   }
+
+  function applyToDocument(doc, themeOrId, rawSettings) {
+    doc = doc || document;
+    var id = typeof themeOrId === 'string' ? themeOrId : themeOrId && themeOrId.id;
+    var theme = typeof themeOrId === 'string' ? themes[id] : themeOrId;
+    if (!theme || !theme.p || !doc.head || !doc.body) return;
+    var p = theme.p;
+    var completeTheme = Object.assign({
+      radius:'24px', shadow:'0 10px 26px rgba(58,43,72,.10)',
+      font:'Nunito,"Trebuchet MS",system-ui,sans-serif',
+      header:'linear-gradient(105deg,' + p.white + ',' + p.lpink + ')',
+      hero:'linear-gradient(135deg,' + p.lpink + ',' + p.white + ' 55%,' + p.turq + ')',
+      motion:'float', particles:[theme.motif || '✧']
+    }, theme);
+    var settings = cleanSettings(rawSettings);
+    var reduced = !!(doc.defaultView && doc.defaultView.matchMedia && doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    clearFromDocument(doc);
+    doc.documentElement.setAttribute('data-lcm-seasonal-theme',id || 'custom');
+    var style = doc.createElement('style');
+    style.id = 'lcm-seasonal-visual-theme';
+    style.textContent = themeStyles(completeTheme);
+    doc.head.appendChild(style);
+    addEffectStyles(doc);
+    if (id === 'christmas' && settings.enabled && !settings.paused && !reduced) addChristmasLights(doc);
+    addParticles(doc,completeTheme,settings,reduced);
+  }
+
+  window.LCM_SEASONAL_THEME_PRESETS = themes;
+  window.LCMSeasonalTheme = { applyToDocument:applyToDocument, clearFromDocument:clearFromDocument, defaults:Object.assign({},DEFAULTS) };
+  if (previewOnly) return;
+  if (!url || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)) return;
 
   fetch(url + '/rest/v1/rpc/get_public_site_theme_settings', {
     method: 'POST',
@@ -167,7 +187,8 @@
     return response.json();
   }).then(function (result) {
     if (!result || typeof result !== 'object' || typeof result.theme_id !== 'string') return;
-    if (Object.prototype.hasOwnProperty.call(themes,result.theme_id)) applyTheme(result.theme_id,result.effect_settings);
+    if (result.theme_id === 'none') clearFromDocument(document);
+    else if (Object.prototype.hasOwnProperty.call(themes,result.theme_id)) applyToDocument(document,result.theme_id,result.effect_settings);
   }).catch(function () {
     /* Fail closed to the protected everyday design if the setting cannot be read. */
   });
