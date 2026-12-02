@@ -83,6 +83,18 @@ def live_publish_enabled(env=None):
     return str(env.get("SEO_AUTOPILOT_LIVE_PUBLISH", "false")).strip().lower() == "true"
 
 
+def required_environment(live_publish=None):
+    """Return credentials needed for read-only SEO analysis or explicitly enabled publishing."""
+    publish = live_publish_enabled() if live_publish is None else bool(live_publish)
+    required = [
+        "GSC_OAUTH_CLIENT_ID", "GSC_OAUTH_CLIENT_SECRET",
+        "GSC_OAUTH_REFRESH_TOKEN", "GEMINI_API_KEY",
+    ]
+    if publish:
+        required.extend(["SFTP_PASSWORD", "SFTP_REMOTE_DIR", "SFTP_KNOWN_HOSTS"])
+    return required
+
+
 def refresh_access_token(client_id, client_secret, refresh_token, http=requests):
     response = http.post(TOKEN_URL, data={
         "client_id": client_id, "client_secret": client_secret,
@@ -430,7 +442,9 @@ def write_report(status, start, end, details=None, note=None):
     (REPORT_DIR / "seo-autopilot.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     lines = ["# SEO Autopilot", "", "- Status: " + status, "- Data window: " + start + " through " + end,
              "- Published changes: " + str(len(payload["changes"])), "",
-             "Automatic changes are limited to title and description metadata on eligible public HTML pages discovered from the live One.com webroot; legal and noindex pages are excluded."]
+             ("Automatic changes are limited to title and description metadata on eligible public HTML pages; legal and noindex pages are excluded."
+              if live_publish_enabled() else
+              "Read-only mode: SEO analysis uses the fixed page allowlist. No One.com connection, remote download, website edit, or upload is performed.")]
     if note:
         lines += ["", "**Note:** " + note]
     for item in payload["changes"]:
@@ -443,8 +457,8 @@ def write_report(status, start, end, details=None, note=None):
 
 def main():
     start, end = settled_dates()
-    required = ["GSC_OAUTH_CLIENT_ID", "GSC_OAUTH_CLIENT_SECRET", "GSC_OAUTH_REFRESH_TOKEN",
-                "GEMINI_API_KEY", "SFTP_PASSWORD", "SFTP_REMOTE_DIR", "SFTP_KNOWN_HOSTS"]
+    publish_enabled = live_publish_enabled()
+    required = required_environment(publish_enabled)
     missing = [key for key in required if not os.getenv(key, "").strip()]
     if missing:
         write_report("needs_configuration", start, end, note="Missing GitHub Actions configuration: " + ", ".join(missing))
@@ -453,7 +467,10 @@ def main():
 
     site_url = os.getenv("GSC_SITE_URL", "sc-domain:" + SITE_HOST).strip()
     token = refresh_access_token(os.environ["GSC_OAUTH_CLIENT_ID"], os.environ["GSC_OAUTH_CLIENT_SECRET"], os.environ["GSC_OAUTH_REFRESH_TOKEN"])
-    allowed_pages = discover_remote_pages(os.environ["SFTP_REMOTE_DIR"], os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"])
+    allowed_pages = (
+        discover_remote_pages(os.environ["SFTP_REMOTE_DIR"], os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"])
+        if publish_enabled else set(ALLOWED_PAGES)
+    )
     rows = fetch_query_page_rows(token, site_url, start, end)
     candidates = build_candidates(
         rows, int(os.getenv("SEO_MIN_IMPRESSIONS", DEFAULT_MIN_IMPRESSIONS)),
