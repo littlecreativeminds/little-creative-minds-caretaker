@@ -21,7 +21,7 @@ jobs:
       - name: Check out the corrected Studio source explicitly
         uses: actions/checkout@v7
         with:
-          ref: studio/assistant-takeover-2026-12-02
+          ref: main
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -33,11 +33,12 @@ jobs:
       - name: Verify preview-only scope and source branch
         run: |
           set -euo pipefail
-          test -f site/studio/index.html || { echo "::error::Studio dashboard is missing."; exit 1; }
-          test -f site/studio/index.html || { echo "::error::Studio dashboard is missing."; exit 1; }
+          for file in site/studio/index.html site/studio/themes.html site/studio/photo-studio.html site/studio/project-genius.html site/studio/release-center.html site/studio/visual-editor.html site/studio/help.html site/studio-redirect/index.html; do
+            test -f "$file" || { echo "::error::Required Studio page is missing: $file"; exit 1; }
+          done
           test -f site/studio/themes.html || { echo "::error::Studio Themes page is missing."; exit 1; }
           test -f site/studio-redirect/index.html || { echo "::error::Studio compatibility redirect is missing."; exit 1; }
-          for file in site/assets/style.css site/assets/config.js site/assets/favicon.png site/assets/apple-touch-icon.png site/assets/seasonal-theme.js site/assets/themes/manifest.json; do
+          for file in site/assets/style.css site/assets/config.js site/assets/favicon.png site/assets/apple-touch-icon.png site/assets/seasonal-theme.js site/assets/visual-content.js site/assets/themes/manifest.json; do
             test -f "$file" || { echo "::error::Required Studio preview asset is missing: $file"; exit 1; }
           done
           python - <<'PY'
@@ -92,10 +93,10 @@ jobs:
           test "$ACTUAL_FINGERPRINT" = "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8" || { echo "::error::Pinned One.com host-key fingerprint mismatch."; exit 1; }
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
           REMOTE_STUDIO_ALIAS_DIR="${SFTP_REMOTE_DIR%/}/studio"
-          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" "-mkdir $REMOTE_PREVIEW_DIR/assets" "-mkdir $REMOTE_PREVIEW_DIR/assets/themes" "cd $REMOTE_PREVIEW_DIR/assets" "lcd $GITHUB_WORKSPACE/site/assets" "put style.css" "put config.js" "put favicon.png" "put apple-touch-icon.png" "put seasonal-theme.js" "cd $REMOTE_PREVIEW_DIR/assets/themes" "lcd $GITHUB_WORKSPACE/site/assets/themes" "put *.svg" "put *.json" "-mkdir $REMOTE_STUDIO_ALIAS_DIR" "cd $REMOTE_STUDIO_ALIAS_DIR" "lcd $GITHUB_WORKSPACE/site/studio-redirect" "put index.html" > "$RUNNER_TEMP/studio-preview.sftp"
+          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *.html" "-mkdir $REMOTE_PREVIEW_DIR/assets" "-mkdir $REMOTE_PREVIEW_DIR/assets/themes" "cd $REMOTE_PREVIEW_DIR/assets" "lcd $GITHUB_WORKSPACE/site/assets" "put style.css" "put config.js" "put favicon.png" "put apple-touch-icon.png" "put seasonal-theme.js" "put visual-content.js" "cd $REMOTE_PREVIEW_DIR/assets/themes" "lcd $GITHUB_WORKSPACE/site/assets/themes" "put *.svg" "put *.json" "-mkdir $REMOTE_STUDIO_ALIAS_DIR" "cd $REMOTE_STUDIO_ALIAS_DIR" "lcd $GITHUB_WORKSPACE/site/studio-redirect" "put index.html" > "$RUNNER_TEMP/studio-preview.sftp"
           echo "Connecting to One.com over IPv4..."
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -4 -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
-          printf '%s\\n' "ls -l $REMOTE_PREVIEW_DIR/index.html" "ls -l $REMOTE_PREVIEW_DIR/themes.html" "ls -l $REMOTE_PREVIEW_DIR/assets/style.css" "ls -l $REMOTE_PREVIEW_DIR/assets/themes/manifest.json" "ls -l $REMOTE_STUDIO_ALIAS_DIR/index.html" "get $REMOTE_STUDIO_ALIAS_DIR/index.html $RUNNER_TEMP/studio-route-check.html" > "$RUNNER_TEMP/studio-preview-verify.sftp"
+          printf '%s\\n' "ls -l $REMOTE_PREVIEW_DIR/index.html" "ls -l $REMOTE_PREVIEW_DIR/help.html" "ls -l $REMOTE_PREVIEW_DIR/visual-editor.html" "ls -l $REMOTE_PREVIEW_DIR/themes.html" "ls -l $REMOTE_PREVIEW_DIR/assets/style.css" "ls -l $REMOTE_PREVIEW_DIR/assets/themes/manifest.json" "ls -l $REMOTE_STUDIO_ALIAS_DIR/index.html" "get $REMOTE_STUDIO_ALIAS_DIR/index.html $RUNNER_TEMP/studio-route-check.html" > "$RUNNER_TEMP/studio-preview-verify.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -4 -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview-verify.sftp" cdix206me_ssh@ssh.cdix206me.service.one
           grep -Fq "url=/studio-preview/" "$RUNNER_TEMP/studio-route-check.html" || { echo "::error::Remote /studio/ redirect verification failed."; exit 1; }
           echo "Verified remotely: Studio dashboard, Themes page, shared assets, theme manifest, and /studio/ redirect. No public-root website files were replaced and no remote deletion was performed."
