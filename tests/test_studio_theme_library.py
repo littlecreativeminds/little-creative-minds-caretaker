@@ -38,6 +38,9 @@ class StudioThemeLibraryTests(unittest.TestCase):
 
     def test_each_of_the_fourteen_themes_has_its_own_animation(self):
         motions = [theme["motion"] for theme in self.theme_defs.values()]
+        theme_block = self.loader.split("var DEFAULTS", 1)[0]
+        renderer_motions = re.findall(r"motion:'([^']+)'", theme_block)
+        self.assertEqual(renderer_motions, motions)
         self.assertEqual(len(motions), 14)
         self.assertEqual(len(set(motions)), 14)
         for theme in self.theme_defs.values():
