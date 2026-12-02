@@ -1,0 +1,72 @@
+name: AI Email Agent
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: email-agent
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install requests==2.32.3
+      - name: Run email-agent unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Process One.com inbox
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          AUTO_SEND: ${{ vars.AUTO_SEND || 'true' }}
+          AUTO_SEND_CATEGORIES: ${{ vars.AUTO_SEND_CATEGORIES || 'hours,tours,location,general_info,classes,programs,pricing' }}
+          DRAFTS_FOLDER: ${{ vars.DRAFTS_FOLDER || 'Drafts' }}
+        run: python -m hub.email_agent
+      - name: Notify owner when workflow fails
+        if: failure()
+        env:
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          MAIL_USER: ${{ secrets.MAIL_USER }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+        run: |
+          python - <<'PY'
+          import os
+          import smtplib
+          from email.message import EmailMessage
+
+          owner = os.getenv("OWNER_EMAIL", "").strip()
+          sender = os.getenv("MAIL_USER", "").strip()
+          password = os.getenv("MAIL_PASSWORD", "")
+          if not owner or not sender or not password:
+              print("Failure notification skipped: OWNER_EMAIL or mail credentials are not configured.")
+              raise SystemExit(0)
+
+          message = EmailMessage()
+          message["From"] = sender
+          message["To"] = owner
+          message["Subject"] = "[Little Creative Minds] AI Email Agent workflow failed"
+          message.set_content(
+              "The AI Email Agent GitHub Actions workflow failed before completing. "
+              "Open the failed workflow run in GitHub Actions and review the first "
+              "failed step and its logs. No assumption is made that an email was processed."
+          )
+          with smtplib.SMTP_SSL("send.one.com", 465, timeout=20) as smtp:
+              smtp.login(sender, password)
+              smtp.send_message(message)
+          print("Workflow failure notification sent to the configured owner.")
+          PY

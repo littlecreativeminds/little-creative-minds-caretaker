@@ -1,0 +1,52 @@
+name: SEO Opportunity Discovery (Search Console)
+
+on:
+  schedule:
+    - cron: "0 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-opportunity-discovery
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Install existing runtime dependency
+        run: pip install requests==2.34.2
+
+      - name: Run discovery and safety tests
+        env:
+          GSC_OAUTH_CLIENT_ID: ${{ secrets.GSC_OAUTH_CLIENT_ID }}
+          GSC_OAUTH_CLIENT_SECRET: ${{ secrets.GSC_OAUTH_CLIENT_SECRET }}
+          GSC_OAUTH_REFRESH_TOKEN: ${{ secrets.GSC_OAUTH_REFRESH_TOKEN }}
+          GSC_SITE_URL: ${{ vars.GSC_SITE_URL || 'https://littlecreativemindsfl.com/' }}
+        run: |
+          python -m unittest discover -s tests -p 'test_seo_opportunity_discovery.py' -v
+          python -m hub.seo_opportunity_discovery
+
+      - name: Save opportunity report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: seo-opportunities-${{ github.run_number }}
+          path: |
+            reports/seo-opportunities.json
+            reports/seo-opportunities.md
+          if-no-files-found: warn
+          retention-days: 30

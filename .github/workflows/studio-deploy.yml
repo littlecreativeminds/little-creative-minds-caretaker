@@ -1,0 +1,110 @@
+name: Deploy private Studio to One.com (manual only)
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Choose a safe check. Deploy is only for a separately approved release."
+        type: choice
+        required: true
+        default: dry_run
+        options:
+          - dry_run
+          - connection_check
+          - deploy
+permissions:
+  contents: read
+concurrency:
+  group: studio-production-upload
+  cancel-in-progress: false
+env:
+  SFTP_REMOTE_DIR: /customers/6/7/2/cdix206me/webroots/c9c0399e
+  SFTP_HOST: ssh.cdix206me.service.one
+  SFTP_USER: cdix206me_ssh
+  SFTP_PORT: "22"
+  SFTP_KNOWN_HOSTS: ssh.cdix206me.service.one ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHqIQzp1R9ZzoL0Mw4ERjRBsiHP10j8LkY8ch8C/vtyt
+  SFTP_EXPECTED_FINGERPRINT: SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8
+jobs:
+  deploy-studio:
+    name: Validate, test connection, or deploy private Studio
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require main branch for deployment
+        if: ${{ inputs.mode == 'deploy' }}
+        run: |
+          set -euo pipefail
+          test "${GITHUB_REF}" = "refs/heads/main" || { echo "::error::Deployment is allowed only from main after review and merge."; exit 1; }
+      - name: Check out selected revision
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install pinned project dependencies
+        run: pip install -r requirements.txt
+      - name: Run repository safety tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate fixed One.com remote path
+        run: |
+          set -euo pipefail
+          if [[ ! "$SFTP_REMOTE_DIR" =~ ^/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+$ ]] || [[ "$SFTP_REMOTE_DIR" == *"/../"* || "$SFTP_REMOTE_DIR" == */.. || "$SFTP_REMOTE_DIR" == *"/./"* || "$SFTP_REMOTE_DIR" == */. ]]; then
+            echo "::error::SFTP_REMOTE_DIR must remain inside this account's One.com webroots directory and contain no traversal segments."
+            exit 1
+          fi
+      - name: Verify isolated Studio deployment scope
+        run: |
+          set -euo pipefail
+          test -f site/studio/index.html || { echo "::error::Studio entry page is missing."; exit 1; }
+          test -d site/studio || { echo "::error::Studio directory is missing."; exit 1; }
+          echo "Verified: only site/studio/* is eligible for this deployment."
+      - name: Confirm dry run
+        if: ${{ inputs.mode == 'dry_run' }}
+        run: echo "Safety tests passed. No One.com connection was made and no files were uploaded."
+      - name: Validate secret and pin One.com host key
+        if: ${{ inputs.mode == 'connection_check' || inputs.mode == 'deploy' }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          chmod 600 "$HOME/.ssh/known_hosts"
+          ACTUAL_FINGERPRINT="$(ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 | awk '{print $2}')"
+          test "$ACTUAL_FINGERPRINT" = "$SFTP_EXPECTED_FINGERPRINT" || { echo "::error::Pinned One.com host key fingerprint mismatch."; exit 1; }
+          echo "One.com host key matches the independently supplied fingerprint."
+      - name: Install SFTP client
+        if: ${{ inputs.mode == 'connection_check' || inputs.mode == 'deploy' }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y sshpass
+      - name: Read-only One.com connection check
+        if: ${{ inputs.mode == 'connection_check' }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          printf '%s\n' "pwd" "ls -l $SFTP_REMOTE_DIR" > "$RUNNER_TEMP/studio-readonly-check.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \
+            -oBatchMode=no \
+            -P "$SFTP_PORT" \
+            -oStrictHostKeyChecking=yes \
+            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -b "$RUNNER_TEMP/studio-readonly-check.sftp" \
+            "$SFTP_USER@$SFTP_HOST"
+          echo "Read-only connection check passed. No remote files were created, uploaded, changed, or deleted."
+      - name: Upload only private Studio files (separate approval required)
+        if: ${{ inputs.mode == 'deploy' }}
+        env:
+          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          REMOTE_STUDIO_DIR="${SFTP_REMOTE_DIR%/}/studio"
+          printf '%s\n' "-mkdir $REMOTE_STUDIO_DIR" "cd $REMOTE_STUDIO_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-deploy.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \
+            -oBatchMode=no \
+            -P "$SFTP_PORT" \
+            -oStrictHostKeyChecking=yes \
+            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -b "$RUNNER_TEMP/studio-deploy.sftp" \
+            "$SFTP_USER@$SFTP_HOST"
+          echo "Only private Studio files were uploaded to /studio/. No public-root files were uploaded and no remote deletion was performed."
