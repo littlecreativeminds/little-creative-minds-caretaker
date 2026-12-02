@@ -214,7 +214,7 @@ def validate_metadata(title, description):
         raise ValueError("Generated title must be 30-60 characters.")
     if not isinstance(description, str) or not 120 <= len(description.strip()) <= 160:
         raise ValueError("Generated description must be 120-160 characters.")
-    if any(x in title + description for x in "<>") or re.search(r"https?://|www\.|\b\d{1,2}\s*(?:years?|months?|days?)\b", title + " " + description, re.I):
+    if any(x in title + description for x in "<>") or re.search(r"https?://|www\.|\bages?\s+\d{1,2}|\b\d{1,2}\s*(?:years?|months?|days?)\b", title + " " + description, re.I):
         raise ValueError("Generated metadata contains markup, a URL, or an unsupported numeric age/date claim.")
 
 
