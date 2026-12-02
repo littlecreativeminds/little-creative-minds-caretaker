@@ -17,7 +17,8 @@ import sys
 from datetime import date, datetime, timedelta, timezone
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlparse
+import xml.etree.ElementTree as ET
 
 import requests
 
@@ -107,18 +108,67 @@ def fetch_query_page_rows(token, site_url, start_date, end_date, http=requests):
     return response.json().get("rows", [])
 
 
-def _page_from_url(url):
-    if not isinstance(url, str) or not url.startswith(SITE_BASE + "/") and url != SITE_BASE + "/":
-        return None
-    if url.rstrip("/") == SITE_BASE:
-        return "index.html"
-    path = url.split(SITE_HOST, 1)[-1].lstrip("/")
-    if "?" in path or "#" in path or "/" in path:
-        return None
-    return path if path in ALLOWED_PAGES else None
+PROTECTED_PAGES = {"privacy.html", "terms.html"}
 
 
-def build_candidates(rows, min_impressions=DEFAULT_MIN_IMPRESSIONS):
+def parse_sitemap_pages(xml_text):
+    """Discover only same-host, root-level HTML pages from the live sitemap."""
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError as exc:
+        raise ValueError("The live sitemap is not valid XML; refusing to broaden page access.") from exc
+    pages = set()
+    for node in root.iter():
+        if node.tag.rsplit("}", 1)[-1] != "loc" or not node.text:
+            continue
+        parsed = urlparse(node.text.strip())
+        if parsed.scheme != "https" or parsed.hostname != SITE_HOST or parsed.query or parsed.fragment:
+            continue
+        path = parsed.path or "/"
+        if path == "/":
+            pages.add("index.html")
+            continue
+        if not path.startswith("/") or path.count("/") != 1 or not path.lower().endswith(".html"):
+            continue
+        page = path.lstrip("/")
+        if page.lower() not in PROTECTED_PAGES and re.fullmatch(r"[A-Za-z0-9._-]+\.html", page):
+            pages.add(page)
+    return pages
+
+
+def discover_sitemap_pages(http=requests):
+    response = http.get(SITE_BASE + "/sitemap.xml", timeout=TIMEOUT)
+    response.raise_for_status()
+    content = response.text
+    if len(content.encode("utf-8")) > 2_000_000:
+        raise ValueError("The live sitemap exceeds the safe 2 MB limit.")
+    pages = parse_sitemap_pages(content)
+    if not pages:
+        raise ValueError("The live sitemap contained no eligible public HTML pages; refusing to run.")
+    return pages
+
+
+def _page_from_url(url, allowed_pages=None):
+    if not isinstance(url, str):
+        return None
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.hostname != SITE_HOST or parsed.query or parsed.fragment:
+        return None
+    if parsed.path in ("", "/"):
+        page = "index.html"
+    elif parsed.path.startswith("/") and parsed.path.count("/") == 1 and parsed.path.lower().endswith(".html"):
+        page = parsed.path.lstrip("/")
+    else:
+        return None
+    allowed = ALLOWED_PAGES if allowed_pages is None else allowed_pages
+    return page if page in allowed and page.lower() not in PROTECTED_PAGES else None
+
+
+def has_noindex(document):
+    return bool(re.search(r"<meta\\b(?=[^>]*\\bname\\s*=\\s*['\"]robots['\"])(?=[^>]*\\bcontent\\s*=\\s*['\"][^'\"]*\\bnoindex\\b)[^>]*>", document, re.I))
+
+
+def build_candidates(rows, min_impressions=DEFAULT_MIN_IMPRESSIONS, allowed_pages=None):
     """Only use pages with repeated, relevant non-brand query evidence."""
     grouped = {}
     for row in rows:
@@ -128,7 +178,7 @@ def build_candidates(rows, min_impressions=DEFAULT_MIN_IMPRESSIONS):
         if len(keys) < 2:
             continue
         query, url = str(keys[0]).strip(), str(keys[1]).strip()
-        page = _page_from_url(url)
+        page = _page_from_url(url, allowed_pages)
         if not page or not query:
             continue
         normalized = query.lower()
@@ -290,9 +340,10 @@ def validate_remote_dir(remote_dir):
     return remote_dir
 
 
-def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, backup_file, http=requests):
+def deploy_with_backup(page, updated_html, remote_dir, password, known_hosts, backup_file, http=requests, allowed_pages=None):
     validate_remote_dir(remote_dir)
-    if page not in ALLOWED_PAGES:
+    allowed = ALLOWED_PAGES if allowed_pages is None else allowed_pages
+    if page not in allowed or page.lower() in PROTECTED_PAGES:
         raise RuntimeError("Page is outside the fixed SEO deployment allowlist.")
     backup = Path(backup_file)
     if not backup.exists() or backup.stat().st_size < 100:
@@ -349,7 +400,7 @@ def write_report(status, start, end, details=None, note=None):
     (REPORT_DIR / "seo-autopilot.json").write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     lines = ["# SEO Autopilot", "", "- Status: " + status, "- Data window: " + start + " through " + end,
              "- Published changes: " + str(len(payload["changes"])), "",
-             "Automatic changes are limited to title and description metadata on six allowlisted pages."]
+             "Automatic changes are limited to title and description metadata on eligible public HTML pages discovered from the live sitemap."]
     if note:
         lines += ["", "**Note:** " + note]
     for item in payload["changes"]:
@@ -372,8 +423,12 @@ def main():
 
     site_url = os.getenv("GSC_SITE_URL", "sc-domain:" + SITE_HOST).strip()
     token = refresh_access_token(os.environ["GSC_OAUTH_CLIENT_ID"], os.environ["GSC_OAUTH_CLIENT_SECRET"], os.environ["GSC_OAUTH_REFRESH_TOKEN"])
+    allowed_pages = discover_sitemap_pages()
     rows = fetch_query_page_rows(token, site_url, start, end)
-    candidates = build_candidates(rows, int(os.getenv("SEO_MIN_IMPRESSIONS", DEFAULT_MIN_IMPRESSIONS)))
+    candidates = build_candidates(
+        rows, int(os.getenv("SEO_MIN_IMPRESSIONS", DEFAULT_MIN_IMPRESSIONS)),
+        allowed_pages=allowed_pages,
+    )
     if not candidates:
         write_report("monitoring_no_actionable_signal", start, end, note="No allowlisted page has at least two relevant non-brand queries in positions 4-30 and the minimum impression threshold. No page was changed.")
         print("No qualifying search opportunity; no website changes made.")
@@ -400,6 +455,11 @@ def main():
         _sftp("cd " + remote_dir + "\nget " + page + " " + str(backup) + "\n",
               os.environ["SFTP_KNOWN_HOSTS"], os.environ["SFTP_PASSWORD"])
         original = backup.read_text(encoding="utf-8")
+        if has_noindex(original):
+            write_report("monitoring_no_actionable_signal", start, end,
+                         note="The selected sitemap page has a noindex directive. It was skipped without changes.")
+            print("Selected page is noindex; no website changes made.")
+            return 0
         updated = propose_metadata(candidate, original, facts)
         if updated is None:
             write_report("monitoring_no_improvement", start, end, note="Gemini found no clearly better, fact-safe snippet. No page was changed.")
@@ -409,7 +469,7 @@ def main():
         backup_archive = REPORT_DIR / "backups" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ") / page
         backup_archive.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(backup, backup_archive)
-        deploy_with_backup(page, updated, remote_dir, os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"], backup)
+        deploy_with_backup(page, updated, remote_dir, os.environ["SFTP_PASSWORD"], os.environ["SFTP_KNOWN_HOSTS"], backup, allowed_pages=allowed_pages)
         details = [{
             "page": page, "queries": [q["query"] for q in candidate["queries"][:8]],
             "old_title": old_title, "new_title": new_title,
