@@ -6,7 +6,7 @@ on:
         description: "Run checks only; do not connect to One.com or upload files"
         type: boolean
         required: true
-        default: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -17,8 +17,10 @@ jobs:
     name: Validate and optionally upload Studio preview only
     runs-on: ubuntu-latest
     steps:
-      - name: Check out selected branch
+      - name: Check out the Studio feature branch explicitly
         uses: actions/checkout@v7
+        with:
+          ref: studio/holiday-theme-library
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
@@ -27,12 +29,14 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run repository safety tests
         run: python -m unittest discover -s tests -v
-      - name: Verify preview-only scope
+      - name: Verify preview-only scope and source branch
         run: |
           set -euo pipefail
-          test "${GITHUB_REF}" != "refs/heads/main" || { echo "::error::Preview uploads are blocked on main."; exit 1; }
+          test "$(git branch --show-current)" = "studio/holiday-theme-library" || { echo "::error::Studio feature branch checkout failed."; exit 1; }
           test -f site/studio/index.html || { echo "::error::site/studio/index.html is missing."; exit 1; }
-          echo "Verified: only site/studio/* is eligible for upload."
+          test -f site/studio/themes.html || { echo "::error::site/studio/themes.html is missing."; exit 1; }
+          test -f site/studio/visual-editor.html || { echo "::error::site/studio/visual-editor.html is missing."; exit 1; }
+          echo "Verified: source is studio/holiday-theme-library and only site/studio/* is eligible for upload."
       - name: Validate One.com settings
         if: ${{ inputs.dry_run == false }}
         env:
@@ -61,11 +65,13 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y sshpass
-          : "${SFTP_KNOWN_HOSTS:?Missing repository variable SFTP_KNOWN_HOSTS. Add the verified One.com SSH host-key line before preview upload.}"
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
+          ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" | grep -q "ssh-ed25519" || { echo "::error::The verified One.com ED25519 host key is missing from SFTP_KNOWN_HOSTS."; exit 1; }
+          ACTUAL_FINGERPRINT="$(ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 | awk '{print $2}')"
+          test "$ACTUAL_FINGERPRINT" = "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8" || { echo "::error::Pinned One.com host-key fingerprint mismatch."; exit 1; }
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
-          printf '%s\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
+          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-preview.sftp"
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
           echo "Studio preview files uploaded to the isolated studio-preview folder. No production-root upload or remote deletion was performed."
