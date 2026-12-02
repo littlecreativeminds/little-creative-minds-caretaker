@@ -53,11 +53,8 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
           GEMINI_FALLBACK_MODEL: ${{ vars.GEMINI_FALLBACK_MODEL || 'gemini-3.5-flash-lite' }}
-          SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
-          SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
-          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
-          SFTP_KNOWN_HOST_FINGERPRINT: "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8"
-          SEO_AUTOPILOT_LIVE_PUBLISH: "true"
+          # OWNER LOCK: SEO may analyze and report, but must never write to One.com.
+          SEO_AUTOPILOT_LIVE_PUBLISH: "false"
           SEO_MIN_IMPRESSIONS: "20"
         run: python -m hub.seo_autopilot
 
