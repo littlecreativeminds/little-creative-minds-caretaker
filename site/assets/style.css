@@ -207,3 +207,29 @@ header nav>ul a{display:inline-flex;align-items:center;justify-content:center;mi
  header nav>ul{column-gap:12px;font-size:.9rem}
  header nav>ul a{padding-left:0;padding-right:0}
 }
+
+
+/* Restored original homepage sections — responsive, polished, and on-brand */
+.hero .hp0{font-size:clamp(1.05rem,2.2vw,1.2rem);line-height:1.65;max-width:38rem;margin:18px 0 22px}
+.hero .hs{position:relative;z-index:1;max-width:610px;margin:22px 0 20px;padding:22px 24px;background:rgba(255,255,255,.94);border:1px solid rgba(179,145,199,.42);border-radius:24px;box-shadow:0 8px 24px rgba(58,43,72,.08)}
+.hero .hs h2{font-size:1.2rem;margin:0 0 12px}
+.hero .hs .tl{margin-top:0}
+.hero .hs .hb{display:flex;flex-wrap:wrap;gap:8px}
+.hero .hs .hb .btn{margin:0}
+.tl.two{grid-template-columns:1fr;gap:14px}
+@media(min-width:620px){.tl.two{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+.hero .glance{max-width:760px}
+.proof{display:flex;flex-wrap:wrap;gap:9px 12px;list-style:none;margin:18px 0;padding:0}
+.proof li{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border:1px solid rgba(58,43,72,.1);border-radius:999px;background:rgba(255,255,255,.78);font-size:.9rem;font-weight:700}
+.proof li::before{content:"✓";display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:rgba(128,198,186,.35);font-size:.8rem}
+.hero .hq{max-width:40rem;font-size:1rem;margin:18px 0 0}
+.tq{display:grid;grid-template-columns:1fr;gap:14px;list-style:none;margin:18px 0 0;padding:0}
+.tq li{min-width:0;margin:0}
+.tq figure{height:100%;margin:0;padding:20px 22px;background:#fff;border:1px solid rgba(179,145,199,.35);border-radius:22px;box-shadow:0 4px 14px rgba(58,43,72,.05)}
+.tq blockquote{margin:0}
+.tq blockquote p{margin:0;font-size:1rem;line-height:1.65}
+.tq figcaption{margin-top:12px;font-size:.88rem;font-weight:800;color:#725b82}
+@media(min-width:680px){.tq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.cfw{text-align:center;padding-top:22px;padding-bottom:34px}
+.cfw .surprise{margin:0}
+@media(max-width:799px){.hero .hs{padding:18px}.hero .hl{margin:26px auto 0}.proof{gap:7px}.proof li{font-size:.82rem}}
