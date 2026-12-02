@@ -141,10 +141,15 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("-oStrictHostKeyChecking=yes", workflow)
         self.assertIn("SFTP_KNOWN_HOSTS", workflow)
         self.assertNotRegex(workflow, r"(?im)^\s*(?:rm|remove|delete)\b")
-        self.assertIn("put seasonal-theme.js", workflow)
+        self.assertIn("confirm_staging_tests_passed", workflow)
+        self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
         self.assertIn("site/assets/themes", workflow)
-        self.assertIn("REMOTE_PREVIEW_DIR/assets/themes", workflow)
-        self.assertNotIn("REMOTE_PREVIEW_DIR/assets/seasonal-theme.js", workflow)
+        self.assertIn("cd $SFTP_REMOTE_DIR/assets/themes", workflow)
+        self.assertIn("for artwork in site/assets/themes/*.svg", workflow)
+        preview_workflow = (ROOT / ".github" / "workflows" / "studio-preview.yml").read_text(encoding="utf-8")
+        self.assertIn("put seasonal-theme.js", preview_workflow)
+        self.assertIn("REMOTE_PREVIEW_DIR/assets/themes", preview_workflow)
+        self.assertIn("No production-root upload", preview_workflow)
 
     def test_custom_theme_builder_saves_private_palettes_but_cannot_bypass_activation_allowlist(self):
         self.assertIn('id="custom-name"', self.page)
