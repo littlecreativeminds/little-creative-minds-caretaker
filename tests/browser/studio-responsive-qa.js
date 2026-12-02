@@ -29,9 +29,9 @@ const assert = require("node:assert/strict");
       assert.equal(await page.locator('#theme-cards button[data-id="halloween"]').getAttribute("aria-pressed"), "true");
       await page.waitForFunction(() => {
         const frame = document.querySelector("#site-preview");
-        return frame?.contentDocument?.head?.querySelector("#lcm-private-theme-preview");
+        return frame?.contentDocument?.head?.querySelector("#lcm-seasonal-visual-theme");
       });
-      const sandbox = await page.locator("#site-preview").getAttribute("sandbox");
+      assert.equal(await page.locator("#theme-cards .theme-thumb-frame").count(), 14);\n      assert.equal(await page.locator("#effects-enabled").isChecked(), true);\n      assert.equal(await page.locator("#effect-position").inputValue(), "upper");\n      await page.waitForFunction(() => document.querySelector("#site-preview")?.contentDocument?.getElementById("lcm-seasonal-decorations"));\n      const sandbox = await page.locator("#site-preview").getAttribute("sandbox");
       assert.equal(sandbox, "allow-same-origin", "Preview must not be allowed to execute scripts");
       if (width === 390) await page.screenshot({ path: "/tmp/studio-mobile-themes.png", fullPage: true });
       await page.close();
