@@ -57,6 +57,7 @@ jobs:
           SFTP_REMOTE_DIR: ${{ vars.SFTP_REMOTE_DIR }}
           SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
           SFTP_KNOWN_HOST_FINGERPRINT: "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8"
+          SEO_AUTOPILOT_LIVE_PUBLISH: "false"
           SEO_MIN_IMPRESSIONS: "20"
         run: python -m hub.seo_autopilot
 
