@@ -26,7 +26,7 @@ class StudioHelpTests(unittest.TestCase):
         self.assertIn("['master_admin','editor']", self.page)
 
     def test_help_page_covers_every_major_studio_tool(self):
-        for label in ("Project Genius", "Holiday & Seasonal Themes", "Photo Studio",
+        for label in ("Project Genius", "Holiday & Seasonal Themes", "Customize selected theme", "Photo Studio",
                       "Visual Website Editor", "My Saved Designs", "Publish & Restore"):
             self.assertIn(label, self.page)
         for route in ("project-genius.html", "themes.html", "photo-studio.html",
