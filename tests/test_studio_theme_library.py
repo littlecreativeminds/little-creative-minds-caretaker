@@ -53,6 +53,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
 
     def test_shared_renderer_is_used_for_private_preview_without_running_live_fetch(self):
         self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
+        self.assertIn('href="/studio-preview/"', self.page)
         self.assertIn("window.LCMSeasonalTheme?.applyToDocument", self.page)
         self.assertIn("window.LCMSeasonalTheme?.clearFromDocument", self.page)
         self.assertIn("window.LCM_SEASONAL_THEME_PRESETS", self.page)
@@ -108,7 +109,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("public_site_theme_audit", self.page)
 
     def test_theme_library_is_linked_from_private_studio(self):
-        self.assertIn('href="/studio/themes.html">Holiday themes</a>', self.index)
+        self.assertIn('href="/studio-preview/themes.html">Holiday themes</a>', self.index)
 
     def test_seasonal_deploy_workflow_is_manual_dry_run_and_host_verified(self):
         workflow = (ROOT / ".github" / "workflows" / "seasonal-theme-deploy.yml").read_text(encoding="utf-8")
