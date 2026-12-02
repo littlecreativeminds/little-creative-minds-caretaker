@@ -54,6 +54,26 @@ class SEOAutopilotTests(unittest.TestCase):
         ]
         self.assertEqual(seo.build_candidates(rows), [])
 
+    def test_live_sitemap_discovers_new_public_pages_and_excludes_legal_or_external_urls(self):
+        xml = """<?xml version="1.0"?>
+        <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+          <url><loc>https://littlecreativemindsfl.com/</loc></url>
+          <url><loc>https://littlecreativemindsfl.com/new-page.html</loc></url>
+          <url><loc>https://littlecreativemindsfl.com/privacy.html</loc></url>
+          <url><loc>https://evil.example/new-page.html</loc></url>
+          <url><loc>https://littlecreativemindsfl.com/private/hidden.html</loc></url>
+          <url><loc>https://littlecreativemindsfl.com/terms.html</loc></url>
+        </urlset>"""
+        pages = seo.parse_sitemap_pages(xml)
+        self.assertEqual(pages, {"index.html", "new-page.html"})
+        self.assertEqual(seo._page_from_url("https://littlecreativemindsfl.com/new-page.html", pages), "new-page.html")
+        self.assertIsNone(seo._page_from_url("https://littlecreativemindsfl.com/privacy.html", pages))
+
+    def test_noindex_pages_are_never_selected_for_publication(self):
+        self.assertTrue(seo.has_noindex('<meta name="robots" content="noindex,follow">'))
+        self.assertFalse(seo.has_noindex('<meta name="robots" content="index,follow">'))
+        self.assertFalse(seo.has_noindex(HTML))
+
     def test_extract_metadata(self):
         self.assertEqual(seo.extract_metadata(HTML), (
             "Old Page Title | Little Creative Minds",
