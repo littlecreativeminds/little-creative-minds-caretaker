@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preview:
-    if: ${{ false && github.ref == 'refs/heads/main' }} # Paused while Claude's uploaded website and Studio build are reconciled.
+    if: ${{ false }} # OWNER LOCK: all One.com preview and alias uploads are blocked until the owner explicitly approves a release.
     name: Validate and optionally upload Studio preview only
     runs-on: ubuntu-latest
     steps:
