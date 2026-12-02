@@ -55,7 +55,7 @@ const assert = require("node:assert/strict");
       });
       await page.locator(".studio-welcome").waitFor();
       assert.equal(await page.locator(".studio-launchers a").count(), 6);
-      for (const href of ["/studio/visual-editor.html", "/studio/themes.html", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history"]) {
+      for (const href of ["/studio-preview/visual-editor.html", "/studio-preview/themes.html", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history"]) {
         assert.equal(await page.locator(`.studio-launchers a[href="${href}"]`).count(), 1, `Missing dashboard shortcut: ${href}`);
       }
       const overflow = await page.evaluate(() => ({
