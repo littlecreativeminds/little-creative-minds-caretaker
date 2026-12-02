@@ -26,6 +26,15 @@ class StudioThemeLibraryTests(unittest.TestCase):
             self.assertIn(theme_id, self.loader)
             self.assertTrue((ROOT / "site" / "assets" / "themes" / (theme_id + ".svg")).is_file(), theme_id)
 
+    def test_each_of_the_fourteen_themes_has_its_own_animation(self):
+        theme_block = self.loader.split("var DEFAULTS", 1)[0]
+        motions = re.findall(r"motion:'([^']+)'", theme_block)
+        self.assertEqual(len(motions), 14)
+        self.assertEqual(len(set(motions)), 14)
+        for motion in motions:
+            self.assertIn("@keyframes lcm-" + motion, self.loader)
+            self.assertIn(".lcm-motion-" + motion, self.loader)
+
     def test_palette_values_are_hex_colors(self):
         theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
         palette_objects = re.findall(r"p:\{([^}]+)\}", theme_catalog)
