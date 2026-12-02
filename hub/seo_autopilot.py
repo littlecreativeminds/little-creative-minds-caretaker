@@ -72,6 +72,12 @@ def settled_dates(today=None, days=90):
     return start.isoformat(), end.isoformat()
 
 
+def live_publish_enabled(env=None):
+    """Publishing is disabled unless explicitly opted in with the exact value 'true'."""
+    env = os.environ if env is None else env
+    return str(env.get("SEO_AUTOPILOT_LIVE_PUBLISH", "false")).strip().lower() == "true"
+
+
 def refresh_access_token(client_id, client_secret, refresh_token, http=requests):
     response = http.post(TOKEN_URL, data={
         "client_id": client_id, "client_secret": client_secret,
@@ -330,7 +336,9 @@ def write_report(status, start, end, details=None, note=None):
         "status": status,
         "site": SITE_BASE,
         "data_range": {"start": start, "end": end},
-        "policy": "One existing page per run; title and description only; exact remote backup; live verification; automatic rollback on verification failure.",
+        "policy": ("Live publishing explicitly enabled: one existing page per run; title and description only; exact remote backup; live verification; automatic rollback on verification failure."
+                   if live_publish_enabled() else
+                   "SAFE MODE: Search Console read-only analysis only; live publishing disabled; no remote page downloads or website uploads."),
         "changes": details or [],
         "note": note,
     }
@@ -365,6 +373,16 @@ def main():
     if not candidates:
         write_report("monitoring_no_actionable_signal", start, end, note="No allowlisted page has at least two relevant non-brand queries in positions 4-30 and the minimum impression threshold. No page was changed.")
         print("No qualifying search opportunity; no website changes made.")
+        return 0
+
+    if not live_publish_enabled():
+        write_report(
+            "dry_run_candidates", start, end,
+            note=("Search Console read succeeded. Found " + str(len(candidates)) +
+                  " qualifying page candidate(s). Live publishing is disabled; no page was downloaded, edited, or uploaded.")
+        )
+        print("Search Console read succeeded; " + str(len(candidates)) +
+              " qualifying candidate(s). SAFE MODE: no website changes made.")
         return 0
 
     facts_path = Path("knowledge/business_info.md")
