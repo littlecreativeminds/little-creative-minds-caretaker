@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "fourth-of-july",
+  "name": "Fourth of July",
+  "emoji": "🇺🇸",
+  "description": "Celebratory red, navy, sky blue and crisp white.",
+  "motif": "🇺🇸",
+  "p": {
+    "pink": "#E98A91",
+    "purple": "#455F9B",
+    "turq": "#83BCE8",
+    "yellow": "#F6D36C",
+    "coral": "#D94C59",
+    "lpink": "#FBE8E9",
+    "white": "#FBFDFF",
+    "ink": "#243653"
+  },
+  "art": "fourth-of-july.svg",
+  "particles": [
+    "✦",
+    "★",
+    "✧"
+  ],
+  "motion": "firework-burst",
+  "specialMotion": null,
+  "font": "\"Trebuchet MS\",Arial,sans-serif"
+}
