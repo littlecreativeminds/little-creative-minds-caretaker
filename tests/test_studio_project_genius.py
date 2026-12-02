@@ -17,7 +17,7 @@ class StudioProjectGeniusTests(unittest.TestCase):
 
     def test_dashboard_has_all_ten_requested_destinations(self):
         self.assertEqual(len(re.findall(r'class="studio-launch"', self.home)), 10)
-        for label in ("Visual Website Editor", "Holiday & Seasonal Themes", "Photo Studio",
+        for label in ("Website Designer", "Holiday & Seasonal Themes", "Photo Studio",
                       "AI Design Assistant", "Project Genius", "Website Preview",
                       "My Saved Designs", "Publish & Restore", "Backups & Version History",
                       "Help & Guidance"):
