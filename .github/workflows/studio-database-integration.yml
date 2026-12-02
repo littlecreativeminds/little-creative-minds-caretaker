@@ -1,13 +1,13 @@
 name: Studio database migration integration
 on:
   pull_request:
-    branches: [main]
+    branches: [main, studio/holiday-theme-library]
     paths:
       - "supabase/migrations/**"
       - "tests/sql/**"
       - ".github/workflows/studio-database-integration.yml"
   push:
-    branches: ["studio/holiday-theme-library"]
+    branches: ["studio/holiday-theme-library", "studio/assistant-takeover-2026-12-02"]
     paths:
       - "supabase/migrations/**"
       - "tests/sql/**"
