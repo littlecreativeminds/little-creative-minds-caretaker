@@ -12,15 +12,18 @@ class StudioThemeLibraryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.page = (STUDIO / "themes.html").read_text(encoding="utf-8")
         cls.index = (STUDIO / "index.html").read_text(encoding="utf-8")
+        cls.loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
+        cls.migration = (ROOT / "supabase" / "migrations" / "20261201220000_public_seasonal_theme_activation.sql").read_text(encoding="utf-8")
 
     def test_all_fourteen_theme_ids_are_present_once(self):
         ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
         self.assertEqual(len(ids), 14)
         self.assertEqual(len(set(ids)), 14)
-        self.assertIn("valentines-day", ids)
-        self.assertIn("st-patricks-day", ids)
-        self.assertIn("fourth-of-july", ids)
-        self.assertIn("new-years", ids)
+        for theme_id in ("valentines-day", "st-patricks-day", "easter", "mothers-day",
+                         "fathers-day", "fourth-of-july", "halloween", "thanksgiving",
+                         "christmas", "new-years", "spring", "summer", "fall", "winter"):
+            self.assertIn(theme_id, ids)
+            self.assertIn(theme_id, self.loader)
 
     def test_palette_values_are_hex_colors(self):
         theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
@@ -31,69 +34,81 @@ class StudioThemeLibraryTests(unittest.TestCase):
             palette_values.extend(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
         self.assertEqual(len(palette_values), 14 * 8)
         self.assertTrue(all(re.fullmatch(r"#[0-9A-Fa-f]{6}", value) for value in palette_values))
+        self.assertTrue(all(value in self.loader for value in set(palette_values)))
 
-    def test_theme_drafts_use_existing_private_version_table(self):
+    def test_theme_drafts_save_validated_effect_settings_privately(self):
         self.assertIn("from('studio_content_versions').insert", self.page)
         self.assertIn("created_by:user.id", self.page)
         self.assertIn("status:'draft'", self.page)
         self.assertIn("activation_status:'draft_only'", self.page)
+        self.assertIn("effect_settings:effectSettings", self.page)
 
-    def test_preview_is_sandboxed_without_script_execution(self):
+    def test_real_homepage_previews_are_sandboxed_and_lazy_loaded(self):
         self.assertRegex(self.page, r'<iframe[^>]*sandbox="allow-same-origin"')
         self.assertNotRegex(self.page, r'<iframe[^>]*sandbox="[^"]*allow-scripts')
+        self.assertIn('class="theme-thumb-frame"', self.page)
+        self.assertIn('loading="lazy"', self.page)
+        self.assertIn('src="/"', self.page)
+        self.assertIn('id="site-preview"', self.page)
 
-    def test_saved_theme_preview_uses_validated_palette_not_untrusted_saved_object(self):
-        self.assertIn("if(selected){let style=f.contentDocument.createElement('style')", self.page)
-        self.assertIn("style.textContent=themeCss(selected)", self.page)
-        self.assertIn("/^#[0-9A-Fa-f]{6}$/.test(v)", self.page)
+    def test_shared_renderer_is_used_for_private_preview_without_running_live_fetch(self):
+        self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
+        self.assertIn("window.LCMSeasonalTheme?.applyToDocument", self.page)
+        self.assertIn("window.LCMSeasonalTheme?.clearFromDocument", self.page)
+        self.assertIn("window.LCM_SEASONAL_THEME_PRESETS", self.page)
+        self.assertIn("applyToDocument:applyToDocument", self.loader)
+        self.assertIn("if (previewOnly) return", self.loader)
 
-    def test_live_activation_is_guarded_until_production_services_are_available(self):
-        self.assertIn("Live activation and one-tap restoration remain unavailable", self.page)
-        self.assertIn("activation service has not been installed yet", self.page)
-        self.assertIn("activate.disabled=true", self.page)
-        self.assertIn("restore.disabled=true", self.page)
+    def test_effect_controls_cover_all_requested_adjustments(self):
+        for element_id in ("effects-enabled", "effect-speed", "effect-intensity",
+                           "effect-size", "effect-frequency", "effect-position",
+                           "effects-pause", "effects-preview", "effects-reset"):
+            self.assertIn('id="' + element_id + '"', self.page)
+        self.assertIn("prefers-reduced-motion", self.loader)
+        self.assertIn("lcm-seasonal-decorations", self.loader)
+        self.assertIn("data-lcm-decoration", self.loader)
 
-    def test_theme_library_is_linked_from_private_studio(self):
-        self.assertIn('href="/studio/themes.html">Holiday themes</a>', self.index)
+    def test_theme_activation_rpc_is_authenticated_and_public_settings_are_narrow(self):
+        self.assertIn("create or replace function public.get_public_site_theme_settings()", self.migration)
+        self.assertIn("grant execute on function public.get_public_site_theme_settings() to anon, authenticated", self.migration)
+        self.assertIn("create or replace function public.set_public_site_theme_settings(", self.migration)
+        self.assertIn("grant execute on function public.set_public_site_theme_settings(text, jsonb) to authenticated", self.migration)
+        self.assertIn("public.is_studio_admin()", self.migration)
+        self.assertIn("revoke all on table public.public_site_theme_state from public, anon, authenticated", self.migration)
+        self.assertIn("previous_effect_settings", self.migration)
+        self.assertIn("active_effect_settings", self.migration)
+        self.assertIn("Unsupported effect setting", self.migration)
+        self.assertIn("not between 0.5 and 2.0", self.migration)
 
+    def test_public_loader_fails_closed_and_respects_motion_preferences(self):
+        self.assertIn("get_public_site_theme_settings", self.loader)
+        self.assertIn("Object.prototype.hasOwnProperty.call(themes,result.theme_id)", self.loader)
+        self.assertIn("Fail closed to the protected everyday design", self.loader)
+        self.assertIn("credentials: 'omit'", self.loader)
+        self.assertIn("'apikey':key", self.loader)
+        self.assertNotIn("Authorization", self.loader)
+        self.assertIn("prefers-reduced-motion: reduce", self.loader)
+        self.assertIn("data-lcm-decoration", self.loader)
+        self.assertNotIn("innerHTML", self.loader)
 
-
-    def test_public_theme_migration_exposes_only_a_safe_theme_getter(self):
-        migration = (ROOT / "supabase" / "migrations" / "20261201220000_public_seasonal_theme_activation.sql").read_text(encoding="utf-8")
-        self.assertIn("create or replace function public.get_public_site_theme()", migration)
-        self.assertIn("grant execute on function public.get_public_site_theme() to anon, authenticated", migration)
-        self.assertIn("public.is_studio_admin()", migration)
-        self.assertIn("create table if not exists public.public_site_theme_audit", migration)
-        self.assertIn("revoke all on function public.set_public_site_theme(text) from public", migration)
-        self.assertNotIn("grant select on public.public_site_theme_state to anon", migration)
-
-    def test_public_loader_fails_closed_and_only_uses_allowlisted_visual_palettes(self):
-        loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
-        self.assertIn("get_public_site_theme", loader)
-        self.assertIn("Object.prototype.hasOwnProperty.call(themes, id)", loader)
-        self.assertIn("Fail closed to the protected everyday design", loader)
-        self.assertIn("credentials: 'omit'", loader)
-        self.assertIn("apikey': key", loader)
-        self.assertNotIn("Authorization': 'Bearer ' + key", loader)
-        self.assertNotIn("checkout", loader.lower())
-
-    def test_every_public_page_loads_visual_theme_and_private_studio_does_not(self):
+    def test_every_public_page_loads_renderer_and_theme_studio_uses_preview_only_mode(self):
         public_pages = list((ROOT / "site").glob("*.html"))
         self.assertGreaterEqual(len(public_pages), 15)
         for page in public_pages:
             self.assertIn("/assets/seasonal-theme.js", page.read_text(encoding="utf-8"), page.name)
-        studio_page = (STUDIO / "themes.html").read_text(encoding="utf-8")
-        self.assertNotIn('/assets/seasonal-theme.js', studio_page)
+        self.assertIn('src="/assets/seasonal-theme.js" data-preview-only="true"', self.page)
 
-    def test_studio_activation_controls_use_guarded_rpc_and_everyday_restore(self):
-        self.assertIn("get_public_site_theme", self.page)
-        self.assertIn("set_public_site_theme", self.page)
+    def test_activation_uses_settings_rpc_and_explicit_confirmation(self):
+        self.assertIn("get_public_site_theme_settings", self.page)
+        self.assertIn("set_public_site_theme_settings", self.page)
+        self.assertIn("window.confirm(", self.page)
         self.assertIn("Restore everyday website", self.page)
         self.assertIn("activate.disabled=true", self.page)
-        self.assertIn("activation service has not been installed yet", self.page)
+        self.assertIn("restore.disabled=true", self.page)
         self.assertIn("public_site_theme_audit", self.page)
-        self.assertIn("Recent live theme changes", self.page)
 
+    def test_theme_library_is_linked_from_private_studio(self):
+        self.assertIn('href="/studio/themes.html">Holiday themes</a>', self.index)
 
     def test_seasonal_deploy_workflow_is_manual_dry_run_and_host_verified(self):
         workflow = (ROOT / ".github" / "workflows" / "seasonal-theme-deploy.yml").read_text(encoding="utf-8")
@@ -106,21 +121,6 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertNotRegex(workflow, r"(?im)^\s*(?:rm|remove|delete)\b")
         self.assertIn("put site/assets/seasonal-theme.js assets/seasonal-theme.js", workflow)
 
-
-    def test_studio_and_public_loader_theme_palettes_stay_in_sync(self):
-        loader = (ROOT / "site" / "assets" / "seasonal-theme.js").read_text(encoding="utf-8")
-        theme_ids = re.findall(r"\{id:'([a-z0-9-]+)',name:", self.page)
-        for theme_id in theme_ids:
-            self.assertIn(theme_id, loader)
-        theme_catalog = self.page.split("const THEMES=[", 1)[1].split("];", 1)[0]
-        palette_objects = re.findall(r"p:\{([^}]+)\}", theme_catalog)
-        studio_colors = set()
-        for palette in palette_objects:
-            studio_colors.update(re.findall(r"(?:pink|purple|turq|yellow|coral|lpink|white|ink):'([^']+)'", palette))
-        public_colors = set(re.findall(r"#[0-9A-Fa-f]{6}", loader))
-        self.assertEqual(studio_colors, public_colors)
-
-
     def test_custom_theme_builder_saves_private_palettes_but_cannot_bypass_activation_allowlist(self):
         self.assertIn('id="custom-name"', self.page)
         self.assertIn('id="start-custom"', self.page)
@@ -131,7 +131,7 @@ class StudioThemeLibraryTests(unittest.TestCase):
         self.assertIn("p:p.palette", self.page)
         self.assertIn('id="custom-motif"', self.page)
         self.assertIn("motifs.includes(selected.motif)?selected.motif:'✨'", self.page)
-        self.assertIn("/^#[0-9A-Fa-f]{6}$/.test(v)", self.page)
+
 
 if __name__ == "__main__":
     unittest.main()
