@@ -62,8 +62,10 @@ jobs:
           set -euo pipefail
           test -f site/assets/seasonal-theme.js
           test -f site/assets/visual-content.js
+          test -f site/assets/themes/manifest.json
           for theme in valentines-day st-patricks-day easter mothers-day fathers-day fourth-of-july halloween thanksgiving christmas new-years spring summer fall winter; do
             test -f "site/assets/themes/$theme.svg"
+            test -f "site/assets/themes/$theme.json"
           done
           for page in 404.html about.html class.html classes.html contact.html draw.html faq.html gallery.html index.html make-at-home.html pricing.html privacy.html referral-card.html register.html safety.html terms.html what-to-expect.html; do
             test -f "site/$page"
@@ -72,7 +74,7 @@ jobs:
           for page in index.html about.html classes.html gallery.html faq.html what-to-expect.html make-at-home.html draw.html; do
             grep -q '/assets/visual-content.js' "site/$page"
           done
-          echo "Verified 17 public HTML pages, the seasonal theme loader, 14 original theme illustrations, and the visual renderer on its 8 allowlisted pages."
+          echo "Verified 17 public HTML pages, the seasonal theme loader, 14 theme JSON definitions, the manifest, 14 original illustrations, and the visual renderer on its 8 allowlisted pages."
       - name: Validate verified One.com settings
         if: ${{ inputs.dry_run == false }}
         env:
@@ -116,7 +118,7 @@ jobs:
             printf 'put site/assets/seasonal-theme.js assets/seasonal-theme.js\n'
             printf 'put site/assets/visual-content.js assets/visual-content.js\n'
             printf '%s\n' "-mkdir $SFTP_REMOTE_DIR/assets" "-mkdir $SFTP_REMOTE_DIR/assets/themes" "cd $SFTP_REMOTE_DIR/assets/themes"
-            for artwork in site/assets/themes/*.svg; do
+            for artwork in site/assets/themes/*.svg site/assets/themes/*.json; do
               printf 'put %s %s\n' "$artwork" "${artwork##*/}"
             done
           } > "$RUNNER_TEMP/seasonal-theme-deploy.sftp"
