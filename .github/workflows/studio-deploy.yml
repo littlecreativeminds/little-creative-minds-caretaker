@@ -67,7 +67,7 @@ jobs:
           set -euo pipefail
           test -n "$SFTP_PASSWORD" || { echo "::error::Missing Actions secret SFTP_PASSWORD."; exit 1; }
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
           ACTUAL_FINGERPRINT="$(ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 | awk '{print $2}')"
           test "$ACTUAL_FINGERPRINT" = "$SFTP_EXPECTED_FINGERPRINT" || { echo "::error::Pinned One.com host key fingerprint mismatch."; exit 1; }
@@ -83,13 +83,13 @@ jobs:
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
         run: |
           set -euo pipefail
-          printf '%s\\n' "pwd" "ls -l $SFTP_REMOTE_DIR" > "$RUNNER_TEMP/studio-readonly-check.sftp"
-          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \\
-            -oBatchMode=no \\
-            -P "$SFTP_PORT" \\
-            -oStrictHostKeyChecking=yes \\
-            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \\
-            -b "$RUNNER_TEMP/studio-readonly-check.sftp" \\
+          printf '%s\n' "pwd" "ls -l $SFTP_REMOTE_DIR" > "$RUNNER_TEMP/studio-readonly-check.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \
+            -oBatchMode=no \
+            -P "$SFTP_PORT" \
+            -oStrictHostKeyChecking=yes \
+            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -b "$RUNNER_TEMP/studio-readonly-check.sftp" \
             "$SFTP_USER@$SFTP_HOST"
           echo "Read-only connection check passed. No remote files were created, uploaded, changed, or deleted."
       - name: Upload only private Studio files (separate approval required)
@@ -99,12 +99,12 @@ jobs:
         run: |
           set -euo pipefail
           REMOTE_STUDIO_DIR="${SFTP_REMOTE_DIR%/}/studio"
-          printf '%s\\n' "-mkdir $REMOTE_STUDIO_DIR" "cd $REMOTE_STUDIO_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-deploy.sftp"
-          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \\
-            -oBatchMode=no \\
-            -P "$SFTP_PORT" \\
-            -oStrictHostKeyChecking=yes \\
-            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \\
-            -b "$RUNNER_TEMP/studio-deploy.sftp" \\
+          printf '%s\n' "-mkdir $REMOTE_STUDIO_DIR" "cd $REMOTE_STUDIO_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" > "$RUNNER_TEMP/studio-deploy.sftp"
+          SSHPASS="$SFTP_PASSWORD" sshpass -e sftp \
+            -oBatchMode=no \
+            -P "$SFTP_PORT" \
+            -oStrictHostKeyChecking=yes \
+            -oUserKnownHostsFile="$HOME/.ssh/known_hosts" \
+            -b "$RUNNER_TEMP/studio-deploy.sftp" \
             "$SFTP_USER@$SFTP_HOST"
           echo "Only private Studio files were uploaded to /studio/. No public-root files were uploaded and no remote deletion was performed."
