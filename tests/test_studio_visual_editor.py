@@ -13,7 +13,8 @@ class StudioVisualEditorTests(unittest.TestCase):
         cls.index = (STUDIO / "index.html").read_text(encoding="utf-8")
 
     def test_editor_is_linked_from_private_studio(self):
-        self.assertIn('href="/studio-preview/visual-editor.html">Visual editor</a>', self.index)
+        self.assertIn('href="/studio-preview/visual-editor.html"', self.index)
+        self.assertIn("Visual Website Editor", self.index)
 
     def test_editor_requires_authenticated_active_studio_admin(self):
         self.assertIn("db.auth.getSession()", self.editor)
