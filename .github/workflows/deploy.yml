@@ -16,7 +16,7 @@ permissions:
 concurrency: deploy
 jobs:
   deploy:
-    if: ${{ false }} # Production deployment paused while Claude's One.com website build is the source of truth.
+    if: ${{ false }} # OWNER LOCK: no automatic or manual production uploads to One.com without fresh explicit owner approval.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
