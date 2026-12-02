@@ -63,13 +63,13 @@ jobs:
           sudo apt-get install -y sshpass
           : "${SFTP_KNOWN_HOSTS:?Missing repository variable SFTP_KNOWN_HOSTS. Add the verified One.com SSH host-key line before preview upload.}"
           install -m 700 -d "$HOME/.ssh"
-          printf '%s\\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
           ssh-keygen -F ssh.cdix206me.service.one -f "$HOME/.ssh/known_hosts" | grep -q "ssh-ed25519" || { echo "::error::The verified One.com ED25519 host key is missing from SFTP_KNOWN_HOSTS."; exit 1; }
           ACTUAL_FINGERPRINT="$(ssh-keygen -lf "$HOME/.ssh/known_hosts" -E sha256 | awk '{print $2}')"
           test "$ACTUAL_FINGERPRINT" = "SHA256:iDgAh/1dj9HyXk3nOztS6nK7jJI1IyR2uUrxDCF9kI8" || { echo "::error::Pinned One.com host-key fingerprint mismatch."; exit 1; }
           REMOTE_PREVIEW_DIR="${SFTP_REMOTE_DIR%/}/studio-preview"
-          printf '%s\\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" "-mkdir $REMOTE_PREVIEW_DIR/assets" "-mkdir $REMOTE_PREVIEW_DIR/assets/themes" "cd $REMOTE_PREVIEW_DIR/assets" "lcd $GITHUB_WORKSPACE/site/assets" "put seasonal-theme.js" "cd $REMOTE_PREVIEW_DIR/assets/themes" "lcd $GITHUB_WORKSPACE/site/assets/themes" "put *.svg" "put *.json" > "$RUNNER_TEMP/studio-preview.sftp"
+          printf '%s\n' "-mkdir $REMOTE_PREVIEW_DIR" "cd $REMOTE_PREVIEW_DIR" "lcd $GITHUB_WORKSPACE/site/studio" "put *" "-mkdir $REMOTE_PREVIEW_DIR/assets" "-mkdir $REMOTE_PREVIEW_DIR/assets/themes" "cd $REMOTE_PREVIEW_DIR/assets" "lcd $GITHUB_WORKSPACE/site/assets" "put seasonal-theme.js" "cd $REMOTE_PREVIEW_DIR/assets/themes" "lcd $GITHUB_WORKSPACE/site/assets/themes" "put *.svg" "put *.json" > "$RUNNER_TEMP/studio-preview.sftp"
           echo "Testing One.com SFTP connectivity over IPv4..."
           SSHPASS="$SFTP_PASSWORD" sshpass -e sftp -4 -oBatchMode=no -P 22 -oStrictHostKeyChecking=yes -oUserKnownHostsFile="$HOME/.ssh/known_hosts" -b "$RUNNER_TEMP/studio-preview.sftp" cdix206me_ssh@ssh.cdix206me.service.one
           echo "Studio pages and isolated preview-only theme assets uploaded under studio-preview. No production-root upload or remote deletion was performed."
