@@ -21,7 +21,7 @@ permissions:
   pull-requests: write
 jobs:
   edit:
-    if: ${{ false }} # Paused while Claude's uploaded website and Studio build are reconciled.
+    if: ${{ false }} # OWNER LOCK: AI may not create or publish website edits until the owner explicitly approves a release.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
