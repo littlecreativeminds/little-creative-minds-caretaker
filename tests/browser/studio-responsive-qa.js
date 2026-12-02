@@ -63,7 +63,7 @@ const assert = require("node:assert/strict");
       });
       await page.locator(".studio-welcome").waitFor();
       assert.equal(await page.locator(".studio-launchers a").count(), 10);
-      for (const href of ["/studio-preview/visual-editor.html", "/studio-preview/themes.html", "/studio-preview/project-genius.html", "/studio-preview/release-center.html", "/studio-preview/release-center.html#backups", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history", "#studio-help"]) {
+      for (const href of ["/studio-preview/visual-editor.html", "/studio-preview/themes.html", "/studio-preview/project-genius.html", "/studio-preview/release-center.html", "/studio-preview/release-center.html#backups", "/studio-preview/help.html", "#photo-library", "#creative-planner", "#actual-page-preview", "#change-history", "#studio-help"]) {
         assert.equal(await page.locator(`.studio-launchers a[href="${href}"]`).count(), 1, `Missing dashboard shortcut: ${href}`);
       }
       const overflow = await page.evaluate(() => ({
@@ -77,7 +77,7 @@ const assert = require("node:assert/strict");
       await page.close();
     }
 
-    for (const route of ["/studio/project-genius.html", "/studio/photo-studio.html", "/studio/release-center.html"]) {
+    for (const route of ["/studio/project-genius.html", "/studio/photo-studio.html", "/studio/release-center.html", "/studio/help.html"]) {
       for (const width of [320, 390, 768, 1440]) {
         const page = await browser.newPage({ viewport: { width, height: 900 } });
         await page.route("**/*", routeRequest => {
@@ -115,7 +115,7 @@ const assert = require("node:assert/strict");
       await page.close();
     }
 
-    console.log("Browser QA passed: 10 Studio dashboard destinations, Project Genius, Photo Studio, and Release Center responsive layouts, 14 real-site theme thumbnails, safe preview sandbox, reduced-motion-aware effects, locked live controls; public homepage responsive widths 320/390/768/1440px.");
+    console.log("Browser QA passed: 10 Studio dashboard destinations, Project Genius, Photo Studio, Release Center, and Help responsive layouts, 14 real-site theme thumbnails, safe preview sandbox, reduced-motion-aware effects, locked live controls; public homepage responsive widths 320/390/768/1440px.");
   } finally {
     await browser.close();
   }
