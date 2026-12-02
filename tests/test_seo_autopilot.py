@@ -59,10 +59,12 @@ class SEOAutopilotTests(unittest.TestCase):
         
     def test_rejects_markup_and_unsupported_age_claims(self):
         with self.assertRaises(ValueError):
-            seo.validate_metadata("Creative Classes for Kids | LCM", "Great classes for children ages 4-10 with amazing outcomes and fun.")
+            seo.validate_metadata("Creative Classes for Kids | LCM", "Explore creative learning experiences for children ages 4-10 with amazing outcomes and fun activities for families in Florida.")
         
     def test_no_remote_path_traversal(self):
-        self.assertFalse(seo.re.fullmatch(r"/customers/6/7/2/cdix206me/webroots/[A-Za-z0-9._/-]+", "/customers/6/7/2/cdix206me/webroots/../../other"))
+        with self.assertRaises(ValueError):
+            seo.validate_remote_dir("/customers/6/7/2/cdix206me/webroots/../../other")
+        self.assertTrue(seo.validate_remote_dir("/customers/6/7/2/cdix206me/webroots/c9c0399e").endswith("c9c0399e"))
         
     def test_ignores_malformed_rows(self):
         self.assertEqual(seo.build_candidates([None, {"keys": ["a"], "impressions": 20}]), [])
