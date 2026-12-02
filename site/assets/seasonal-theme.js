@@ -47,7 +47,7 @@
 
   fetch(url + '/rest/v1/rpc/get_public_site_theme', {
     method: 'POST',
-    headers: {'apikey': key, 'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'},
+    headers: {'apikey': key, 'Content-Type': 'application/json'},
     body: '{}',
     cache: 'no-store',
     credentials: 'omit'
