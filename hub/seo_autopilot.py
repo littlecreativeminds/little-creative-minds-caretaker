@@ -165,11 +165,11 @@ def _page_from_url(url, allowed_pages=None):
 
 
 def has_noindex(document):
-    for tag in re.findall(r"<meta\\b[^>]*>", document, re.I):
-        name = re.search(r"\\bname\\s*=\\s*(['\\\"])(.*?)\\1", tag, re.I)
-        content = re.search(r"\\bcontent\\s*=\\s*(['\\\"])(.*?)\\1", tag, re.I)
+    for tag in re.findall(r"<meta\b[^>]*>", document, re.I):
+        name = re.search(r"\bname\s*=\s*(['\"])(.*?)\1", tag, re.I)
+        content = re.search(r"\bcontent\s*=\s*(['\"])(.*?)\1", tag, re.I)
         if name and content and name.group(2).strip().lower() == "robots":
-            if re.search(r"\\bnoindex\\b", content.group(2), re.I):
+            if re.search(r"\bnoindex\b", content.group(2), re.I):
                 return True
     return False
 
