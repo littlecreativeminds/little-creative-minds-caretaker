@@ -41,6 +41,12 @@ class SEOAutopilotTests(unittest.TestCase):
         self.assertEqual(result[0]["page"], "classes.html")
         self.assertEqual(result[0]["impressions"], 21)
 
+    def test_sitemap_marketing_pages_are_allowlisted_but_legal_pages_are_not(self):
+        for page in ("gallery.html", "art-kit.html", "draw.html", "referral-card.html", "project-genius.html", "indoor-activities-volusia.html"):
+            self.assertEqual(seo._page_from_url("https://littlecreativemindsfl.com/" + page), page)
+        self.assertIsNone(seo._page_from_url("https://littlecreativemindsfl.com/privacy.html"))
+        self.assertIsNone(seo._page_from_url("https://littlecreativemindsfl.com/terms.html"))
+
     def test_candidate_ignores_irrelevant_brand_and_unallowlisted_pages(self):
         rows = [
             {"keys": ["little creative minds", "https://littlecreativemindsfl.com/"], "impressions": 100, "position": 5},
