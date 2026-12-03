@@ -3,7 +3,7 @@ from unittest.mock import patch
 
 import requests
 
-from hub.llm import ask_gemini, parse_json
+from hub.llm import ask_ai, ask_gemini, ask_openrouter, parse_json
 
 
 class FakeResponse:
@@ -95,6 +95,47 @@ class GeminiReliabilityTests(unittest.TestCase):
     def test_parse_json_rejects_non_object(self):
         with self.assertRaises(ValueError):
             parse_json('[{"reply":"no"}]')
+
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-openrouter-key"}, clear=True)
+    @patch("hub.llm.requests.post")
+    def test_openrouter_uses_fixed_free_router_and_json_mode(self, post):
+        response = FakeResponse(payload={
+            "choices": [{"message": {"content": '{"category":"hours","escalate":false,"reply":"Hello"}'}}]
+        })
+        post.return_value = response
+        result = ask_openrouter("system", "user")
+        self.assertIn('"category":"hours"', result)
+        self.assertEqual(post.call_args.args[0], "https://openrouter.ai/api/v1/chat/completions")
+        self.assertEqual(post.call_args.kwargs["json"]["model"], "openrouter/free")
+        self.assertEqual(post.call_args.kwargs["json"]["response_format"], {"type": "json_object"})
+        self.assertEqual(post.call_args.kwargs["headers"]["Authorization"], "Bearer test-openrouter-key")
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-openrouter-key"}, clear=True)
+    @patch("hub.llm.ask_gemini", side_effect=RuntimeError("GEMINI_API_KEY is not set"))
+    @patch("hub.llm.ask_openrouter", return_value='{"category":"hours","escalate":false,"reply":"Free fallback"}')
+    def test_ai_uses_openrouter_when_gemini_key_is_absent(self, openrouter, gemini):
+        result = ask_ai("system", "user")
+        self.assertIn("Free fallback", result)
+        openrouter.assert_called_once()
+
+    @patch.dict("os.environ", {"GEMINI_API_KEY": "test-key", "OPENROUTER_API_KEY": "test-openrouter-key"})
+    @patch("hub.llm.ask_gemini", side_effect=requests.Timeout("temporary"))
+    @patch("hub.llm.ask_openrouter", return_value='{"category":"hours","escalate":false,"reply":"Fallback"}')
+    def test_ai_falls_back_to_openrouter_after_gemini_timeout(self, openrouter, gemini):
+        result = ask_ai("system", "user")
+        self.assertIn("Fallback", result)
+        openrouter.assert_called_once()
+
+    @patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-openrouter-key"}, clear=True)
+    @patch("hub.llm.requests.post")
+    def test_openrouter_rejects_paid_model_override_by_not_accepting_one(self, post):
+        post.return_value = FakeResponse(payload={
+            "choices": [{"message": {"content": '{"ok":true}'}}]
+        })
+        ask_openrouter("system", "user")
+        self.assertEqual(post.call_args.kwargs["json"]["model"], "openrouter/free")
+
 
 
 if __name__ == "__main__":
