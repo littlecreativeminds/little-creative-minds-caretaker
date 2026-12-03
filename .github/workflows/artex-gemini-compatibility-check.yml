@@ -52,7 +52,8 @@ jobs:
             echo "::error::Gemini model-list request failed (HTTP $http_code; provider status: $provider_status; message: $provider_message)."
             exit 1
           fi
-          jq -r '.models[]? | select((.supportedGenerationMethods // []) | index("generateContent")) | .name' "$response_file" | sed 's#^models/##' | grep '^gemini-' | head -n 20
+          echo "Gemini models supporting generateContent:"
+          jq -r '.models[]? | select((.supportedGenerationMethods // []) | index("generateContent")) | .name' "$response_file" | sed 's#^models/##' | grep '^gemini-' | sort
           echo "Gemini API key authenticated and model catalog retrieved (key value withheld)."
 
       - name: Test Gemini OpenAI-compatible chat endpoint
