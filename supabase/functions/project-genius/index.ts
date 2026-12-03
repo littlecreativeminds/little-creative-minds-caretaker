@@ -9,7 +9,9 @@ const GEMINI_MODEL = !CONFIGURED_GEMINI_MODEL || CONFIGURED_GEMINI_MODEL === 'ge
   : CONFIGURED_GEMINI_MODEL;
 const GROQ_KEY = (Deno.env.get('GROQ_API_KEY') || '').trim();
 const OPENROUTER_KEY = (Deno.env.get('OPENROUTER_API_KEY') || '').trim();
-const GROQ_MODEL = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
+const GROQ_MODEL_CANDIDATE = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
+const GROQ_FREE_MODELS = new Set(['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+const GROQ_MODEL = GROQ_FREE_MODELS.has(GROQ_MODEL_CANDIDATE) ? GROQ_MODEL_CANDIDATE : 'openai/gpt-oss-120b';
 const ORIGINS = ['https://littlecreativemindsfl.com', 'https://www.littlecreativemindsfl.com'];
 const TIMES = [15, 30, 45, 60, 90, 120];
 const SKILLS = ['fine motor', 'creativity', 'STEM', 'language', 'sensory play', 'problem solving', 'gross motor', 'color and design', 'math', 'nature'];
