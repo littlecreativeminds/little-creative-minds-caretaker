@@ -9,11 +9,11 @@
     "/", "/about.html", "/classes.html", "/gallery.html", "/faq.html",
     "/what-to-expect.html", "/make-at-home.html", "/draw.html",
   ]);
-  const SELECTABLE = "h1,h2,h3,h4,p,img,section,article,div:not(.xl):not(.xl *),li,blockquote,main";
+  const SELECTABLE = "h1,h2,h3,h4,p,img,section,article,div:not(.xl):not(.xl *):not([data-lcm-decoration]):not([data-lcm-decoration] *),li,blockquote,main";
   const BLOCKED = /register|checkout|payment|cart|form|signature|schedule|class-data|customer|account|contact-form|policy|terms|privacy/i;
 
   function isProtected(el) {
-    if (!el || el.closest("form,button,a,input,select,textarea,nav,footer,header,[data-protected],.registration,.checkout,.payment")) return true;
+    if (!el || el.closest("form,button,a,input,select,textarea,nav,footer,header,[data-protected],[data-lcm-decoration],.registration,.checkout,.payment")) return true;
     if (BLOCKED.test([el.id, el.className, el.getAttribute("aria-label") || ""].join(" "))) return true;
     if (["SECTION", "ARTICLE", "DIV"].includes(el.tagName) &&
         el.querySelector("form,input,select,textarea,button,[data-protected],.registration,.checkout,.payment,[id*='checkout' i],[id*='register' i]")) return true;

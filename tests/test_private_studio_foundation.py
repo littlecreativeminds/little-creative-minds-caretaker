@@ -354,6 +354,9 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("- dry_run", workflow)
         self.assertIn("- connection_check", workflow)
         self.assertIn("- deploy", workflow)
+        self.assertIn("Block legacy production deployment path", workflow)
+        self.assertIn("Production deployment to /studio/ is disabled", workflow)
+        self.assertIn("exit 1", workflow)
         self.assertIn('refs/heads/main', workflow)
         self.assertIn("site/studio/index.html", workflow)
         self.assertIn("REMOTE_STUDIO_DIR=", workflow)
@@ -445,7 +448,7 @@ class PrivateStudioFoundationTests(unittest.TestCase):
         self.assertIn("explicit owner approval", self.owner_checklist)
         self.assertIn("GEMINI_API_KEY", self.owner_checklist)
         self.assertIn("SFTP_KNOWN_HOSTS", self.owner_checklist)
-        self.assertIn("does not yet publish", self.owner_checklist)
+        self.assertIn("Live publishing, complete public-site backup, and full-site restore remain disabled.", self.owner_checklist)
         self.assertIn("Never paste passwords", self.owner_checklist)
 
     def test_ai_assistant_supports_safe_multi_turn_refinement(self):

@@ -13,7 +13,8 @@ class StudioVisualEditorTests(unittest.TestCase):
         cls.index = (STUDIO / "index.html").read_text(encoding="utf-8")
 
     def test_editor_is_linked_from_private_studio(self):
-        self.assertIn('href="/studio/visual-editor.html">Visual editor</a>', self.index)
+        self.assertIn('href="/studio-preview/visual-editor.html"', self.index)
+        self.assertIn("Website Designer", self.index)
 
     def test_editor_requires_authenticated_active_studio_admin(self):
         self.assertIn("db.auth.getSession()", self.editor)
@@ -56,6 +57,10 @@ class StudioVisualEditorTests(unittest.TestCase):
         self.assertIn("['SECTION','ARTICLE'].includes(child.tagName)", self.editor)
 
     def test_preview_excludes_entire_generated_holiday_decoration_from_element_keys(self):
+        self.assertIn("data-lcm-decoration", self.editor)
+        self.assertIn('href="/studio-preview/"', self.editor)
+        self.assertIn("location.href='/studio-preview/'", self.editor)
+        self.assertIn("data-lcm-decoration", (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8"))
         self.assertIn("div:not(.xl):not(.xl *)", self.editor)
         self.assertIn("div:not(.xl):not(.xl *)", (ROOT / "site/assets/visual-content.js").read_text(encoding="utf-8"))
 

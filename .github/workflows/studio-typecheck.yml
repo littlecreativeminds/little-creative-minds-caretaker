@@ -50,19 +50,30 @@ jobs:
           deno check supabase/functions/studio-design-assistant/index.ts
           deno check supabase/functions/studio-delete-asset/index.ts
           deno check supabase/functions/studio-publish-visual-draft/index.ts
-      - name: Syntax-check the Studio browser script
+      - name: Syntax-check every Studio page script
         run: |
           python - <<'PY'
           import re
           from pathlib import Path
-          html = Path("site/studio/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script>([\s\S]*?)</script>", html)
-          if not scripts:
-              raise SystemExit("No inline Studio script was found")
-          Path("/tmp/studio-inline.js").write_text(scripts[-1], encoding="utf-8")
+          import subprocess
+
+          count = 0
+          for html_path in sorted(Path("site/studio").glob("*.html")):
+              html = html_path.read_text(encoding="utf-8")
+              scripts = re.findall(r"<script(?:\s[^>]*)?>([\s\S]*?)</script>", html)
+              for index, script in enumerate(scripts):
+                  if not script.strip():
+                      continue
+                  target = Path("/tmp") / f"studio-{html_path.stem}-{index}.js"
+                  target.write_text(script, encoding="utf-8")
+                  subprocess.run(["node", "--check", str(target)], check=True)
+                  count += 1
+          if not count:
+              raise SystemExit("No inline Studio scripts were syntax-checked")
+          print(f"Syntax-checked {count} inline scripts across Studio pages")
           PY
-          node --check /tmp/studio-inline.js
           node --check site/assets/seasonal-theme.js
+          node --check tests/browser/studio-responsive-qa.js
 
       - name: Syntax-check deployment shell scripts
         run: |
@@ -75,6 +86,8 @@ jobs:
               ".github/workflows/deploy.yml",
               ".github/workflows/studio-preview.yml",
               ".github/workflows/studio-deploy.yml",
+              ".github/workflows/seasonal-theme-deploy.yml",
+              ".github/workflows/studio-takeover-validation.yml",
           ]:
               lines = Path(name).read_text(encoding="utf-8").splitlines()
               scripts = []

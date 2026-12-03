@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Publish, Restore & Backups | Little Creative Minds Studio</title>
+<link rel="icon" href="/assets/favicon.png" type="image/png"><link rel="stylesheet" href="/assets/style.css">
+<style>
+body{margin:0;background:linear-gradient(145deg,#fff8fa,#f8f5fb 52%,#eef9f5);color:#342b3c}.wrap{width:min(100% - 22px,1180px);margin:auto;padding:18px 0 44px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top a,.top button{min-height:42px;padding:8px 13px;border:1px solid #d9cde1;border-radius:11px;background:#fff;color:#4a3a55;text-decoration:none}.panel{background:#fff;border:1px solid #e6dbea;border-radius:18px;padding:clamp(14px,3vw,22px);margin:14px 0;box-shadow:0 8px 26px #392b480c}.intro{background:linear-gradient(120deg,#fff0f5,#f2edfb 55%,#e8f8f3)}.intro h1{font-size:clamp(1.8rem,5vw,2.5rem);margin:6px 0}.eyebrow{font-size:.78rem;font-weight:800;letter-spacing:.09em;color:#765b87}.muted,.hint{color:#6d6076}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.status{padding:12px 14px;border-radius:12px;background:#f2edf6;margin:12px 0}.status.error{background:#fff0ed}.status.success{background:#edf8f4}.notice{border-left:4px solid #d19b45;background:#fff9ed;padding:13px 15px;border-radius:10px}.notice.good{border-color:#66a98f;background:#f0faf5}.notice strong{display:block;margin-bottom:4px}.list{display:grid;gap:8px;padding:0;list-style:none}.item{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;border:1px solid #e8dfeb;border-radius:12px;padding:12px}.item strong{display:block}.item small{display:block;color:#6d6076;margin-top:4px}.item button{min-height:38px;padding:7px 11px;border:1px solid #d9cde1;border-radius:9px;background:#fff;color:#4a3a55;white-space:nowrap}.item button:disabled{opacity:.45}.actions{display:flex;gap:9px;flex-wrap:wrap}.actions button{min-height:44px;padding:9px 14px;border:1px solid #d9cde1;border-radius:11px;background:#fff;color:#4a3a55;font-weight:700}.actions button:disabled{opacity:.45;cursor:not-allowed}.hidden{display:none!important}@media(max-width:760px){.grid{grid-template-columns:1fr}}@media(max-width:500px){.wrap{width:min(100% - 14px,1180px);padding-top:10px}.item{flex-direction:column}.item button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div><p class="eyebrow">LITTLE CREATIVE MINDS · PRIVATE STUDIO</p><p class="muted">Publish, restore, backups, and version history</p></div><div class="actions"><a href="/studio-preview/">← Back to Studio</a><button id="signout" type="button">Sign out</button></div></header>
+<section class="panel intro"><p class="eyebrow">RELEASE CENTER</p><h1>Your website’s safety and version history</h1><p class="muted">Review saved work, inspect available restore points, and see what is ready before anything changes on the public website.</p></section>
+<div id="status" class="status" role="status" aria-live="polite">Checking your private Studio access…</div>
+<section id="workspace" class="hidden">
+<div class="panel notice"><strong>Live publishing is intentionally locked.</strong><span>We are not enabling live publishing until a separate staging environment, complete website backup, safe release process, and tested rollback are verified. Your saved drafts remain private. No live website changes are made from this page.</span></div>
+<div class="grid">
+<section class="panel">
+<h2>Publish readiness</h2>
+<ul>
+<li>Secure Studio sign-in and administrator checks: already present</li>
+<li>Private draft saving and draft revisions: available</li>
+<li>Visual-content publishing and restore functions: staged in the repository, not yet verified on a separate staging project</li>
+<li>Complete live-site snapshot and automatic release rollback: not yet verified</li>
+<li>Real One.com publish verification and iPhone journey: still required</li>
+</ul>
+<div class="actions"><button id="publish" type="button" disabled title="Publishing remains locked until all release checks pass">PUBLISH TO WEBSITE — NOT READY</button></div>
+<p class="hint">A disabled publish button is intentional. It will not report success or change the live website.</p>
+</section>
+<section class="panel" id="backups">
+<h2>Backups</h2>
+<div class="notice good"><strong>Studio draft protection</strong><span>Your saved Studio drafts and their revisions are stored privately in Supabase when the required database setup is active.</span></div>
+<p>Important: the existing Studio backup export is a backup of Studio drafts, revisions, and settings. It is not a complete backup of the public website, its hosting files, uploaded Photo Studio originals, or every live asset.</p>
+<div class="actions"><a href="/studio-preview/#change-history">Open saved Studio work</a><button id="full-backup" type="button" disabled title="A verified live-site manifest and tested restore path are not installed yet">Complete website backup — NOT READY</button></div>
+<p class="hint">We will not label a draft export as a full website backup. The complete backup and one-action full-site restore still need to be built and tested.</p>
+</section>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>Saved designs and draft versions</h2>
+<p class="muted">Private work saved by your Studio account. This list does not mean a design is live.</p>
+<ul id="draft-history" class="list"><li class="muted">Loading saved versions…</li></ul>
+</section>
+<section class="panel">
+<h2>Earlier draft revisions</h2>
+<p class="muted">When a draft is updated, its previous content is retained as a revision.</p>
+<ul id="revision-history" class="list"><li class="muted">Loading draft revisions…</li></ul>
+</section>
+</div>
+<div class="grid">
+<section class="panel">
+<h2>Published visual-content history</h2>
+<p class="muted">These restore points cover only approved visual-content overlays on the listed page. They are not full website releases.</p>
+<ul id="visual-history" class="list"><li class="muted">Checking visual publishing history…</li></ul>
+</section>
+<section class="panel">
+<h2>Seasonal theme history</h2>
+<p class="muted">These entries record theme selection and decorative-effect settings. Restoring one entry restores that theme configuration only.</p>
+<ul id="theme-history" class="list"><li class="muted">Checking theme history…</li></ul>
+<div class="actions"><button id="restore-everyday-theme" type="button" disabled>Restore everyday theme only</button></div>
+<p class="hint">This button restores the everyday seasonal theme settings only. It does not restore the full website or undo separate page-content changes.</p>
+</section>
+</div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0"></script>
+<script src="/assets/config.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);let db=null,user=null,themeRpcReady=false,visualRpcReady=false;
+function status(message,type){const el=$('status');el.textContent=message;el.className='status'+(type?' '+type:'');}
+function addItem(list,title,detail,actionLabel,action,disabled){const li=document.createElement('li');li.className='item';const info=document.createElement('div');const strong=document.createElement('strong');strong.textContent=title;const small=document.createElement('small');small.textContent=detail;info.append(strong,small);li.append(info);if(actionLabel){const button=document.createElement('button');button.type='button';button.textContent=actionLabel;button.disabled=!!disabled;if(action)button.addEventListener('click',action);li.append(button);}list.appendChild(li);}
+function empty(list,message){list.replaceChildren();const li=document.createElement('li');li.className='muted';li.textContent=message;list.appendChild(li);}
+async function loadDrafts(){const list=$('draft-history');const r=await db.from('studio_content_versions').select('id,title,status,change_payload,created_at,published_at').eq('created_by',user.id).order('created_at',{ascending:false}).limit(60);if(r.error){empty(list,'Saved draft history is unavailable.');return;}list.replaceChildren();if(!r.data?.length){empty(list,'No saved designs or draft versions yet.');return;}r.data.forEach(row=>{const kind=row.change_payload?.kind||'design draft';const detail=(row.status||'draft')+' · '+kind.replaceAll('_',' ')+' · '+new Date(row.created_at).toLocaleString();addItem(list,row.title||'Untitled design',detail,'Open Studio',()=>location.href='/studio-preview/#change-history',false);});}
+async function loadRevisions(){const list=$('revision-history');const r=await db.from('studio_draft_revisions').select('id,title,version_id,created_at').eq('created_by',user.id).order('created_at',{ascending:false}).limit(60);if(r.error){empty(list,'Earlier draft revisions are unavailable.');return;}list.replaceChildren();if(!r.data?.length){empty(list,'No earlier draft revisions have been saved yet.');return;}r.data.forEach(row=>addItem(list,row.title||'Earlier draft revision',new Date(row.created_at).toLocaleString(),'Open Studio',()=>location.href='/studio-preview/#change-history',false));}
+async function loadVisualHistory(){const list=$('visual-history');const r=await db.from('public_site_visual_content_audit').select('id,page_path,action,source_version_id,created_at').order('created_at',{ascending:false}).limit(30);if(r.error){visualRpcReady=false;empty(list,'Visual-content publishing history is not installed or has not been enabled in the database. No restore action is available yet.');return;}visualRpcReady=true;list.replaceChildren();if(!r.data?.length){empty(list,'No visual-content publishing history has been recorded.');return;}r.data.forEach(row=>addItem(list,row.page_path+' · '+row.action,new Date(row.created_at).toLocaleString(),'Restore this page version',()=>restoreVisual(row.id),false));}
+async function restoreVisual(id){if(!visualRpcReady)return;if(!window.confirm('Restore the earlier visual-content settings for this page? This affects only the saved visual overlay for that page, not the complete website.'))return;const r=await db.rpc('restore_public_site_visual_content',{p_audit_id:id});if(r.error){status('That page version could not be restored. The current version remains in place.','error');return;}status('The page visual-content version was restored and a new history entry was recorded.','success');await loadVisualHistory();}
+async function loadThemeHistory(){const list=$('theme-history');const r=await db.from('public_site_theme_audit').select('id,previous_theme_id,active_theme_id,previous_effect_settings,active_effect_settings,activated_at').order('activated_at',{ascending:false}).limit(30);if(r.error){themeRpcReady=false;empty(list,'Seasonal theme history is not installed or has not been enabled in the database. No theme restore action is available yet.');$('restore-everyday-theme').disabled=true;return;}themeRpcReady=true;list.replaceChildren();$('restore-everyday-theme').disabled=false;if(!r.data?.length){empty(list,'No seasonal theme changes have been recorded yet.');return;}const label=id=>id==='none'?'Everyday design':String(id||'Unknown theme').replaceAll('-',' ').replace(/\b\w/g,m=>m.toUpperCase());r.data.forEach(row=>addItem(list,label(row.previous_theme_id)+' → '+label(row.active_theme_id),new Date(row.activated_at).toLocaleString(),'Restore previous theme',()=>restoreTheme(row.previous_theme_id,row.previous_effect_settings),false));}
+async function restoreTheme(id,effects){if(!themeRpcReady)return;if(!window.confirm('Restore the previous seasonal theme and its effect settings? This changes the theme only; it does not restore page content or the complete website.'))return;const r=await db.rpc('set_public_site_theme_settings',{p_theme_id:id,p_effect_settings:effects||{}});if(r.error){status('The previous theme could not be restored. No other website content was changed.','error');return;}status('The previous seasonal theme settings were restored.','success');await loadThemeHistory();}
+async function restoreEverydayTheme(){if(!themeRpcReady)return;if(!window.confirm('Restore the everyday seasonal theme settings? Page content and the full website release are not changed.'))return;const r=await db.rpc('set_public_site_theme_settings',{p_theme_id:'none',p_effect_settings:{enabled:false}});if(r.error){status('The everyday theme settings could not be restored.','error');return;}status('Everyday seasonal theme settings are restored. This is not a full website restore.','success');await loadThemeHistory();}
+async function init(){if(!window.LCM_CONFIG?.supabaseUrl||!window.LCM_CONFIG?.supabaseAnonKey||!window.supabase){status('The Studio connection is unavailable. Return to the main Studio and try again.','error');return;}db=window.supabase.createClient(window.LCM_CONFIG.supabaseUrl,window.LCM_CONFIG.supabaseAnonKey);const session=await db.auth.getSession();user=session.data?.session?.user||null;if(!user){status('Please sign in through the main Private Studio first.','error');return;}const membership=await db.from('studio_admins').select('role,is_active,email').eq('user_id',user.id).maybeSingle();if(membership.error||!membership.data?.is_active||!['master_admin','editor'].includes(membership.data.role)||String(membership.data.email).toLowerCase()!==String(user.email).toLowerCase()){user=null;status('This account is not authorized to view release history.','error');return;}$('workspace').classList.remove('hidden');status('Signed in. Live publishing and full-site restore remain locked until the full release system is tested.','success');await Promise.all([loadDrafts(),loadRevisions(),loadVisualHistory(),loadThemeHistory()]);}
+$('signout').addEventListener('click',async()=>{if(db)await db.auth.signOut();location.replace('/studio-preview/');});$('restore-everyday-theme').addEventListener('click',restoreEverydayTheme);
+init().catch(()=>status('The release center could not load. Return to the main Studio and try again.','error'));
+})();
+</script>
+</body>
+</html>

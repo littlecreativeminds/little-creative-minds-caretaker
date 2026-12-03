@@ -28,6 +28,12 @@ jobs:
     name: Validate, test connection, or deploy private Studio
     runs-on: ubuntu-latest
     steps:
+      - name: Block legacy production deployment path
+        if: ${{ inputs.mode == 'deploy' }}
+        run: |
+          echo "::error::Production deployment to /studio/ is disabled. The required Studio URL is /studio-preview/, and no production deployment is authorized."
+          exit 1
+
       - name: Require main branch for deployment
         if: ${{ inputs.mode == 'deploy' }}
         run: |

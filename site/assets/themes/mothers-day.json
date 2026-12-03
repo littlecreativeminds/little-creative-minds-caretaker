@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "id": "mothers-day",
+  "name": "Mother’s Day",
+  "emoji": "🌷",
+  "description": "Garden-inspired blush, lavender, sage and floral cream.",
+  "motif": "🌷",
+  "p": {
+    "pink": "#E9A7BD",
+    "purple": "#A78BBE",
+    "turq": "#A9C9B1",
+    "yellow": "#F1D58A",
+    "coral": "#D98F9D",
+    "lpink": "#F8E6EC",
+    "white": "#FFFCFA",
+    "ink": "#514052"
+  },
+  "art": "mothers-day.svg",
+  "particles": [
+    "❀",
+    "✿",
+    "🌸"
+  ],
+  "motion": "petal-drift",
+  "specialMotion": "twinkle",
+  "font": "Georgia,\"Trebuchet MS\",serif"
+}

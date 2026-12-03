@@ -22,6 +22,12 @@ begin
   if not has_function_privilege('anon', 'public.get_public_site_theme()', 'EXECUTE') then
     raise exception 'anon cannot read the public theme RPC';
   end if;
+  if not has_function_privilege('anon', 'public.get_public_site_theme_settings()', 'EXECUTE') then
+    raise exception 'anon cannot read the safe public theme settings RPC';
+  end if;
+  if has_function_privilege('anon', 'public.set_public_site_theme_settings(text,jsonb)', 'EXECUTE') then
+    raise exception 'anon unexpectedly can change theme settings';
+  end if;
   if not has_function_privilege('anon', 'public.get_public_site_visual_content(text)', 'EXECUTE') then
     raise exception 'anon cannot read the public visual-content RPC';
   end if;
@@ -30,12 +36,26 @@ $assert$;
 
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
-select public.set_public_site_theme('christmas');
+select public.set_public_site_theme_settings('christmas', '{"enabled":true,"speed":1.4,"intensity":0.8,"size":1.1,"frequency":1.25,"position":"edges","paused":false}'::jsonb);
 do $assert$
+declare v jsonb;
 begin
-  if public.get_public_site_theme() <> 'christmas' then
+  v := public.get_public_site_theme_settings();
+  if public.get_public_site_theme() <> 'christmas' or v->>'theme_id' <> 'christmas' then
     raise exception 'theme activation RPC did not persist Christmas';
   end if;
+  if v->'effect_settings'->>'position' <> 'edges' or v->'effect_settings'->>'speed' <> '1.4' then
+    raise exception 'validated effect settings were not persisted';
+  end if;
+  if not exists (select 1 from public.public_site_theme_audit where active_theme_id = 'christmas' and active_effect_settings->>'position' = 'edges') then
+    raise exception 'theme audit did not preserve the selected effect settings';
+  end if;
+  begin
+    perform public.set_public_site_theme_settings('christmas', '{"speed":9}'::jsonb);
+    raise exception 'out-of-range effect speed unexpectedly succeeded';
+  exception when sqlstate '22023' then
+    null;
+  end;
 end
 $assert$;
 
@@ -69,6 +89,9 @@ begin
   if public.get_public_site_theme() <> 'christmas' then
     raise exception 'public theme RPC did not return the active theme';
   end if;
+  if public.get_public_site_theme_settings()->>'theme_id' <> 'christmas' then
+    raise exception 'public theme settings RPC did not return the active theme id';
+  end if;
 end
 $assert$;
 reset role;
@@ -76,6 +99,14 @@ reset role;
 set role authenticated;
 select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', false);
 select public.restore_public_site_visual_content(:'audit_id'::uuid);
+select public.set_public_site_theme_settings('none', '{}'::jsonb);
+do $assert$
+begin
+  if public.get_public_site_theme() <> 'none' or (public.get_public_site_theme_settings()->'effect_settings'->>'enabled')::boolean then
+    raise exception 'everyday theme restoration did not disable seasonal effects';
+  end if;
+end
+$assert$;
 reset role;
 
 set role anon;
