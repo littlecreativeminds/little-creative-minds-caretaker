@@ -129,6 +129,63 @@ def ask_gemini(system: str, user: str, max_tokens: int = 1500) -> str:
     raise RuntimeError("All configured Gemini models failed") from last_error
 
 
+
+def ask_openrouter(system: str, user: str, max_tokens: int = 1500) -> str:
+    """Call OpenRouter's fixed free-model router; never accept a client model ID."""
+    token = os.getenv("OPENROUTER_API_KEY", "").strip()
+    if not token:
+        raise RuntimeError("OPENROUTER_API_KEY is not set")
+    response = requests.post(
+        "https://openrouter.ai/api/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://littlecreativemindsfl.com",
+            "X-Title": "Little Creative Minds",
+        },
+        json={
+            "model": "openrouter/free",
+            "temperature": 0.2,
+            "max_tokens": max_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+        },
+        timeout=(CONNECT_TIMEOUT, READ_TIMEOUT),
+    )
+    response.raise_for_status()
+    data = response.json()
+    content = ((data.get("choices") or [{}])[0].get("message") or {}).get("content")
+    if not isinstance(content, str) or not content.strip():
+        raise RuntimeError("OpenRouter free route returned an empty response")
+    return content.strip()
+
+
+def ask_ai(system: str, user: str, max_tokens: int = 1500) -> str:
+    """Try Gemini first; use only OpenRouter's zero-priced free router as fallback.
+
+    Paid model IDs are never accepted or constructed by this function.
+    """
+    gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
+    if gemini_key:
+        try:
+            answer = ask_gemini(system, user, max_tokens=max_tokens)
+            parse_json(answer)  # Validate the required JSON contract before accepting it.
+            return answer
+        except requests.RequestException as exc:
+            status = getattr(getattr(exc, "response", None), "status_code", None)
+            transient = isinstance(exc, (requests.Timeout, requests.ConnectionError)) or status in TRANSIENT_STATUS_CODES
+            if not transient:
+                raise
+            log.warning("Gemini unavailable; trying OpenRouter free fallback (%s)", type(exc).__name__)
+        except ValueError:
+            log.warning("Gemini returned invalid JSON; trying OpenRouter free fallback")
+    answer = ask_openrouter(system, user, max_tokens=max_tokens)
+    parse_json(answer)
+    return answer
+
 def parse_json(text: str) -> dict:
     """Parse a JSON object, tolerating surrounding whitespace and Markdown fences."""
     cleaned = text.strip()
