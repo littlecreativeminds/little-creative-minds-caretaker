@@ -5,13 +5,19 @@
 - Email Agent: Gemini primary, then OpenRouter's fixed `openrouter/free` route when Gemini is unavailable or returns invalid JSON.
 - AI Receptionist: configured Gemini models first, then `openrouter/free`.
 - Studio Design Assistant: Gemini first, then `openrouter/free`.
-- Project Genius: Gemini, then Groq (restricted to `openai/gpt-oss-120b` or `openai/gpt-oss-20b`), then `openrouter/free`.
+- Project Genius: Gemini, then Groq only when `GROQ_FREE_TIER_ENABLED=true` (restricted to `openai/gpt-oss-120b` or `openai/gpt-oss-20b`), then `openrouter/free`.
 
 ## No-paid-model guard
 
 The OpenRouter adapter hard-codes `openrouter/free` in server-side code. Callers cannot submit a model ID, and the adapter does not read a model override from an environment variable. This router selects a currently available $0 model. Do not replace it with a paid model ID.
 
 No premium provider or automatic paid fallback is enabled. Do not add billing credentials or enable a paid tier without the owner's separate approval.
+
+## Groq free-tier guard
+
+Project Genius disables Groq unless the Supabase project secret `GROQ_FREE_TIER_ENABLED` is exactly `true`. Keep the GitHub repository variable of the same name set to `false` or unset unless you have verified that the Groq account is still on its Free plan. The code restricts model IDs to the documented free-plan text models `openai/gpt-oss-120b` and `openai/gpt-oss-20b`; the Groq Free Plan limits page lists 30 RPM, 1,000 RPD, 8,000 TPM and 200,000 TPD for these models, but the exact limits for your organization are shown in the Groq console. Do not upgrade the Groq account to Developer tier: the same API can become billable after that upgrade.
+
+Sources: https://console.groq.com/docs/rate-limits and https://console.groq.com/docs/billing-faqs
 
 ## OpenRouter limits
 
@@ -33,4 +39,4 @@ Provider-side usage and quota enforcement remain authoritative. OpenRouter's das
 
 ## Deployment safety
 
-Code changes are proposed on a feature branch and must be reviewed and merged before deployment. Edge Function deployment remains manual. The Studio website upload workflow's existing owner lock is not changed.
+Code changes are proposed on a feature branch and must be reviewed and merged before deployment. The new `deploy-ai-functions.yml` workflow is manual only and defaults to a true read-only dry run. Selecting a function transfers configured secrets to Supabase and deploys the selected Edge Function(s). The existing Studio website upload workflow's owner lock is not changed. The Studio website upload workflow's existing owner lock is not changed.
