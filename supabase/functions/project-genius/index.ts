@@ -1,3 +1,4 @@
+import { askOpenRouter as callOpenRouter } from "../_shared/openrouter.ts";
 // Little Creative Minds: "Project Genius" Supabase Edge Function (Deno).
 // Deploy:  supabase functions deploy project-genius --no-verify-jwt
 
@@ -6,8 +7,12 @@ const CONFIGURED_GEMINI_MODEL = (Deno.env.get('GEMINI_MODEL') || '').trim();
 const GEMINI_MODEL = !CONFIGURED_GEMINI_MODEL || CONFIGURED_GEMINI_MODEL === 'gemini-2.5-flash'
   ? 'gemini-3.8-flash'
   : CONFIGURED_GEMINI_MODEL;
-const GROQ_KEY = (Deno.env.get('GROQ_API_KEY') || '').trim();
-const GROQ_MODEL = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
+const GROQ_FREE_TIER_ENABLED = (Deno.env.get('GROQ_FREE_TIER_ENABLED') || '').trim() === 'true';
+const GROQ_KEY = GROQ_FREE_TIER_ENABLED ? (Deno.env.get('GROQ_API_KEY') || '').trim() : '';
+const OPENROUTER_KEY = (Deno.env.get('OPENROUTER_API_KEY') || '').trim();
+const GROQ_MODEL_CANDIDATE = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
+const GROQ_FREE_MODELS = new Set(['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
+const GROQ_MODEL = GROQ_FREE_MODELS.has(GROQ_MODEL_CANDIDATE) ? GROQ_MODEL_CANDIDATE : 'openai/gpt-oss-120b';
 const ORIGINS = ['https://littlecreativemindsfl.com', 'https://www.littlecreativemindsfl.com'];
 const TIMES = [15, 30, 45, 60, 90, 120];
 const SKILLS = ['fine motor', 'creativity', 'STEM', 'language', 'sensory play', 'problem solving', 'gross motor', 'color and design', 'math', 'nature'];
@@ -126,6 +131,10 @@ async function askGemini(userMsg: string, signal: AbortSignal) {
   const parts = d && d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts;
   return parseJson((parts || []).map((p: any) => p.text || '').join(''));
 }
+async function askOpenRouter(userMsg: string, signal: AbortSignal) {
+  const text = await callOpenRouter(SYSTEM + '\n\nJSON schema to follow exactly:\n' + JSON.stringify(SCHEMA), userMsg, { maxTokens: 3000, temperature: 0.8, json: true, signal });
+  return parseJson(text);
+}
 async function askGroq(userMsg: string, signal: AbortSignal) {
   const d = await post('https://api.groq.com/openai/v1/chat/completions', { authorization: 'Bearer ' + GROQ_KEY }, {
     model: GROQ_MODEL, temperature: 0.8, max_tokens: 3000, response_format: { type: 'json_object' },
@@ -171,7 +180,7 @@ Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(origin) });
   if (req.method !== 'POST') return reply(405, { error: 'method' }, origin);
   if (!origin || ORIGINS.indexOf(origin) < 0) return reply(403, { error: 'origin' }, origin);
-  if (!GEMINI_KEY && !GROQ_KEY) return reply(503, { error: 'unavailable', detail: 'no_key_set' }, origin);
+  if (!GEMINI_KEY && !GROQ_KEY && !OPENROUTER_KEY) return reply(503, { error: 'unavailable', detail: 'no_key_set' }, origin);
 
   let b: any;
   try { const raw = await req.text(); if (raw.length > 12000) return reply(413, { error: 'too_large' }, origin); b = JSON.parse(raw); } catch (_e) { return reply(400, { error: 'bad_request' }, origin); }
@@ -201,10 +210,11 @@ Deno.serve(async (req: Request) => {
     const msg = 'Design one project for this family.\n<family_details>\n' + JSON.stringify(details) + '\n</family_details>';
     let raw: any = null;
     let lastErr = 'no_provider';
-    console.info('project-genius provider availability', { gemini_configured: !!GEMINI_KEY, gemini_model: GEMINI_MODEL, groq_configured: !!GROQ_KEY, groq_model: GROQ_KEY ? GROQ_MODEL : null });
+    console.info('project-genius provider availability', { gemini_configured: !!GEMINI_KEY, gemini_model: GEMINI_MODEL, groq_configured: !!GROQ_KEY, groq_model: GROQ_KEY ? GROQ_MODEL : null, openrouter_free_configured: !!OPENROUTER_KEY });
     const providers = [
       GEMINI_KEY ? { name: 'gemini', fn: askGemini } : null,
       GROQ_KEY ? { name: 'groq', fn: askGroq } : null,
+      OPENROUTER_KEY ? { name: 'openrouter-free', fn: askOpenRouter } : null,
     ].filter(Boolean) as Array<{ name: string; fn: (m: string, s: AbortSignal) => Promise<any> }>;
 
     for (const p of providers) {

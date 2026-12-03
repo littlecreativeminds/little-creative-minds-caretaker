@@ -1,3 +1,4 @@
+import { askOpenRouter } from "../_shared/openrouter.ts";
 const BUSINESS_NAME = "Little Creative Minds";
 const WEBSITE = "https://littlecreativemindsfl.com";
 const PROJECT_REF = "jnvojxtmjmiacifwznfo";
@@ -174,8 +175,9 @@ Deno.serve(async (req: Request) => {
   const declaredLength = Number(req.headers.get("content-length") ?? "0");
   if (declaredLength > MAX_BODY_BYTES) return jsonResponse({ error: "Message is too large" }, 413, origin);
 
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
-  if (!apiKey) return jsonResponse({ error: "Receptionist is temporarily unavailable. Please contact hello@littlecreativemindsfl.com." }, 503, origin);
+  const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
+  const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
+  if (!apiKey && !openRouterKey) return jsonResponse({ error: "Receptionist is temporarily unavailable. Please contact hello@littlecreativemindsfl.com." }, 503, origin);
 
   let payload: Record<string, unknown>;
   try {
@@ -217,7 +219,7 @@ Deno.serve(async (req: Request) => {
     Deno.env.get("GEMINI_FALLBACK_MODEL") || "gemini-3.5-flash-lite",
   ];
   let answer = "";
-  for (const model of [...new Set(models)]) {
+  for (const model of apiKey ? [...new Set(models)] : []) {
     try {
       const response = await fetchWithTimeout(
         "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
@@ -237,6 +239,17 @@ Deno.serve(async (req: Request) => {
       if (answer) break;
     } catch {
       // Try the configured fallback model.
+    }
+  }
+  if (!answer && openRouterKey) {
+    try {
+      answer = await askOpenRouter(
+        systemPrompt + "\n\nVERIFIED CURRENT BUSINESS CONTEXT:\n" + context,
+        [...history.map((item) => (item.role === "model" ? "Assistant: " : "Customer: ") + item.parts[0].text), "Customer: " + message].join("\n"),
+        { maxTokens: 500, temperature: 0.2 },
+      );
+    } catch {
+      // Fail closed to the existing human-contact response below.
     }
   }
   if (!answer) {

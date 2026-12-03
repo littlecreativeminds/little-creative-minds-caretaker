@@ -134,7 +134,7 @@ class EmailAgentSafetyTests(unittest.TestCase):
             patch.object(email_agent, "AUTO_SEND", True),
             patch.object(email_agent.imaplib, "IMAP4_SSL", return_value=fake_mailbox),
             patch.object(email_agent.Path, "read_text", side_effect=["business info", "voice guide"]),
-            patch.object(email_agent, "ask_gemini", side_effect=RuntimeError("simulated API outage")),
+            patch.object(email_agent, "ask_ai", side_effect=RuntimeError("simulated API outage")),
         ):
             exit_code = email_agent.main()
 
