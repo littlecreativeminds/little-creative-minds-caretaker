@@ -1,12 +1,9 @@
-
 name: Little Creative Minds Website Caretaker
 
 on:
-  push:
-    branches: [main]
   schedule:
-    - cron: "*/15 * * * *"
-    - cron: "17 13 * * 1"
+    # A full site crawl every three days; run time is UTC.
+    - cron: "17 13 */3 * *"
   workflow_dispatch:
 
 permissions:
@@ -20,7 +17,7 @@ concurrency:
 jobs:
   monitor:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 10
 
     steps:
       - name: Check out caretaker
@@ -48,7 +45,7 @@ jobs:
 
       - name: Open or update website incident
         id: incident
-        if: always() && steps.monitor.outcome == 'failure'
+        if: always() && steps.monitor.outputs.monitor_status == 'failed'
         uses: actions/github-script@v9
         with:
           script: |
@@ -62,14 +59,14 @@ jobs:
               !issue.pull_request && issue.title === title
             );
             const body = [
-              "The website monitor detected one or more page or asset errors.",
+              "The website monitor detected one or more confirmed page or asset errors.",
               "",
               `Latest run: ${runUrl}`,
               `Run number: ${context.runNumber}`,
               `Trigger: ${context.eventName}`,
               "",
               "Open the workflow run and download its caretaker-report artifact for the exact URLs and errors.",
-              "This incident stays open until a later monitor run succeeds."
+              "This incident stays open until a later healthy monitor run."
             ].join("\n");
             if (existing) {
               await github.rest.issues.update({
@@ -110,7 +107,7 @@ jobs:
           message["To"] = owner
           message["Subject"] = "[Little Creative Minds] Website monitoring detected an issue"
           message.set_content(
-              "The website caretaker detected a website or asset error. "
+              "The website caretaker detected a confirmed website or asset error. "
               "A single incident has been opened in GitHub; repeated failures update that incident "
               "without sending repeated emails. Review the latest monitoring report here: "
               + os.getenv("RUN_URL", "")
@@ -122,7 +119,7 @@ jobs:
           PY
 
       - name: Close website incident after recovery
-        if: always() && steps.monitor.outcome == 'success'
+        if: always() && steps.monitor.outputs.monitor_status == 'healthy'
         uses: actions/github-script@v9
         with:
           script: |
@@ -137,7 +134,7 @@ jobs:
             if (existing) {
               await github.rest.issues.createComment({
                 owner, repo, issue_number: existing.number,
-                body: "The latest scheduled website monitor completed successfully. Closing this incident as recovered."
+                body: "The latest website monitor completed successfully. Closing this incident as recovered."
               });
               await github.rest.issues.update({
                 owner, repo, issue_number: existing.number, state: "closed"
