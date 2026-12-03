@@ -39,7 +39,10 @@ jobs:
           response_file="$(mktemp)"
           trap 'rm -f "$response_file"' EXIT
 
-          http_code="$(curl --silent --show-error \
+          echo "Resolving Gemini API IPv4 endpoint."
+          getent ahostsv4 generativelanguage.googleapis.com | awk '!seen[$1]++ {print $1}' | head -n 3
+
+          http_code="$(curl --ipv4 --silent --show-error \
             --output "$response_file" \
             --write-out "%{http_code}" \
             --connect-timeout 15 \
