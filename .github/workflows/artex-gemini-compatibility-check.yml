@@ -42,7 +42,7 @@ jobs:
           echo "Resolving Gemini API IPv4 endpoint."
           timeout 8s getent ahostsv4 generativelanguage.googleapis.com | awk '!seen[$1]++ {print $1}' | head -n 3 || echo "DNS lookup did not complete within 8 seconds."
 
-          http_code="$(curl --ipv4 --silent --show-error \
+          http_code="$(curl --ipv4 --retry 2 --retry-all-errors --retry-delay 3 --silent --show-error \
             --output "$response_file" \
             --write-out "%{http_code}" \
             --connect-timeout 15 \
@@ -60,7 +60,8 @@ jobs:
 
           if [[ "$http_code" != "200" ]]; then
             provider_status="$(jq -r '.error.status // .error.code // "not provided"' "$response_file" 2>/dev/null || true)"
-            echo "::error::Gemini compatibility request failed (HTTP $http_code; provider status: $provider_status). Response body intentionally withheld."
+            provider_message="$(jq -r '.error.message // "not provided"' "$response_file" 2>/dev/null | cut -c1-240 || true)"
+            echo "::error::Gemini compatibility request failed (HTTP $http_code; provider status: $provider_status; message: $provider_message). Full response body intentionally withheld."
             exit 1
           fi
 
