@@ -7,7 +7,8 @@ const CONFIGURED_GEMINI_MODEL = (Deno.env.get('GEMINI_MODEL') || '').trim();
 const GEMINI_MODEL = !CONFIGURED_GEMINI_MODEL || CONFIGURED_GEMINI_MODEL === 'gemini-2.5-flash'
   ? 'gemini-3.8-flash'
   : CONFIGURED_GEMINI_MODEL;
-const GROQ_KEY = (Deno.env.get('GROQ_API_KEY') || '').trim();
+const GROQ_FREE_TIER_ENABLED = (Deno.env.get('GROQ_FREE_TIER_ENABLED') || '').trim() === 'true';
+const GROQ_KEY = GROQ_FREE_TIER_ENABLED ? (Deno.env.get('GROQ_API_KEY') || '').trim() : '';
 const OPENROUTER_KEY = (Deno.env.get('OPENROUTER_API_KEY') || '').trim();
 const GROQ_MODEL_CANDIDATE = (Deno.env.get('GROQ_MODEL') || 'openai/gpt-oss-120b').trim();
 const GROQ_FREE_MODELS = new Set(['openai/gpt-oss-120b', 'openai/gpt-oss-20b']);
