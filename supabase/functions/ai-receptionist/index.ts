@@ -175,7 +175,7 @@ Deno.serve(async (req: Request) => {
   const declaredLength = Number(req.headers.get("content-length") ?? "0");
   if (declaredLength > MAX_BODY_BYTES) return jsonResponse({ error: "Message is too large" }, 413, origin);
 
-  const apiKey = Deno.env.get("GEMINI_API_KEY");
+  const apiKey = Deno.env.get("GEMINI_API_KEY") ?? "";
   const openRouterKey = Deno.env.get("OPENROUTER_API_KEY");
   if (!apiKey && !openRouterKey) return jsonResponse({ error: "Receptionist is temporarily unavailable. Please contact hello@littlecreativemindsfl.com." }, 503, origin);
 
