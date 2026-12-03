@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 5
     env:
       ARTEX_GEMINI_API_KEY: ${{ secrets.ARTEX_GEMINI_API_KEY }}
-      GEMINI_MODEL: gemini-3.8-flash
+      GEMINI_MODEL: gemini-3.6-flash
     steps:
       - name: Verify dedicated secret is configured
         shell: bash
