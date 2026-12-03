@@ -40,7 +40,7 @@ jobs:
           trap 'rm -f "$response_file"' EXIT
 
           echo "Resolving Gemini API IPv4 endpoint."
-          getent ahostsv4 generativelanguage.googleapis.com | awk '!seen[$1]++ {print $1}' | head -n 3
+          timeout 8s getent ahostsv4 generativelanguage.googleapis.com | awk '!seen[$1]++ {print $1}' | head -n 3 || echo "DNS lookup did not complete within 8 seconds."
 
           http_code="$(curl --ipv4 --silent --show-error \
             --output "$response_file" \
