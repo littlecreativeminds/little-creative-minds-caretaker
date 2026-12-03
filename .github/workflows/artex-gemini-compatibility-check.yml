@@ -44,8 +44,8 @@ jobs:
             --connect-timeout 15 \
             --max-time 45 \
             --request POST \
-            "https://generativelanguage.googleapis.com/v1beta/models/\${GEMINI_MODEL}:generateContent" \
-            --header "x-goog-api-key: \${ARTEX_GEMINI_API_KEY}" \
+            "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
+            --header "x-goog-api-key: ${ARTEX_GEMINI_API_KEY}" \
             --header "Content-Type: application/json" \
             --data '{"contents":[{"parts":[{"text":"Reply with exactly ARTEX_NATIVE_OK."}]}],"generationConfig":{"maxOutputTokens":16}}')"
           if [[ "$http_code" != "200" ]]; then
