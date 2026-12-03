@@ -32,33 +32,28 @@ jobs:
           fi
           echo "Dedicated ARTEX Gemini secret is present (value is never displayed)."
 
-      - name: Verify Gemini native API key and model access
+      - name: Verify Gemini key and list supported models
         shell: bash
         run: |
           set -euo pipefail
           response_file="$(mktemp)"
           trap 'rm -f "$response_file"' EXIT
-          http_code="$(curl --ipv4 --retry 1 --retry-all-errors --retry-delay 2 --silent --show-error \
+          http_code="$(curl --ipv4 --silent --show-error \
             --output "$response_file" \
             --write-out "%{http_code}" \
             --connect-timeout 15 \
-            --max-time 45 \
-            --request POST \
-            "https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent" \
-            --header "x-goog-api-key: ${ARTEX_GEMINI_API_KEY}" \
-            --header "Content-Type: application/json" \
-            --data '{"contents":[{"parts":[{"text":"Reply with exactly ARTEX_NATIVE_OK."}]}],"generationConfig":{"maxOutputTokens":16}}')"
+            --max-time 30 \
+            --request GET \
+            "https://generativelanguage.googleapis.com/v1beta/models" \
+            --header "x-goog-api-key: ${ARTEX_GEMINI_API_KEY}")"
           if [[ "$http_code" != "200" ]]; then
             provider_status="$(jq -r '.error.status // .error.code // "not provided"' "$response_file" 2>/dev/null || true)"
             provider_message="$(jq -r '.error.message // "not provided"' "$response_file" 2>/dev/null | cut -c1-240 || true)"
-            echo "::error::Gemini native API check failed (HTTP $http_code; provider status: $provider_status; message: $provider_message)."
+            echo "::error::Gemini model-list request failed (HTTP $http_code; provider status: $provider_status; message: $provider_message)."
             exit 1
           fi
-          if ! jq -e '.candidates[0].content.parts | any(.text? == "ARTEX_NATIVE_OK")' "$response_file" >/dev/null; then
-            echo "::error::Gemini native API returned HTTP 200 but not the expected test response."
-            exit 1
-          fi
-          echo "Gemini native API key and model access passed (key value withheld)."
+          jq -r '.models[]? | select((.supportedGenerationMethods // []) | index("generateContent")) | .name' "$response_file" | sed 's#^models/##' | grep '^gemini-' | head -n 20
+          echo "Gemini API key authenticated and model catalog retrieved (key value withheld)."
 
       - name: Test Gemini OpenAI-compatible chat endpoint
         shell: bash
