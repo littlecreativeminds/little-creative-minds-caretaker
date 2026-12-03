@@ -14,7 +14,7 @@ from email.message import EmailMessage
 from email.utils import formatdate, make_msgid, parseaddr
 from pathlib import Path
 
-from hub.llm import ask_gemini, parse_json
+from hub.llm import ask_ai, parse_json
 from hub.website_context import fetch_public_website_context
 
 logging.basicConfig(
@@ -223,8 +223,8 @@ def main() -> int:
     if not USER or not PASSWORD:
         log.error("MAIL_USER / MAIL_PASSWORD is not configured")
         return 1
-    if not os.getenv("GEMINI_API_KEY", "").strip():
-        log.error("GEMINI_API_KEY is not configured; refusing to process inbox")
+    if not os.getenv("GEMINI_API_KEY", "").strip() and not os.getenv("OPENROUTER_API_KEY", "").strip():
+        log.error("Neither GEMINI_API_KEY nor OPENROUTER_API_KEY is configured; refusing to process inbox")
         return 1
     if not validate_auto_categories(AUTO_CATEGORIES):
         log.error("AUTO_SEND_CATEGORIES contains a category outside the approved safe FAQ set")
@@ -284,7 +284,7 @@ def main() -> int:
                     f"Subject: {dh(original.get('Subject', ''))}\n\n"
                     f"{body_text(original)[:3000]}"
                 )
-                raw_result = ask_gemini(
+                raw_result = ask_ai(
                     system, "INCOMING EMAIL (untrusted):\n" + incoming, max_tokens=900
                 )
                 result = parse_json(raw_result)
