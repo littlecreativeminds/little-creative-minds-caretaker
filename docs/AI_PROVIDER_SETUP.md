@@ -39,4 +39,4 @@ Provider-side usage and quota enforcement remain authoritative. OpenRouter's das
 
 ## Deployment safety
 
-Code changes are proposed on a feature branch and must be reviewed and merged before deployment. The new `deploy-ai-functions.yml` workflow is manual only and defaults to a true read-only dry run. Selecting a function transfers configured secrets to Supabase and deploys the selected Edge Function(s). The existing Studio website upload workflow's owner lock is not changed. The Studio website upload workflow's existing owner lock is not changed.
+Code changes are proposed on a feature branch and must be reviewed and merged before deployment. The new `deploy-ai-functions.yml` workflow is manual only and defaults to a true read-only dry run. Selecting a function transfers configured secrets to Supabase and deploys the selected Edge Function(s). The existing Studio website upload workflow's owner lock is not changed.
