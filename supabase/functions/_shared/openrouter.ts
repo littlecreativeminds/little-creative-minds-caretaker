@@ -11,11 +11,13 @@ export async function askOpenRouter(
   if (!apiKey) throw new Error("OpenRouter is not configured");
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 18_000);
-  const signal = options.signal ?? controller.signal;
+  const abortFromCaller = () => controller.abort();
+  if (options.signal?.aborted) controller.abort();
+  else options.signal?.addEventListener("abort", abortFromCaller, { once: true });
   try {
     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
-      signal,
+      signal: controller.signal,
       headers: {
         "Authorization": "Bearer " + apiKey,
         "Content-Type": "application/json",
@@ -45,5 +47,6 @@ export async function askOpenRouter(
     return content.trim();
   } finally {
     clearTimeout(timeout);
+    options.signal?.removeEventListener("abort", abortFromCaller);
   }
 }
