@@ -203,6 +203,9 @@ Deno.serve(async (req: Request) => {
         // Try the fixed free-only OpenRouter route below.
       }
     }
+    if (generated) {
+      try { JSON.parse(generated); } catch { generated = ""; }
+    }
     if (!generated && openRouterKey) {
       try {
         generated = safeText(await askOpenRouter(systemPrompt, prompt, { maxTokens: 900, temperature: 0.55, json: true }), 6_000);
