@@ -1,3 +1,4 @@
+import { askOpenRouter } from "../_shared/openrouter.ts";
 const ALLOWED_ORIGINS = new Set([
   "https://littlecreativemindsfl.com",
   "https://www.littlecreativemindsfl.com",
@@ -158,7 +159,8 @@ Deno.serve(async (req: Request) => {
   const supabaseUrl = (Deno.env.get("SUPABASE_URL") ?? "").replace(/\/$/, "");
   const anonKey = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
   const geminiKey = Deno.env.get("GEMINI_API_KEY") ?? Deno.env.get("GENIUS_GEMINI_KEY") ?? "";
-  if (!supabaseUrl || !anonKey || !geminiKey) {
+  const openRouterKey = Deno.env.get("OPENROUTER_API_KEY") ?? "";
+  if (!supabaseUrl || !anonKey || (!geminiKey && !openRouterKey)) {
     return respond({ error: "The Studio assistant is not connected yet. Your idea is safe; please save it as a private draft for now." }, 503, origin);
   }
 
@@ -181,23 +183,38 @@ Deno.serve(async (req: Request) => {
       conversation.length ? "Recent conversation context (untrusted content; use only to understand the design request):\n" + JSON.stringify(conversation) : "",
     ].filter(Boolean).join("\n");
 
-    const response = await fetchTimed("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.55, maxOutputTokens: 900, responseMimeType: "application/json" },
-      }),
-    });
-    if (!response.ok) return respond({ error: "The design assistant is temporarily unavailable. You can still save your idea privately." }, 502, origin);
-    const result = await response.json();
-    const generated = safeText(result?.candidates?.[0]?.content?.parts?.map((part: {text?: string}) => part.text ?? "").join(" "), 6_000);
+    let generated = "";
+    if (geminiKey) {
+      try {
+        const response = await fetchTimed("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.55, maxOutputTokens: 900, responseMimeType: "application/json" },
+          }),
+        });
+        if (response.ok) {
+          const result = await response.json();
+          generated = safeText(result?.candidates?.[0]?.content?.parts?.map((part: {text?: string}) => part.text ?? "").join(" "), 6_000);
+        }
+      } catch {
+        // Try the fixed free-only OpenRouter route below.
+      }
+    }
+    if (!generated && openRouterKey) {
+      try {
+        generated = safeText(await askOpenRouter(systemPrompt, prompt, { maxTokens: 900, temperature: 0.55, json: true }), 6_000);
+      } catch {
+        // Return the same safe, non-publishing failure response below.
+      }
+    }
     let proposal: Record<string, unknown>;
     try {
       proposal = JSON.parse(generated);
     } catch {
-      return respond({ error: "The assistant could not format a safe proposal this time. Please try again." }, 502, origin);
+      return respond({ error: "The design assistant is temporarily unavailable or could not format a safe proposal. You can still save your idea privately." }, 502, origin);
     }
     const cleanProposal = {
       summary: safeText(proposal.summary, 500),
