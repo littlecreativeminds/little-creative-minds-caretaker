@@ -31,6 +31,7 @@ jobs:
         with:
           version: latest
       - name: Validate deployment credentials
+        if: ${{ inputs.target != 'dry_run' }}
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -50,6 +51,7 @@ jobs:
           GENIUS_GEMINI_KEY: ${{ secrets.GENIUS_GEMINI_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GROQ_FREE_TIER_ENABLED: ${{ vars.GROQ_FREE_TIER_ENABLED || 'false' }}
         run: |
           set -euo pipefail
           if [ -n "$GEMINI_API_KEY" ]; then supabase secrets set --project-ref jnvojxtmjmiacifwznfo --yes "GEMINI_API_KEY=$GEMINI_API_KEY"; fi
